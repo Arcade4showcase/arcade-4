@@ -178,6 +178,64 @@
     row.insertAdjacentHTML('afterbegin', fallbackPlayButtonHTML(game));
   }
 
+  /* ---------------- 트레일러 슬라이드 (정적 링크 노드 재사용) ----------------
+   * - window.ARCADE_TRAILERS === 'video' (GitHub Pages 빌드): 캐러셀 #1 슬라이드에
+   *   <video controls playsinline preload="metadata" poster="..."> 로 최종 감독판 트레일러를 재생합니다.
+   * - 그 외(파일을 그대로 여는 곳): #trailer-links-pool 의 정적 <a href> 노드를 그대로 옮겨
+   *   poster 썸네일 + '▶ 트레일러' 배지로 보여 주고, 누르면 같은 슬라이드의 영상 주소로 이동합니다.
+   *   (영상 파일을 인라인하지 않아 번들 용량이 늘지 않습니다.) */
+
+  var TRAILER_MODE = window.ARCADE_TRAILERS === 'video' ? 'video' : 'link';
+  var trailerLinks = {};
+  var trailerPool = null;
+
+  function collectTrailerLinks() {
+    trailerPool = $('#trailer-links-pool');
+    if (!trailerPool) return;
+    $$('a[data-trailer-link]', trailerPool).forEach(function (link) {
+      trailerLinks[link.getAttribute('data-trailer-link')] = link;
+    });
+  }
+
+  function stashTrailerLink() {
+    if (!trailerPool) return;
+    var mounted = $('#game-detail .car-track a.shot-trailer[data-trailer-link]');
+    if (mounted) trailerPool.appendChild(mounted);
+  }
+
+  /* 재생 중인 트레일러 영상을 멈춥니다(예외로 넘긴 영상은 유지) — 캐러셀 전환·라이트박스 전환에서 사용 */
+  function pauseTrailerVideos(except) {
+    $$('.trailer-video').forEach(function (v) {
+      if (v !== except && !v.paused) {
+        try { v.pause(); } catch (e) {}
+      }
+    });
+  }
+
+  function trailerSlideHTML(g) {
+    var t = g.trailer;
+    if (!t) return '';
+    if (TRAILER_MODE === 'video') {
+      return (
+        '<div class="shot shot-trailer is-video" data-trailer="video">' +
+        '<video class="trailer-video" controls playsinline preload="metadata" poster="' + esc(t.poster) + '" aria-label="' + esc(t.alt || (g.name + ' 트레일러')) + '">' +
+        '<source src="' + esc(t.src) + '" type="video/mp4">' +
+        '</video>' +
+        '<span class="trailer-badge" aria-hidden="true">▶ 트레일러</span>' +
+        '</div>'
+      );
+    }
+    return '<div class="shot-slot" data-trailer-slot aria-hidden="true"></div>';
+  }
+
+  function mountTrailerSlide(host, g) {
+    if (TRAILER_MODE === 'video' || !g.trailer) return;
+    var slot = $('[data-trailer-slot]', host);
+    var link = trailerLinks[g.id];
+    if (!slot || !link) return;
+    slot.parentNode.replaceChild(link, slot);
+  }
+
   /* ---------------- 동적 테마 & 히어로 배경 ---------------- */
 
   function renderHeroBackdrop() {
@@ -267,9 +325,13 @@
 
     var g = findGame(state.activeGame) || games[0];
     stashPlayLink();
+    stashTrailerLink();
+    pauseTrailerVideos(null);
     carCtl = null;
     host.setAttribute('aria-labelledby', 'tab-' + g.id);
     var screens = (g.screenshots || []).slice(0, 5);
+    var trailer = g.trailer || null;
+    var slideCount = screens.length + (trailer ? 1 : 0);
     var sealHint = SEAL_HINTS[g.id] || g.seal || '';
 
     var sealHtml = g.seal
@@ -322,9 +384,10 @@
       '      </div>' +
       '    </div>' +
       '    <div class="screens" aria-label="' + esc(g.name) + ' 플레이 화면">' +
-      '      <div class="screens-head"><span class="screens-label">SCREENS</span><span class="screens-sub">직접 찍은 화면 ' + screens.length + '컷 · 좌우로 넘겨 보세요</span></div>' +
+      '      <div class="screens-head"><span class="screens-label">SCREENS</span><span class="screens-sub">' + (trailer ? '최종 감독판 트레일러 · 직접 찍은 화면 ' + screens.length + '컷 · 좌우로 넘겨 보세요' : '직접 찍은 화면 ' + screens.length + '컷 · 좌우로 넘겨 보세요') + '</span></div>' +
       '      <div class="carousel" data-carousel>' +
       '        <div class="car-track" tabindex="0" role="group" aria-label="' + esc(g.name) + ' 플레이 화면, 좌우로 넘겨 보기">' +
+      trailerSlideHTML(g) +
       screens
         .map(function (shot, index) {
           return (
@@ -340,13 +403,15 @@
       '        <button type="button" class="car-btn car-next" data-car="next" aria-label="다음 화면">' + CAR_NEXT_SVG + '</button>' +
       '        <div class="car-foot">' +
       '          <div class="car-dots" aria-label="화면 위치">' +
+      (trailer ? '<button type="button" class="car-dot is-active" data-dot="0" aria-label="트레일러 보기" aria-current="true"></button>' : '') +
       screens
         .map(function (shot, index) {
-          return '<button type="button" class="car-dot' + (index === 0 ? ' is-active' : '') + '" data-dot="' + index + '" aria-label="' + (index + 1) + '번 화면 보기"' + (index === 0 ? ' aria-current="true"' : '') + '></button>';
+          var dotIndex = index + (trailer ? 1 : 0);
+          return '<button type="button" class="car-dot' + (dotIndex === 0 ? ' is-active' : '') + '" data-dot="' + dotIndex + '" aria-label="' + (index + 1) + '번 화면 보기"' + (dotIndex === 0 ? ' aria-current="true"' : '') + '></button>';
         })
         .join('') +
       '          </div>' +
-      '          <span class="car-count" aria-hidden="true">1 / ' + screens.length + '</span>' +
+      '          <span class="car-count" aria-hidden="true">1 / ' + slideCount + '</span>' +
       '        </div>' +
       '      </div>' +
       '    </div>' +
@@ -354,6 +419,7 @@
       '</article>';
 
     mountPlayButton(host, g);
+    mountTrailerSlide(host, g);
     setupCarousel(host);
   }
 
@@ -466,6 +532,9 @@
       var maxIdx = twoUp ? Math.max(0, shots.length - 2) : shots.length - 1;
       if (idx > maxIdx) idx = maxIdx;
       if (!overflow && track.scrollLeft > 0) track.scrollLeft = 0;
+      /* 현재 보고 있는 슬라이드 밖으로 넘어가면 재생 중인 트레일러 영상을 자동으로 멈춘다 */
+      var activeVideo = shots[idx] ? shots[idx].querySelector('video') : null;
+      pauseTrailerVideos(activeVideo);
       dots.forEach(function (dot, i) {
         var on = i === idx;
         dot.classList.toggle('is-active', on);
@@ -483,6 +552,8 @@
 
     function goTo(i) {
       var idx = Math.max(0, Math.min(shots.length - 1, i));
+      var targetVideo = shots[idx] ? shots[idx].querySelector('video') : null;
+      pauseTrailerVideos(targetVideo);
       var left = shots[idx].offsetLeft - shots[0].offsetLeft;
       if (typeof track.scrollTo === 'function') {
         track.scrollTo({ left: left, behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -809,6 +880,7 @@
     if (!lightbox || !g) return;
     var shots = g.screenshots || [];
     if (!shots.length) return;
+    pauseTrailerVideos(null);   /* 라이트박스로 전환하면 재생 중이던 트레일러 영상을 멈춘다 */
     lightboxState.gameId = gameId;
     lightboxState.index = ((Number(index) || 0) % shots.length + shots.length) % shots.length;
     lbSwipedAt = 0;
@@ -825,6 +897,7 @@
   function closeLightbox() {
     var lightbox = $('#lightbox');
     if (!lightbox) return;
+    pauseTrailerVideos(null);
     if (typeof lightbox.close === 'function' && lightbox.open) {
       lightbox.close();
     } else {
@@ -838,6 +911,7 @@
     if (!lightbox || !lightbox.open || !g) return;
     var shots = g.screenshots || [];
     if (!shots.length) return;
+    pauseTrailerVideos(null);   /* 라이트박스 장을 넘길 때도 재생 중이던 영상을 멈춘다 */
     lightboxState.index = (lightboxState.index + dir + shots.length) % shots.length;
     paintLightbox();
   }
@@ -1039,7 +1113,8 @@
 
   function init() {
     state.noteShown = NOTE_PAGE;
-    collectPlayLinks();
+collectPlayLinks();
+    collectTrailerLinks();
     renderHeroBackdrop();
     applyTheme(state.activeGame);
     renderPicker();

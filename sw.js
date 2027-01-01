@@ -7,8 +7,11 @@
  * · v2 (2027-01-01): HTML 문서(내비게이션·.html·디렉터리 경로)는 브라우저 HTTP 캐시도 건너뛰고
  *   항상 cache:'no-store' 로 네트워크 최신본을 받습니다(GitHub Pages 의 max-age=600 캐시로
  *   배포 직후 옛 게임 HTML 이 남던 문제 차단). HTML 응답은 Cache Storage 에도 넣지 않습니다.
+ * · v3 (2027-01-01): 런처 파일(stage.js·stage.css)도 cache:'no-store' 로 받아, PC 비전체화면
+ *   개편(v2.6) 직후 옛 stage.js 가 HTTP 캐시(max-age=600)에 남지 않고 즉시 적용되게 합니다.
+ *   CACHE 이름을 arcade4-runtime-v3 로 올려 예전 캐시 항목은 activate 에서 지웁니다.
  */
-var CACHE = 'arcade4-runtime-v2';
+var CACHE = 'arcade4-runtime-v3';
 var MAX_CACHE_BYTES = 6 * 1024 * 1024;
 
 self.addEventListener('install', function () {
@@ -35,7 +38,8 @@ self.addEventListener('fetch', function (event) {
   if (/\/sw\.js$/.test(url.pathname)) return;
 
   var isHtml = req.mode === 'navigate' || /\.html?$/i.test(url.pathname) || /\/$/.test(url.pathname);
-  var fetchOpts = isHtml ? { cache: 'no-store' } : undefined;
+  var isStage = /\/stage\.(js|css)$/.test(url.pathname);
+  var fetchOpts = (isHtml || isStage) ? { cache: 'no-store' } : undefined;
 
   event.respondWith(
     fetch(req, fetchOpts).then(function (res) {

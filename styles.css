@@ -1422,6 +1422,62 @@ html.hint-off .open-hint {
   transform: scale(1.035);
 }
 
+/* ---- 최종 감독판 트레일러 슬라이드 (#1) ----------------------------------
+   실플레이 스크린샷과 같은 .shot 박스(비율·스냅·크기)를 쓰되 영상/포스터는
+   잘리지 않게 object-fit: contain 으로 담는다. 왼쪽 위 ▶ 트레일러 배지는 클릭을 막지 않는다. */
+.shot-trailer {
+  cursor: default;
+}
+
+.shot-trailer.trailer-link {
+  display: block;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.shot-trailer img,
+.shot-trailer .trailer-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #05070b;
+}
+
+.shot-trailer .trailer-video {
+  display: block;
+  border: 0;
+  -webkit-user-drag: none;
+}
+
+.shot-trailer:hover img {
+  transform: none;
+}
+
+.trailer-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 1px solid rgba(var(--accent-rgb), 0.6);
+  border-radius: 999px;
+  background: rgba(6, 8, 12, 0.74);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  color: var(--cream);
+  font: 700 10.5px/1.2 var(--sans);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.shot-slot {
+  display: none;
+}
+
 .car-btn {
   position: absolute;
   top: 50%;

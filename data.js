@@ -11,6 +11,8 @@
  *   - playLength / controls / screen : 퀵스펙 칩 (한 판 길이 · 조작 방식 · 추천 화면)
  *   - screenshots    : 게임 상세 와이드 캐러셀·라이트박스에 쓰는 실제 플레이 화면 5장 (타이틀 화면 없음)
  *   - shotShape      : "landscape"면 16:9 가로 화면 한 컷씩 크게(1280×720 실플레이), 없으면 세로 780×1688
+ *   - trailer        : 실플레이 캐러셀 #1 슬라이드의 최종 감독판 트레일러 — { src(영상 경로) · remote(외부 링크용 주소) · poster(대표 프레임 JPEG) · shape · duration · alt }
+ *                      GitHub Pages 빌드는 <video>로, 파일을 그대로 여는 곳에서는 같은 poster + remote 링크로 보여 줍니다.
  *   - patchNotes     : 최신 버전이 맨 위. { version, date, title, items[] }
  *
  * 포스터 카드 UPDATED 배지(v2.4): 가장 최근에 패치된 게임 "한 곳"에만 붙습니다. featured에 그 게임 id를 적습니다.
@@ -22,7 +24,7 @@
  */
 window.ARCADE_DATA = {
   updatedAt: "2027.01.01",
-  // 포스터 카드 UPDATED 배지를 붙일 게임 id — 가장 최근에 패치된 게임 한 곳만 (v4.0.1·v36.4.4 동시 배포 2027-01-01 19:57 · 대표 119)
+  // 포스터 카드 UPDATED 배지를 붙일 게임 id — 가장 최근에 패치된 게임 한 곳만 (코드 119 v4.0.2 2027-01-01 23:11 배포 · 대표 119)
   featured: "119",
   games: [
     {
@@ -41,6 +43,14 @@ window.ARCADE_DATA = {
       version: "v12.7.2",
       playUrl: "games/baekin/",
       previewImage: "assets/baekin-cover.webp",
+      trailer: {
+        src: "videos/promo-baekin-v5.mp4",
+        remote: "https://arcade4showcase.github.io/arcade-4/videos/promo-baekin-v5.mp4",
+        poster: "assets/trailer-baekin.jpg",
+        shape: "portrait",
+        duration: "20.6초",
+        alt: "척준경: 백인 최종 감독판 트레일러 — 눈 덮인 산길과 조선 팔도 결투"
+      },
       screenshots: [
         { src: "assets/baekin-combat.webp", alt: "제8장 눈보라 설산 — 4연타 맹공 2/4 예고에 맞서 쳐내는 1:1 전투" },
         { src: "assets/baekin-clash.webp", alt: "최종 보스 서진혁과 칼날이 맞물린 力鬪(역투·힘겨루기) 연타" },
@@ -242,6 +252,14 @@ window.ARCADE_DATA = {
       version: "v22.7.5",
       playUrl: "games/myqua/",
       previewImage: "assets/myqua-cover.webp",
+      trailer: {
+        src: "videos/promo-myqua-v7.mp4",
+        remote: "https://arcade4showcase.github.io/arcade-4/videos/promo-myqua-v7.mp4",
+        poster: "assets/trailer-myqua.jpg",
+        shape: "portrait",
+        duration: "22.7초",
+        alt: "마이쿠아 최종 감독판 트레일러 — 계곡에서 물고기를 낚아 올리는 순간"
+      },
       screenshots: [
         { src: "assets/myqua-cast.webp", alt: "록키 호수에서 캐스팅을 마치고 어군 활성 타이밍에 입질을 기다리는 낚시 화면" },
         { src: "assets/myqua-fight.webp", alt: "빙하 강 월척과의 파이팅 — 장력 게이지, 정체를 감춘 물고기, 물보라" },
@@ -449,6 +467,14 @@ window.ARCADE_DATA = {
       version: "v36.4.4",
       playUrl: "games/seoul-after/",
       previewImage: "assets/seoul-cover.webp",
+      trailer: {
+        src: "videos/promo-seoul-v7.mp4",
+        remote: "https://arcade4showcase.github.io/arcade-4/videos/promo-seoul-v7.mp4",
+        poster: "assets/trailer-seoul.jpg",
+        shape: "landscape",
+        duration: "23.5초",
+        alt: "밤의 서울 최종 감독판 트레일러 — 남산과 서울 야경"
+      },
       screenshots: [
         { src: "assets/seoul-battle.webp", alt: "제18라운드 서울 야경 필드 난전 — 12기 유닛이 요괴와 맞붙은 19683! 피해와 DPS TOP 3" },
         { src: "assets/seoul-merge.webp", alt: "조합 탭 — 호박빛 [조합] 버튼과 등급 테두리·재료 아이콘이 보이는 조합 카드" },
@@ -700,9 +726,17 @@ window.ARCADE_DATA = {
       screen: "가로 화면",
       shotShape: "landscape",
       posterPos: "52% 48%",
-      version: "v4.0.1",
+      version: "v4.0.2",
       playUrl: "games/code-119/",
       previewImage: "assets/119-cover.webp",
+      trailer: {
+        src: "videos/promo-119-v7.mp4",
+        remote: "https://arcade4showcase.github.io/arcade-4/videos/promo-119-v7.mp4",
+        poster: "assets/trailer-119.jpg",
+        shape: "landscape",
+        duration: "27.9초",
+        alt: "코드 119 : 골든타임 최종 감독판 트레일러 — 심정지 신고와 가슴압박 안내"
+      },
       screenshots: [
         { src: "assets/119-gis.webp", alt: "서울 실측 OSM GIS 지도 전체 — 46,505동 건물과 도로·지하철, 신고 접수 수보 화면" },
         { src: "assets/119-survey.webp", alt: "2.5x 을지로·종로 고밀도 지도 — 질문 카드와 실시간 단서가 함께 보이는 수보 화면" },
@@ -719,6 +753,16 @@ window.ARCADE_DATA = {
         "현장 돌발 무전, 심정지 가슴압박 안내, 사건 후일담과 교대 인수인계"
       ],
       patchNotes: [
+        {
+          version: "v4.0.2",
+          date: "2027.01.01",
+          title: "더빙 전수조사 — 181키 재녹음 · 페르소나↔목소리 1:1 · 긴박 톤 개편 · 마무리 멘트 2문장",
+          items: [
+            "신고자 페르소나 6종과 목소리 6종을 1:1로 맞추고, 한 사건의 첫 진술·답변·위치·진입로를 모두 같은 목소리로 다시 녹음했습니다(158키 전수 점검 → 181키 신규 녹음). 어떤 목소리도 아이가 아니던 '말수 적은 아이' 페르소나는 '꼼꼼한 30대 주민'으로 바꿨습니다.",
+            "심정지·화재·추락처럼 급한 상황인데 밝고 평온하게 들리던 신고를 숨찬 긴박한 톤으로 다시 녹음했습니다. 예: 심정지 첫 신고 \"여보세요! 119죠?! 밥 드시다가 갑자기 쓰러지셨어요! 숨을 안 쉬는 것 같고 몸이 조금씩 떨려요!\", 주소 답변 \"네, 주소랑 건물 이름까지 정확해요!\"",
+            "접수요원 마무리 멘트를 실제 119 지령 스타일 2문장(3.5~4.5초)으로 줄였습니다. 예: \"접수 완료. 종로 지금 출동합니다. 즉시 대피하세요!\" 화면 문구와 음성이 같은 문장으로 일치합니다."
+          ]
+        },
         {
           version: "v4.0.1",
           date: "2027.01.01",

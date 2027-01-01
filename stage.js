@@ -17,6 +17,11 @@
  *      코드 119 · 밤의 서울 → landscape / 척준경: 백인 · 마이쿠아 → portrait
  *    (Android Chrome·삼성 인터넷에서 동작, iOS Safari 등 미지원 환경은 조용히 무시).
  *    게임을 닫고 쇼케이스로 돌아올 때 screen.orientation.unlock()을 반드시 호출합니다.
+ *  - v2.6 (2027-01-01): PC(마우스·트랙패드, pointer:fine + hover:hover, 모바일 UA 아님)는
+ *      requestFullscreen() 을 강제로 호출하지 않습니다. 게임은 현재 브라우저 창 안에 꽉 차게
+ *      (100vw × 100dvh) 열리고, 창 크기를 줄이거나 키우면 그대로 따라 리사이즈됩니다.
+ *      모바일(폰·폴더블·태블릿)은 기존 전체화면 + 자동 방향 잠금을 100% 유지합니다.
+ *      판별 결과는 #game-stage 의 data-fs-mode(window|fullscreen)에 기록합니다(검증용).
  *  - history.pushState(?play=<id>) → 뒤로가기(popstate)로 게임을 닫고 쇼케이스로 복귀합니다.
  */
 (function () {
@@ -57,6 +62,23 @@
     canFs = false;
   }
 
+  /* v2.6 — PC 접속 판별: 모바일 UA(Android·iPhone·iPad·iPod 등)가 아니고, iPadOS 데스크톱 UA(Mac + 멀티터치)도
+     아니면서, 기본 포인터가 정밀(pointer:fine)하고 호버(hover:hover)가 되는 데스크톱 브라우저만 PC 로 본다.
+     (폰의 '데스크톱 사이트' 모드는 포인터가 coarse/hover:none 이라 걸러진다.) */
+  function isPcClient() {
+    try {
+      var ua = navigator.userAgent || '';
+      if (/Android|iPhone|iPad|iPod|IEMobile|Opera Mini|BlackBerry|webOS|Silk|Kindle|Mobile/i.test(ua)) return false;
+      var touchPoints = navigator.maxTouchPoints || navigator.msMaxTouchPoints || 0;
+      if (/Macintosh/i.test(ua) && touchPoints > 1) return false; /* iPadOS 13+ 데스크톱 UA */
+      var mq = window.matchMedia;
+      if (!mq) return false;
+      return mq('(pointer: fine)').matches && mq('(hover: hover)').matches;
+    } catch (e) {
+      return false;
+    }
+  }
+
   var stage = null;
   var shell = null;
   var frame = null;
@@ -66,6 +88,8 @@
   var currentId = null;
   var lastFocus = null;
   var closing = false;
+  var fsRequested = false;   /* 이번 게임 열기에서 전체화면을 실제로 요청했는지(모바일만 true) */
+  var orientLocked = false;  /* 방향 잠금을 실제로 시도했는지 */
 
   function gameName(id) {
     var list = (window.ARCADE_DATA && window.ARCADE_DATA.games) || [];
@@ -125,6 +149,7 @@
     try {
       var so = window.screen && screen.orientation;
       if (so && typeof so.lock === 'function') {
+        orientLocked = true;
         var p = so.lock(want);
         if (p && typeof p.catch === 'function') p.catch(function () {});
       }
@@ -133,6 +158,8 @@
 
   function unlockOrientation() {
     if (stage) stage.removeAttribute('data-orient-lock');
+    if (!orientLocked) return;
+    orientLocked = false;
     try {
       var so = window.screen && screen.orientation;
       if (so && typeof so.unlock === 'function') so.unlock();
@@ -189,13 +216,14 @@
     }, TOAST_MS);
   }
 
-  /* 전체화면 상태가 바뀌면 크기를 다시 재고, 전체화면이 풀렸는데 런처가 아직 열려 있으면
+  /* 전체화면 상태가 바뀌면 크기를 다시 잰다.
+     모바일에서 전체화면을 요청해 둔 상태(fsRequested)에서 전체화면만 풀렸는데 런처가 아직 열려 있으면
      (데스크톱 브라우저가 Esc 를 먼저 처리해 전체화면만 빠지는 경우 · Android 뒤로가기 등)
-     쇼케이스로 복귀한다. */
+     쇼케이스로 복귀한다. PC(창 모드)는 전체화면을 요청하지 않으므로 이 경로로 닫히지 않는다. */
   function onFullscreenChange() {
     if (!stage) return;
     applyFit();
-    if (!isFullscreen() && isOpen() && !closing) requestClose();
+    if (fsRequested && !isFullscreen() && isOpen() && !closing) requestClose();
   }
 
   function ensureStage() {
@@ -249,7 +277,9 @@
     lastFocus = document.activeElement;
     closing = false;
     currentId = id;
+    var pc = isPcClient();
     stage.setAttribute('data-game', id);
+    stage.setAttribute('data-fs-mode', pc ? 'window' : 'fullscreen'); /* PC = 창 안 오버레이 / 모바일 = 전체화면 */
     stage.setAttribute('aria-label', gameName(id) + ' 플레이 화면');
     mountFrame(id);
     stage.classList.add('is-open');
@@ -262,21 +292,28 @@
         history.pushState({ arcadeStage: id }, '', url);
       } catch (e) {}
     }
-    if (!opts.noFullscreen) {
+    if (!opts.noFullscreen && !pc) {
+      /* 모바일: 기존처럼 전체화면 + 자동 방향 잠금 */
+      fsRequested = true;
       enterFullscreen();
       lockOrientation(id);   /* requestFullscreen() 직후 게임 방향으로 자동 전환 시도 */
+    } else {
+      /* PC: requestFullscreen()·orientation.lock() 을 호출하지 않는다 — 브라우저 창 크기 조절·멀티태스킹 자유 */
+      fsRequested = false;
     }
-    /* 전체화면 진입 등으로 크기가 바뀌면 다시 계산한다 */
+    /* 전체화면 진입·창 크기 변경으로 크기가 바뀌면 다시 계산한다 */
     if (window.requestAnimationFrame) requestAnimationFrame(applyFit);
   }
 
   function closeStage() {
     if (!isOpen()) return;
     unlockOrientation();   /* 쇼케이스로 돌아오면 방향 잠금을 반드시 해제 */
-    exitFullscreen();
+    exitFullscreen();      /* PC(창 모드)에서는 isFullscreen() 이 false 라 아무 일도 하지 않는다 */
+    fsRequested = false;
     hideToast();
     stage.classList.remove('is-open', 'is-tall');
     stage.removeAttribute('data-game');
+    stage.removeAttribute('data-fs-mode');
     document.documentElement.classList.remove('stage-open');
     closing = false;
     currentId = null;
