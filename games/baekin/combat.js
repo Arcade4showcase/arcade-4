@@ -3654,6 +3654,11 @@
 
   /* v7: 하단 상시 조작 안내 기본 문구 (등패 방어 중에는 교체) */
   var GUIDE_DEFAULT = '예고 반대 스와이프 = 쳐내기 · 4분면 짧게 = 회피 · 길게 = 막기';
+  /* v12.7.1: 공통 deviceProfile — PC(data-device="pc")에서는 키보드/마우스 조작 힌트를 같은 자리에 표시 */
+  var GUIDE_PC = '마우스 드래그 = 스와이프 · ←↑↓→ = 스와이프 · Shift = 막기 · A/D = 회피 · Space = 일섬 · Esc = 일시정지';
+  function guideDefault() { return (window.ARCADE_DEVICE && window.ARCADE_DEVICE.device === 'pc') ? GUIDE_PC : GUIDE_DEFAULT; }
+  function refreshGuide() { if (D.battleGuide && (D.battleGuide.textContent === GUIDE_DEFAULT || D.battleGuide.textContent === GUIDE_PC)) D.battleGuide.textContent = guideDefault(); }
+  try { window.addEventListener('arcade:devicechange', refreshGuide); refreshGuide(); } catch (e) {}
 
   /* ---------------------------------------------------------------------
      v7: 제3장 고유 기믹 — 등패 방어(shield) → 기습 반격(riposte)
@@ -3681,7 +3686,7 @@
   function endShieldGuard() {
     clearShieldDom();
     C.shieldUntil = 0;
-    if (D.battleGuide && D.battleGuide.textContent.indexOf('등패 방어 중') === 0) D.battleGuide.textContent = GUIDE_DEFAULT;
+    if (D.battleGuide && D.battleGuide.textContent.indexOf('등패 방어 중') === 0) D.battleGuide.textContent = guideDefault();
   }
   function startShieldGuard() {
     if (!C.active || !C.enemy || C.enemy.hp <= 0) return;
@@ -4913,7 +4918,7 @@
     C.sheath = null; C.clearStats = null; C.zoom = null; C.shake = null;
     /* v7: 등패 방어 · 기습 반격 상태 초기화 */
     clearShieldDom();
-    if (D.battleGuide) D.battleGuide.textContent = GUIDE_DEFAULT;
+    if (D.battleGuide) D.battleGuide.textContent = guideDefault();
     C.shieldDur = 0; C.shieldUntil = 0; C.shieldDeflects = 0; C.lastShield = null; C.lastRiposte = null;
     C.hissatsuPierce = false; C.execShieldPierce = false;
     /* v9: 4연타 맹공 상태 · 피드백 팝업 레인 초기화 */

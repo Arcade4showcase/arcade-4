@@ -2959,6 +2959,58 @@ input[type=range].rng::-moz-range-thumb { width: 18px; height: 18px; border-radi
 @media (max-width: 370px) { .tut-line { font-size: 14px; } .tut-sub { font-size: 12px; } }
 .set-tut-btn { width: 100%; }
 
+/* ==========================================================================
+   v22.7.4 — 공통 deviceProfile (html[data-device|data-form|data-orient]) 환경별 미세 최적화
+   · 일반 폰(phone)에는 이 블록의 어떤 선택자도 걸리지 않는다 → 기존 검증 레이아웃 무회귀.
+   · 모듈: work/shared/device-profile.js (index.html logic 인라인) · 명세: work/shared/DEVICE_PROFILE_SPEC.md
+   ========================================================================== */
+
+/* 1) 폴더블 커버 세로 (412×968 · ratio 2.35) — 상단 게이지 ↔ 하단 릴 버튼 균형 정렬 + 터치 여유 */
+html[data-form="fold-cover"][data-orient="portrait"]{ --dock-lift: clamp(76px, 10.2vh, 100px); }
+html[data-form="fold-cover"][data-orient="portrait"] .tension-gauge{ top: 50.2%; }
+html[data-form="fold-cover"][data-orient="portrait"] .power-gauge{ top: 50.2%; }
+html[data-form="fold-cover"][data-orient="portrait"] .fight-press{ width: 104px; height: 104px; }
+html[data-form="fold-cover"][data-orient="portrait"] .fight-press svg{ width: 38px; height: 38px; }
+html[data-form="fold-cover"][data-orient="portrait"] .fight-press small{ font-size: 15px; }
+html[data-form="fold-cover"][data-orient="portrait"] .fight-hint{ font-size: 16px; }
+
+/* 2) 폴더블 커버 가로 (968×412 · ratio 2.35) — 짧은 높이에 맞춘 컴팩트 결투 화면 */
+html[data-form="fold-cover"][data-orient="landscape"]{ --dock-lift: clamp(44px, 11vh, 58px); }
+html[data-form="fold-cover"][data-orient="landscape"] .fight-press{ width: 84px; height: 84px; }
+html[data-form="fold-cover"][data-orient="landscape"] .fight-press svg{ width: 28px; height: 28px; }
+html[data-form="fold-cover"][data-orient="landscape"] .fight-press small{ font-size: 13px; }
+html[data-form="fold-cover"][data-orient="landscape"] .reel-dir{ top: calc(140px + var(--safe-t)); }
+html[data-form="fold-cover"][data-orient="landscape"] .tension-gauge{ top: calc(214px + var(--safe-t)); transform: none; height: 136px; }
+html[data-form="fold-cover"][data-orient="landscape"] .power-gauge{ top: calc(46% + 6px); height: 150px; }
+
+/* 3) 폴더블 펼침 (728×656 · 884×790) · PC (1280×820) — 낚시 캔버스/허브 중앙 집중 + 좌우 여백 비네트 */
+html[data-form="fold-inner"], html[data-device="pc"]{ --stage-edge: max(var(--pad-x), calc(50% - 520px)); }
+html[data-form="fold-inner"] .hud-top, html[data-device="pc"] .hud-top{ left: 50%; right: auto; transform: translateX(-50%); width: calc(100% - var(--pad-x) * 2); max-width: 1040px; }
+html[data-form="fold-inner"] #view-fish::after, html[data-device="pc"] #view-fish::after{ content: ""; position: absolute; inset: 0; z-index: 7; pointer-events: none;
+  background: linear-gradient(90deg, rgba(3,14,20,.72) 0px, rgba(3,14,20,.36) calc(var(--stage-edge) * .55), rgba(3,14,20,0) var(--stage-edge),
+    rgba(3,14,20,0) calc(100% - var(--stage-edge)), rgba(3,14,20,.36) calc(100% - var(--stage-edge) * .55), rgba(3,14,20,.72) 100%); }
+html[data-form="fold-inner"] .power-gauge, html[data-device="pc"] .power-gauge{ left: var(--stage-edge); }
+html[data-form="fold-inner"] .tension-gauge, html[data-device="pc"] .tension-gauge{ right: var(--stage-edge); }
+html[data-form="fold-inner"] .reel-dir, html[data-device="pc"] .reel-dir{ right: var(--stage-edge); }
+html[data-form="fold-inner"] .power-tag, html[data-device="pc"] .power-tag{ right: calc(var(--stage-edge) + 56px); }
+html[data-form="fold-inner"] .power-pull, html[data-device="pc"] .power-pull{ left: var(--stage-edge); }
+html[data-form="fold-inner"] .surge-warn, html[data-device="pc"] .surge-warn,
+html[data-form="fold-inner"] .warn-banner, html[data-device="pc"] .warn-banner{ left: var(--stage-edge); max-width: calc(100vw - var(--stage-edge) * 2 - 104px); }
+html[data-form="fold-inner"] .push-tag, html[data-device="pc"] .push-tag{ left: var(--stage-edge); }
+html[data-form="fold-inner"] .quick-dock, html[data-device="pc"] .quick-dock{ right: var(--stage-edge); }
+html[data-form="fold-inner"] .fish-back-btn, html[data-device="pc"] .fish-back-btn{ left: var(--stage-edge); }
+html[data-form="fold-inner"] .abort-btn, html[data-device="pc"] .abort-btn{ right: var(--stage-edge); }
+/* 넓은 화면에서 캔버스 가장자리 장식 — 어안 늘어짐 없이 중앙 스테이지(폭 1040px)로 시선 집중 */
+html[data-form="fold-inner"] #sceneBg, html[data-device="pc"] #sceneBg{ background-position: center center; }
+
+/* 4) PC (마우스 정밀 포인터) — 키보드/마우스 조작 힌트 (하단 도크 아래 여백, 튜토리얼 중에는 숨김) */
+.pc-hint{ display: none; }
+html[data-device="pc"] .pc-hint{ display: block; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(8px - var(--dock-lift));
+  width: max-content; max-width: calc(100vw - var(--pad-x) * 2); padding: 4px 13px; border-radius: 999px; pointer-events: none;
+  background: rgba(6,20,28,.72); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 6px 16px rgba(0,8,16,.35);
+  color: #CBDDE1; font-size: 13.5px; font-weight: 600; line-height: 1.25; letter-spacing: .01em; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+#game.tut-on .pc-hint{ visibility: hidden; }
+
 </style>
 
 <link rel="manifest" href="manifest.webmanifest">
@@ -2999,7 +3051,7 @@ input[type=range].rng::-moz-range-thumb { width: 18px; height: 18px; border-radi
     <button id="titleSettings" class="title-gear" type="button" aria-label="설정">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4v2.4M12 18.2v2.4M3.4 12h2.4M18.2 12h2.4M5.9 5.9l1.7 1.7M16.4 16.4l1.7 1.7M18.1 5.9l-1.7 1.7M7.6 16.4l-1.7 1.7"/></svg>
     </button>
-    <div class="title-ver" id="titleVer">v22.7.3</div>
+    <div class="title-ver" id="titleVer">v22.7.4</div>
 
   </section>
 
@@ -3338,6 +3390,8 @@ input[type=range].rng::-moz-range-thumb { width: 18px; height: 18px; border-radi
               </button>
             </div>
             <div id="fightHint" class="fight-hint subtle hidden">꾹 누르면 감기 · 떼면 풀기</div>
+            <!-- v22.7.4: 공통 deviceProfile — PC(마우스 정밀 포인터)에서만 보이는 키보드/마우스 조작 힌트 (html[data-device="pc"] .pc-hint) -->
+            <div id="pcHint" class="pc-hint" aria-hidden="true">마우스 클릭 · Space = 캐스팅 / 입질 / 릴 감기(꾹) · 방향키 = QTE · ↑ = 파워</div>
           </div>
         </div>
 
@@ -3691,7 +3745,7 @@ input[type=range].rng::-moz-range-thumb { width: 18px; height: 18px; border-radi
         </div>
       </div>
 
-      <div class="set-ver"><b id="setVer">v22.7.3</b> · MY QUA</div>
+      <div class="set-ver"><b id="setVer">v22.7.4</b> · MY QUA</div>
     </div>
   </div>
 
@@ -3719,6 +3773,19 @@ input[type=range].rng::-moz-range-thumb { width: 18px; height: 18px; border-radi
 </div>
 
 <script>
+/* ARCADE 4 공통 deviceProfile v1 — 외부 의존 0 · ES5 · 인라인 삽입용 */
+(function(W,D){if(!W||!D)return;var R=D.documentElement,M=W.matchMedia,F=M?M('(pointer: fine) and (hover: hover)'):null,L='',Q=0;
+function C(w,h,f){w=Math.max(1,Math.round(+w||0));h=Math.max(1,Math.round(+h||0));var o=Math.min(w,h),x=Math.max(w,h),r=x/o,d=(f&&x>=900)?'pc':'mobile',m='pc';
+if(d=='mobile'){if(r>=2.25)m='fold-cover';else if(o>=560&&r<=1.35)m='fold-inner';else if(o>=600&&r<=1.75)m='tablet';else m='phone';}
+var t=w>=h?'landscape':'portrait';return{device:d,form:m,orient:t,profile:d=='pc'?'pc-'+t:'mobile-'+m+'-'+t,width:w,height:h,ratio:Math.round(r*1000)/1000};}
+function E(s){try{var e;if(typeof W.CustomEvent=='function')e=new W.CustomEvent('arcade:devicechange',{detail:s});else{e=D.createEvent('CustomEvent');e.initCustomEvent('arcade:devicechange',false,false,s);}W.dispatchEvent(e);}catch(x){}}
+function A(f){var s=C(W.innerWidth,W.innerHeight,!!(F&&F.matches));W.ARCADE_DEVICE=s;if(!f&&s.profile==L)return s;L=s.profile;
+R.setAttribute('data-device',s.device);R.setAttribute('data-form',s.form);R.setAttribute('data-orient',s.orient);R.setAttribute('data-profile',s.profile);E(s);return s;}
+function S(){if(Q)return;Q=1;var g=function(){Q=0;A(false);};if(W.requestAnimationFrame)W.requestAnimationFrame(g);else W.setTimeout(g,16);}
+W.ARCADE_DEVICE_CLASSIFY=C;W.addEventListener('resize',S);W.addEventListener('orientationchange',function(){A(false);S();});W.addEventListener('pageshow',S);
+if(W.visualViewport)W.visualViewport.addEventListener('resize',S);
+if(F){if(F.addEventListener)F.addEventListener('change',S);else if(F.addListener)F.addListener(S);}
+if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(typeof window!=='undefined'?window:null,typeof document!=='undefined'?document:null);
 /* ============================================================
    마이쿠아 (MY QUA) — 데이터 & 순수 게임 로직 (DOM 접근 없음)
    ============================================================ */
@@ -11927,11 +11994,11 @@ window.MYFX = (function () {
     castGrade = null; castBonus = null;
     shooLeft = CFG.shooMax;   // v9: 캐스팅마다 털기 2회
     if (S.tut && !S.tut.cast) { S.tut.cast = 1; save(); }
-    tutOnCast();   /* v22.7.3: 2단계(캐스팅) → 3단계(캐스팅 타이밍 게이지) */
     MYW.fxReset();
     setStatus('');
     updateCastGaugeUI(0);
     setPhaseUI();
+    tutOnCast();   /* v22.7.3: 2단계(캐스팅) → 3단계(캐스팅 타이밍 게이지) — v22.7.4: 게이지 표시(setPhaseUI) 뒤 동기화해 말풍선이 바로 뜬다 */
     renderCoach();
   }
   function rollNextBite() {
@@ -15147,7 +15214,7 @@ window.MYFX = (function () {
      · 상단 HUD 바깥의 소리 패널을 설정 창 안으로 옮겼다(저장 키 myqua.save.v1 그대로).
      · 세이브가 없을 때(타이틀)는 myqua.prefs.v1 에 소리 설정만 따로 보관한다.
      ============================================================ */
-  var APP_VER = 'v22.7.3';               /* 게임 버전 단일 상수 — 타이틀 라벨·설정 창 표기가 이 값만 따른다 */
+  var APP_VER = 'v22.7.4';   /* v22.7.4: 공통 deviceProfile(PC·일반폰·폴더블 커버/펼침·태블릿) 실시간 판별 + 환경별 미세 최적화 */               /* 게임 버전 단일 상수 — 타이틀 라벨·설정 창 표기가 이 값만 따른다 */
   var PREF_KEY = 'myqua.prefs.v1';       /* 세이브가 없을 때(타이틀)의 소리 설정 */
   var BACKUP_TAG = 'MYQUA-BACKUP-1';     /* 버전드 백업 코드 접두어 */
   var prefsSound = loadPrefsSound();

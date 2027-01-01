@@ -12,13 +12,17 @@
  *   - screenshots    : 게임 상세 와이드 캐러셀·라이트박스에 쓰는 실제 플레이 화면 5장 (타이틀 화면 없음)
  *   - patchNotes     : 최신 버전이 맨 위. { version, date, title, items[] }
  *
- * 최신 패치 NEW 뱃지는 각 게임 patchNotes의 date로 자동 계산합니다.
+ * 포스터 카드 UPDATED 배지(v2.4): 가장 최근에 패치된 게임 "한 곳"에만 붙습니다. featured에 그 게임 id를 적습니다.
+ *   (게임이 새 버전을 배포해 이 파일을 갱신할 때는 featured도 그 게임 id로 바꿔 주세요. 없으면 최신 날짜 게임 중 마지막 게임으로 대체)
+ * 패치노트 항목의 NEW 뱃지는 각 게임 patchNotes의 date로 자동 계산합니다.
  * 패치노트는 게임별 전용 탭으로 보여 주며(전체 최신순 없음), 게임을 바꾸면 탭도 따라 바뀝니다.
  * description은 상세 카드에 노출하지 않고 보관용으로만 둡니다.
  * 확정 카피(캐치프레이즈·짧은 포인트)는 projects/arcade-showcase/COPY_AND_SPEC.md 기준입니다.
  */
 window.ARCADE_DATA = {
   updatedAt: "2027.01.01",
+  // 포스터 카드 UPDATED 배지를 붙일 게임 id — 가장 최근에 패치된 게임 한 곳만 (v3.8, 2027-01-01 16:43 배포)
+  featured: "119",
   games: [
     {
       id: "baekin",
@@ -33,7 +37,7 @@ window.ARCADE_DATA = {
       controls: "드래그·길게·탭",
       screen: "세로 추천",
       posterPos: "38% 50%",
-      version: "v12.7",
+      version: "v12.7.1",
       playUrl: "games/baekin/",
       previewImage: "assets/baekin-cover.webp",
       screenshots: [
@@ -52,6 +56,14 @@ window.ARCADE_DATA = {
         "도포·흑립·조선 환도 등 『무예도보통지』와 사료를 참고한 복식·무기 고증"
       ],
       patchNotes: [
+        {
+          version: "v12.7.1",
+          date: "2027.01.01",
+          title: "공통 deviceProfile · 폴더블·PC 조작 힌트",
+          items: [
+            "접고·펴고·돌릴 때마다 일반 폰·폴더블 커버·펼침·PC를 실시간으로 판별해 여백과 버튼 크기를 맞춥니다. 폴더블 커버 세로에서는 터치 버튼이 커지고, PC에서는 하단에 키보드·마우스 조작 힌트가 표시됩니다."
+          ]
+        },
         {
           version: "v12.7",
           date: "2027.01.01",
@@ -218,7 +230,7 @@ window.ARCADE_DATA = {
       controls: "버튼·타이밍 탭",
       screen: "세로 추천",
       posterPos: "58% 50%",
-      version: "v22.7.3",
+      version: "v22.7.4",
       playUrl: "games/myqua/",
       previewImage: "assets/myqua-cover.webp",
       screenshots: [
@@ -237,6 +249,14 @@ window.ARCADE_DATA = {
         "잡은 물고기로 꾸미는 내 수조, 제한시간 낚시 대회, 배·장비 성장"
       ],
       patchNotes: [
+        {
+          version: "v22.7.4",
+          date: "2027.01.01",
+          title: "공통 deviceProfile · 커버 가로 겹침 해소",
+          items: [
+            "일반 폰·폴더블 커버·펼침·PC 환경에 맞춰 HUD와 게이지 위치를 자동 정렬합니다. 폴더블 커버 가로의 줄 방향·텐션 겹침을 완전히 해소하고, PC에서는 중앙 스테이지와 조작 힌트를 지원합니다."
+          ]
+        },
         {
           version: "v22.7.3",
           date: "2027.01.01",
@@ -408,7 +428,7 @@ window.ARCADE_DATA = {
       controls: "탭 위주 조작",
       screen: "폰 세로 · PC/폴더블 가로",
       posterPos: "66% 50%",
-      version: "v36.4.1",
+      version: "v36.4.2",
       playUrl: "games/seoul-after/",
       previewImage: "assets/seoul-cover.webp",
       screenshots: [
@@ -427,6 +447,14 @@ window.ARCADE_DATA = {
         "도전 보스·부적·특성 3택, 쉬움부터 어려움까지 3단계 난이도"
       ],
       patchNotes: [
+        {
+          version: "v36.4.2",
+          date: "2027.01.01",
+          title: "펼친·커버가로 여백 대시보드 · DPS 정리 · 규칙 접이식",
+          items: [
+            "폴더블 펼친 화면의 전장 위·아래 여백에 도전 보스·제한시간·요약 바와 DPS TOP 3·기운·부적 요약을 배치하고, 커버 가로에서는 좌우 기둥을 활용해 전장 가림을 없앴습니다. DPS 문구를 간결하게 정리하고 부적·조합 규칙은 기본 접힘 토글로 바꿨습니다."
+          ]
+        },
         {
           version: "v36.4.1",
           date: "2027.01.01",
@@ -635,7 +663,7 @@ window.ARCADE_DATA = {
       controls: "선택지·대원 탭",
       screen: "폰 세로 · PC/폴더블 가로",
       posterPos: "52% 48%",
-      version: "v3.7",
+      version: "v3.8",
       playUrl: "games/code-119/",
       previewImage: "assets/119-cover.webp",
       screenshots: [
@@ -654,6 +682,22 @@ window.ARCADE_DATA = {
         "현장 돌발 무전, 심정지 가슴압박 안내, 사건 후일담과 교대 인수인계"
       ],
       patchNotes: [
+        {
+          version: "v3.8",
+          date: "2027.01.01",
+          title: "2배 고해상도 야경 지도 · SVG 벡터 오버레이 · deviceProfile",
+          items: [
+            "배경 야경 지도를 2688×1512로 2배 고해상도화하고, 도로망·한강·지하철 1·2·3호선·119안전센터·지명 41개·사건 핀·출동 경로를 SVG 벡터로 그려 3.5배 확대해도 선명합니다. 확대 배율별 디테일(LOD)과 공통 deviceProfile PC 조작 힌트를 추가했습니다."
+          ]
+        },
+        {
+          version: "v3.7.1",
+          date: "2027.01.01",
+          title: "지도 휠·핀치 줌 · 드래그 이동 · 119센터 자동 카메라 · 커버 가로 스크롤 0",
+          items: [
+            "마우스 휠·두 손가락 핀치로 1.0~3.5배 확대/축소하고 확대 상태에서 드래그로 이동할 수 있게 바꿨습니다(+·− 버튼은 ↺ 하나로 정리). 지도는 119센터를 가운데에 두고, 신고가 접수되면 신고 장소 주변으로 자동 이동하며, 커버 가로(968×412)에서는 수보 패널을 압축해 질문 카드와 버튼이 스크롤 없이 한 화면에 들어갑니다."
+          ]
+        },
         {
           version: "v3.7",
           date: "2027.01.01",

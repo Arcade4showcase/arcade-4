@@ -1734,3 +1734,77 @@ img{-webkit-user-drag:none;user-drag:none;}
   .telegraph.tut-focus .tg-arrow{animation:none;}
   .tut-bubble{transition:none;}
 }
+
+/* ==========================================================================
+   v12.7.1 — 공통 deviceProfile (html[data-device|data-form|data-orient]) 환경별 미세 최적화
+   · 일반 폰(phone)에는 이 블록의 어떤 선택자도 걸리지 않는다 → 기존 검증 레이아웃 무회귀.
+   · 모듈: work/shared/device-profile.js (index.html <head> 인라인) · 명세: work/shared/DEVICE_PROFILE_SPEC.md
+   ========================================================================== */
+
+/* 1) 폴더블 커버 세로 (412×968 · ratio 2.35) — 상단 체력바 ↔ 하단 버튼 간격 균형 + 터치 판정 여유 */
+html[data-form="fold-cover"][data-orient="portrait"]{
+  --eh: clamp(250px, 37vh, 380px);
+  --hh: clamp(250px, 33vh, 350px);
+  --hero-bottom: calc(168px + var(--safe-b));
+}
+html[data-form="fold-cover"][data-orient="portrait"] .hud-bottom{padding:12px 12px calc(14px + var(--safe-b));gap:7px;}
+html[data-form="fold-cover"][data-orient="portrait"] .ctl{width:74px;height:74px;}
+html[data-form="fold-cover"][data-orient="portrait"] .ctl .ic{font-size:25px;}
+html[data-form="fold-cover"][data-orient="portrait"] .ctl .lb{font-size:11px;}
+html[data-form="fold-cover"][data-orient="portrait"] .ctl.hissatsu{width:90px;height:78px;}
+html[data-form="fold-cover"][data-orient="portrait"] .ctl-row{gap:26px;}
+html[data-form="fold-cover"][data-orient="portrait"] .battle-hint{bottom:calc(146px + var(--safe-b));}
+html[data-form="fold-cover"][data-orient="portrait"] .quad-guide .q-dl i,
+html[data-form="fold-cover"][data-orient="portrait"] .quad-guide .q-dr i{bottom:120px;}
+html[data-form="fold-cover"][data-orient="portrait"] .quad-guide .qh-arrow{bottom:134px;}
+
+/* 2) 폴더블 커버 가로 (968×412 · ratio 2.35) — 짧은 높이에 맞춘 컴팩트 결투 캔버스 */
+html[data-form="fold-cover"][data-orient="landscape"]{
+  --eh: clamp(150px, 38vh, 190px);
+  --hh: clamp(128px, 33vh, 164px);
+  --hero-bottom: calc(92px + var(--safe-b));
+}
+html[data-form="fold-cover"][data-orient="landscape"] .hud-top{padding-top:calc(8px + var(--safe-t));}
+html[data-form="fold-cover"][data-orient="landscape"] .hud-card{padding:4px 7px 5px;}
+html[data-form="fold-cover"][data-orient="landscape"] .hud-left{top:calc(70px + var(--safe-t));}
+html[data-form="fold-cover"][data-orient="landscape"] .hud-util{top:calc(70px + var(--safe-t));}
+html[data-form="fold-cover"][data-orient="landscape"] .hud-bottom{padding:6px 12px calc(8px + var(--safe-b));gap:3px;}
+html[data-form="fold-cover"][data-orient="landscape"] .ctl{width:60px;height:58px;}
+html[data-form="fold-cover"][data-orient="landscape"] .ctl.hissatsu{width:76px;height:62px;}
+html[data-form="fold-cover"][data-orient="landscape"] .battle-hint{bottom:calc(104px + var(--safe-b));}
+html[data-form="fold-cover"][data-orient="landscape"] .quad-guide .q-dl i,
+html[data-form="fold-cover"][data-orient="landscape"] .quad-guide .q-dr i{bottom:88px;}
+html[data-form="fold-cover"][data-orient="landscape"] .quad-guide .q-ul i,
+html[data-form="fold-cover"][data-orient="landscape"] .quad-guide .q-ur i{top:calc(64px + var(--safe-t));}
+html[data-form="fold-cover"][data-orient="landscape"] .quad-guide .qh-arrow{bottom:102px;}
+
+/* 3) 폴더블 펼침 (728×656 · 884×790) — 1:1 결투 캔버스 중앙 집중 (≥760 넓은 화면 규칙을 폼 기준으로 적용) */
+html[data-form="fold-inner"]{
+  --eh: clamp(300px, 52vh, 480px);
+  --hh: clamp(240px, 36vh, 380px);
+  --hero-cx: calc(50% - min(154px, 12vw));
+}
+html[data-form="fold-inner"] .arena{background:#0a0907;}
+html[data-form="fold-inner"] .arena .bg{left:50%;right:auto;transform:translateX(-50%);width:min(100vw,740px);box-shadow:0 0 90px rgba(0,0,0,.9);}
+html[data-form="fold-inner"] .arena .torch{left:calc(50% - 368px);top:16%;width:200px;height:230px;
+  background:radial-gradient(ellipse at 24% 44%, rgba(255,170,70,.42) 0%, rgba(255,140,50,.12) 36%, rgba(255,140,50,0) 68%);}
+html[data-form="fold-inner"] .arena .vignette{background:
+  linear-gradient(180deg, rgba(9,8,6,.8) 0%, rgba(9,8,6,.22) 14%, rgba(9,8,6,0) 30%, rgba(9,8,6,0) 64%, rgba(9,8,6,.7) 86%, rgba(9,8,6,.95) 100%),
+  linear-gradient(90deg, #0a0907 0%, rgba(10,9,7,0) 26%, rgba(10,9,7,0) 74%, #0a0907 100%);}
+html[data-form="fold-inner"] .stage-col{max-width:700px;}
+html[data-form="fold-inner"] .hud-top{max-width:1080px;margin:0 auto;padding-left:18px;padding-right:18px;}
+html[data-form="fold-inner"] .hud-bottom{max-width:640px;margin:0 auto;background:none;padding-bottom:14px;}
+html[data-form="fold-inner"] .battle-hint{max-width:640px;margin:0 auto;}
+html[data-form="fold-inner"] .hud-left{left:max(14px, calc(50vw - 358px));}
+html[data-form="fold-inner"] .hud-util{right:max(14px, calc(50vw - 358px));}
+html[data-form="fold-inner"] .ctl{width:72px;height:68px;}
+html[data-form="fold-inner"] .ctl.hissatsu{width:88px;height:72px;}
+html[data-form="fold-inner"] .quad-guide .q-dl i,
+html[data-form="fold-inner"] .quad-guide .q-dr i{bottom:112px;}
+html[data-form="fold-inner"] .quad-guide .q-ul i,
+html[data-form="fold-inner"] .quad-guide .q-ur i{top:calc(86px + var(--safe-t));}
+html[data-form="fold-inner"] .quad-guide .qh-arrow{bottom:126px;}
+
+/* 4) PC (1280×820) — 중앙 결투 캔버스(≥760 규칙과 동일 기하) + 키보드/마우스 조작 힌트(문구는 combat.js guideDefault) */
+html[data-device="pc"] .battle-guide{letter-spacing:-0.01em;}
+html[data-device="pc"] .arena .bg{width:min(100vw,740px);box-shadow:0 0 90px rgba(0,0,0,.9);}

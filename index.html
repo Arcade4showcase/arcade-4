@@ -6,6 +6,22 @@
   <title>ARCADE 4 SHOWCASE</title>
   <meta name="description" content="척준경: 백인, 마이쿠아, 밤의 서울, 코드 119 : 골든타임 — 심심할 때 해보려고 하나씩 만든 게임 네 개. 설치 없이 링크에서 바로 열리고, 바뀐 점은 패치노트에 남깁니다.">
   <meta name="theme-color" content="#080a0f">
+  <!-- 공통 deviceProfile v1 (work/shared/device-profile.js 원문 그대로 인라인) — html[data-device|data-form|data-orient|data-profile] -->
+  <script>
+/* ARCADE 4 공통 deviceProfile v1 — 외부 의존 0 · ES5 · 인라인 삽입용 */
+(function(W,D){if(!W||!D)return;var R=D.documentElement,M=W.matchMedia,F=M?M('(pointer: fine) and (hover: hover)'):null,L='',Q=0;
+function C(w,h,f){w=Math.max(1,Math.round(+w||0));h=Math.max(1,Math.round(+h||0));var o=Math.min(w,h),x=Math.max(w,h),r=x/o,d=(f&&x>=900)?'pc':'mobile',m='pc';
+if(d=='mobile'){if(r>=2.25)m='fold-cover';else if(o>=560&&r<=1.35)m='fold-inner';else if(o>=600&&r<=1.75)m='tablet';else m='phone';}
+var t=w>=h?'landscape':'portrait';return{device:d,form:m,orient:t,profile:d=='pc'?'pc-'+t:'mobile-'+m+'-'+t,width:w,height:h,ratio:Math.round(r*1000)/1000};}
+function E(s){try{var e;if(typeof W.CustomEvent=='function')e=new W.CustomEvent('arcade:devicechange',{detail:s});else{e=D.createEvent('CustomEvent');e.initCustomEvent('arcade:devicechange',false,false,s);}W.dispatchEvent(e);}catch(x){}}
+function A(f){var s=C(W.innerWidth,W.innerHeight,!!(F&&F.matches));W.ARCADE_DEVICE=s;if(!f&&s.profile==L)return s;L=s.profile;
+R.setAttribute('data-device',s.device);R.setAttribute('data-form',s.form);R.setAttribute('data-orient',s.orient);R.setAttribute('data-profile',s.profile);E(s);return s;}
+function S(){if(Q)return;Q=1;var g=function(){Q=0;A(false);};if(W.requestAnimationFrame)W.requestAnimationFrame(g);else W.setTimeout(g,16);}
+W.ARCADE_DEVICE_CLASSIFY=C;W.addEventListener('resize',S);W.addEventListener('orientationchange',function(){A(false);S();});W.addEventListener('pageshow',S);
+if(W.visualViewport)W.visualViewport.addEventListener('resize',S);
+if(F){if(F.addEventListener)F.addEventListener('change',S);else if(F.addListener)F.addListener(S);}
+if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(typeof window!=='undefined'?window:null,typeof document!=='undefined'?document:null);
+  </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="styles.css">
   <!-- GitHub Pages + PWA: 홈 화면에 추가하면 주소창 없이 전체 화면 -->
@@ -105,10 +121,10 @@
           <!-- 플레이 링크: 파일에 직접 적은 정적 <a href>만 외부 공유 페이지가 링크로 인식하므로
                여기에 4개를 그대로 두고, app.js가 현재 게임의 링크를 .cta-row로 옮겨 표시합니다. -->
           <div id="play-links-pool" hidden>
-            <a class="play-btn is-active" data-play-link="baekin" href="games/baekin/" aria-label="척준경: 백인 플레이, 현재 버전 v12.7"><span class="play-label">플레이</span><span class="play-ver">v12.7</span></a>
-            <a class="play-btn is-active" data-play-link="myqua" href="games/myqua/" aria-label="마이쿠아 플레이, 현재 버전 v22.7.3"><span class="play-label">플레이</span><span class="play-ver">v22.7.3</span></a>
-            <a class="play-btn is-active" data-play-link="seoul" href="games/seoul-after/" aria-label="밤의 서울 플레이, 현재 버전 v36.4.1"><span class="play-label">플레이</span><span class="play-ver">v36.4.1</span></a>
-            <a class="play-btn is-active" data-play-link="119" href="games/code-119/" aria-label="코드 119 : 골든타임 플레이, 현재 버전 v3.7"><span class="play-label">플레이</span><span class="play-ver">v3.7</span></a>
+            <a class="play-btn is-active" data-play-link="baekin" href="games/baekin/" aria-label="척준경: 백인 플레이, 현재 버전 v12.7.1"><span class="play-label">플레이</span><span class="play-ver">v12.7.1</span></a>
+            <a class="play-btn is-active" data-play-link="myqua" href="games/myqua/" aria-label="마이쿠아 플레이, 현재 버전 v22.7.4"><span class="play-label">플레이</span><span class="play-ver">v22.7.4</span></a>
+            <a class="play-btn is-active" data-play-link="seoul" href="games/seoul-after/" aria-label="밤의 서울 플레이, 현재 버전 v36.4.2"><span class="play-label">플레이</span><span class="play-ver">v36.4.2</span></a>
+            <a class="play-btn is-active" data-play-link="119" href="games/code-119/" aria-label="코드 119 : 골든타임 플레이, 현재 버전 v3.8"><span class="play-label">플레이</span><span class="play-ver">v3.8</span></a>
           </div>
         </div>
       </div>

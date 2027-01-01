@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0b0a08">
+<!-- v12.7.1: 공통 deviceProfile — work/shared/device-profile.js 인라인 (07-01) -->
+<script>
+/* ARCADE 4 공통 deviceProfile v1 — 외부 의존 0 · ES5 · 인라인 삽입용 */
+(function(W,D){if(!W||!D)return;var R=D.documentElement,M=W.matchMedia,F=M?M('(pointer: fine) and (hover: hover)'):null,L='',Q=0;
+function C(w,h,f){w=Math.max(1,Math.round(+w||0));h=Math.max(1,Math.round(+h||0));var o=Math.min(w,h),x=Math.max(w,h),r=x/o,d=(f&&x>=900)?'pc':'mobile',m='pc';
+if(d=='mobile'){if(r>=2.25)m='fold-cover';else if(o>=560&&r<=1.35)m='fold-inner';else if(o>=600&&r<=1.75)m='tablet';else m='phone';}
+var t=w>=h?'landscape':'portrait';return{device:d,form:m,orient:t,profile:d=='pc'?'pc-'+t:'mobile-'+m+'-'+t,width:w,height:h,ratio:Math.round(r*1000)/1000};}
+function E(s){try{var e;if(typeof W.CustomEvent=='function')e=new W.CustomEvent('arcade:devicechange',{detail:s});else{e=D.createEvent('CustomEvent');e.initCustomEvent('arcade:devicechange',false,false,s);}W.dispatchEvent(e);}catch(x){}}
+function A(f){var s=C(W.innerWidth,W.innerHeight,!!(F&&F.matches));W.ARCADE_DEVICE=s;if(!f&&s.profile==L)return s;L=s.profile;
+R.setAttribute('data-device',s.device);R.setAttribute('data-form',s.form);R.setAttribute('data-orient',s.orient);R.setAttribute('data-profile',s.profile);E(s);return s;}
+function S(){if(Q)return;Q=1;var g=function(){Q=0;A(false);};if(W.requestAnimationFrame)W.requestAnimationFrame(g);else W.setTimeout(g,16);}
+W.ARCADE_DEVICE_CLASSIFY=C;W.addEventListener('resize',S);W.addEventListener('orientationchange',function(){A(false);S();});W.addEventListener('pageshow',S);
+if(W.visualViewport)W.visualViewport.addEventListener('resize',S);
+if(F){if(F.addEventListener)F.addEventListener('change',S);else if(F.addListener)F.addListener(S);}
+if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(typeof window!=='undefined'?window:null,typeof document!=='undefined'?document:null);
+</script>
 <title>척준경: 백인(白刃)</title>
 <link rel="stylesheet" href="styles.css">
 
@@ -58,7 +74,7 @@
         </div>
       </nav>
       <!-- v12.6.2: 현재 게임 버전 라벨 — 하단 왼쪽 모서리, 버튼·제목과 겹침 0 (값은 BK.V1262 한 군데에서 온다) -->
-      <div class="title-ver" id="titleVer" aria-label="게임 버전"><span class="tv-k">버전</span><b id="titleVerNum">v12.7</b></div>
+      <div class="title-ver" id="titleVer" aria-label="게임 버전"><span class="tv-k">버전</span><b id="titleVerNum">v12.7.1</b></div>
     </div>
   </section>
 
@@ -473,7 +489,7 @@
           </div>
         </section>
 
-        <p class="sm-ver" id="setVersion">척준경: 백인 v12.7</p>
+        <p class="sm-ver" id="setVersion">척준경: 백인 v12.7.1</p>
       </div>
     </div>
   </div>

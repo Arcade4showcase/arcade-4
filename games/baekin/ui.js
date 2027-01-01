@@ -1031,7 +1031,7 @@
   function verPct(v) { var n = Number(v); return isFinite(n) ? Math.round(Math.min(1, Math.max(0, n)) * 100) : 100; }
 
   function versionUI() {
-    var v = BK.V127 || BK.V1263 || BK.V1262 || BK.V1261 || BK.V126 || 'v12.7';
+    var v = BK.V1271 || BK.V127 || BK.V1263 || BK.V1262 || BK.V1261 || BK.V126 || 'v12.7.1';
     if (el('titleVerNum')) el('titleVerNum').textContent = v;
     if (el('titleVer')) el('titleVer').setAttribute('aria-label', '게임 버전 ' + v);
     if (el('setVersion')) el('setVersion').textContent = '척준경: 백인 ' + v;
@@ -2570,7 +2570,7 @@
     bgm: function () { return Bgm.state(); },
     sfx: function () { return Sfx.state ? Sfx.state() : null; },   /* v5.1: SFX v5 6종 디코드·게인·재생 기록 스냅샷 */
     /* v12.6: 설정 창·데이터 관리 검수 훅 */
-    version: function () { return BK.V127 || ''; },
+    version: function () { return BK.V1271 || BK.V127 || ''; },
     /* v12.7: 고정 패턴 8단계 수련전 검수 훅 */
     practice: function () {
       var R = function (n) { if (!n) return null; var r = n.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };

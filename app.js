@@ -2,6 +2,8 @@
  * 데이터는 data.js(window.ARCADE_DATA) 한 곳에서만 읽습니다.
  * - 선택한 게임에 따라 테마 색(html[data-theme])·히어로 배경·상세·패치노트가 함께 바뀝니다.
  * - 플레이 링크는 index.html의 #play-links-pool에 정적으로 적어 둔 <a> 노드를 그대로 옮겨 씁니다.
+ * - v2.4: head에 인라인된 공통 deviceProfile이 html[data-device|data-form|data-orient|data-profile]을 세팅하고,
+ *   배지·탭 라벨·스크린샷 캐러셀 배치(2-up / 1-up)는 그 속성을 따라갑니다.
  */
 (function () {
   'use strict';
@@ -103,9 +105,30 @@
     return date === LATEST_DATE;
   }
 
-  function isNewGame(g) {
-    var latest = g.patchNotes && g.patchNotes[0];
-    return !!(latest && isLatestDate(latest.date));
+  /* 포스터 카드 UPDATED 배지(v2.4) — 가장 최근에 패치된 게임 한 곳만 */
+  function featuredGameId() {
+    var candidates = games.filter(function (g) {
+      var latest = g.patchNotes && g.patchNotes[0];
+      return !!(latest && isLatestDate(latest.date));
+    });
+    if (DATA.featured) {
+      for (var i = 0; i < games.length; i++) {
+        if (games[i].id === DATA.featured) return DATA.featured;
+      }
+    }
+    return candidates.length ? candidates[candidates.length - 1].id : null;
+  }
+
+  var FEATURED_ID = featuredGameId();
+
+  function isUpdatedGame(g) {
+    return g.id === FEATURED_ID;
+  }
+
+  function shortGameName(g) {
+    var name = String(g.name || '');
+    var cut = name.indexOf(' : ');
+    return cut > 0 ? name.slice(0, cut) : name;
   }
 
   /* ---------------- 플레이 버튼 (정적 링크 노드 재사용) ---------------- */
@@ -186,9 +209,9 @@
     picker.innerHTML = games
       .map(function (g) {
         var active = g.id === state.activeGame;
-        var isNew = isNewGame(g);
+        var isUpdated = isUpdatedGame(g);
         var label =
-          g.name + ', ' + (g.shortGenre || g.genre) + ', 최초 개발일 ' + g.startDate + ', 현재 버전 ' + g.version + (isNew ? ', 최신 패치' : '');
+          g.name + ', ' + (g.shortGenre || g.genre) + ', 최초 개발일 ' + g.startDate + ', 현재 버전 ' + g.version + (isUpdated ? ', 최신 패치' : '');
         return (
           '<button type="button" class="game-card' + (active ? ' is-active' : '') + '" ' +
           'role="tab" id="tab-' + esc(g.id) + '" aria-selected="' + (active ? 'true' : 'false') + '" ' +
@@ -199,7 +222,7 @@
           '<span class="card-shade" aria-hidden="true"></span>' +
           '<span class="card-top">' +
           '<span class="card-start">' + esc(g.startDate) + '</span>' +
-          (isNew ? '<span class="card-new">NEW</span>' : '') +
+          (isUpdated ? '<span class="card-updated">UPDATED</span>' : '') +
           '</span>' +
           '<span class="card-bottom">' +
           '<span class="card-genre">' + esc(g.shortGenre || g.genre) + '</span>' +
@@ -333,6 +356,19 @@
   /* ---------------- 와이드 스크린샷 캐러셀 ---------------- */
 
   var carouselUpdate = null;
+  var TWO_UP_SHOT_MAX = 240;
+
+  /* 공통 deviceProfile(html[data-form]·[data-orient]) 기준 캐러셀 배치
+     - 2-up: pc · fold-inner · tablet, 그리고 가로 phone · fold-cover → 두 컷 나란히 중앙 정렬
+     - 1-up: 세로 phone · fold-cover → 한 컷 센터 스와이프(화살표는 CSS에서 숨김) */
+  function isTwoUpLayout() {
+    var form = document.documentElement.getAttribute('data-form') || '';
+    if (form === 'pc' || form === 'fold-inner' || form === 'tablet') return true;
+    if (form === 'phone' || form === 'fold-cover') {
+      return document.documentElement.getAttribute('data-orient') === 'landscape';
+    }
+    return false;
+  }
 
   function setupCarousel(host) {
     var car = $('.carousel', host);
@@ -347,19 +383,36 @@
 
     var rafPending = false;
     var lastPad = -1;
+    var twoUpShotW = -1;
     var dragState = null;
     var lastDragAt = 0;
     var multi = shots.length > 1;
 
     function measure() {
+      var twoUp = isTwoUpLayout();
       var trackW = track.clientWidth;
       var shotW = shots[0].offsetWidth;
       var gap = 0;
       if (shots.length > 1) gap = shots[1].offsetLeft - shots[0].offsetLeft - shotW;
       if (!(gap > 0)) gap = 0;
+      if (twoUp) {
+        var want = Math.min(Math.max(120, Math.floor((trackW - gap) / 2)), TWO_UP_SHOT_MAX);
+        if (want !== twoUpShotW) {
+          twoUpShotW = want;
+          track.style.setProperty('--shot-w', want + 'px');
+          shotW = shots[0].offsetWidth;
+        }
+      } else if (twoUpShotW !== -1) {
+        twoUpShotW = -1;
+        track.style.removeProperty('--shot-w');
+        shotW = shots[0].offsetWidth;
+      }
       var natural = shots.length * shotW + (shots.length - 1) * gap;
       var overflow = multi && natural > trackW + 4;
-      var pad = overflow ? Math.max(0, (trackW - shotW) / 2) : 0;
+      var pad = 0;
+      if (overflow) {
+        pad = twoUp ? Math.max(0, (trackW - (shotW * 2 + gap)) / 2) : Math.max(0, (trackW - shotW) / 2);
+      }
       if (pad !== lastPad) {
         lastPad = pad;
         track.style.setProperty('--car-pad', pad + 'px');
@@ -382,10 +435,14 @@
     }
 
     function update() {
+      var twoUp = isTwoUpLayout() && multi;
       var overflow = measure();
       car.classList.toggle('is-overflow', overflow);
       car.classList.toggle('is-single', !multi);
+      car.classList.toggle('is-two', twoUp);
       var idx = multi ? nearestIndex() : 0;
+      var maxIdx = twoUp ? Math.max(0, shots.length - 2) : shots.length - 1;
+      if (idx > maxIdx) idx = maxIdx;
       if (!overflow && track.scrollLeft > 0) track.scrollLeft = 0;
       dots.forEach(function (dot, i) {
         var on = i === idx;
@@ -393,9 +450,13 @@
         if (on) dot.setAttribute('aria-current', 'true');
         else dot.removeAttribute('aria-current');
       });
-      if (count) count.textContent = (idx + 1) + ' / ' + shots.length;
+      if (count) {
+        count.textContent = twoUp
+          ? (idx + 1) + '–' + Math.min(idx + 2, shots.length) + ' / ' + shots.length
+          : (idx + 1) + ' / ' + shots.length;
+      }
       if (prev) prev.disabled = !overflow || idx <= 0;
-      if (next) next.disabled = !overflow || idx >= shots.length - 1;
+      if (next) next.disabled = !overflow || idx >= maxIdx;
     }
 
     function goTo(i) {
@@ -516,7 +577,7 @@
           'role="tab" id="notetab-' + esc(g.id) + '" aria-selected="' + (active ? 'true' : 'false') + '" ' +
           'aria-controls="notes-body" tabindex="' + (active ? '0' : '-1') + '" data-note-tab="' + esc(g.id) + '" data-theme="' + esc(g.id) + '">' +
           iconMarkup(g.id) +
-          '<span class="nt-name">' + esc(g.name) + '</span>' +
+          '<span class="nt-name"><span class="nt-full">' + esc(g.name) + '</span><span class="nt-short">' + esc(shortGameName(g)) + '</span></span>' +
           '<span class="nt-ver">' + esc(g.version) + '</span>' +
           '</button>'
         );
@@ -889,6 +950,9 @@
     if (lbNext) lbNext.addEventListener('click', function () { stepLightbox(1); });
 
     window.addEventListener('resize', function () {
+      if (carouselUpdate) carouselUpdate();
+    });
+    window.addEventListener('arcade:devicechange', function () {
       if (carouselUpdate) carouselUpdate();
     });
   }
