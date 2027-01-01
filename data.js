@@ -10,6 +10,7 @@
  *   - startDate      : 최초 개발 시작일 (YYYY.MM.DD) — 포스터 카드·퀵스펙 칩에 표시
  *   - playLength / controls / screen : 퀵스펙 칩 (한 판 길이 · 조작 방식 · 추천 화면)
  *   - screenshots    : 게임 상세 와이드 캐러셀·라이트박스에 쓰는 실제 플레이 화면 5장 (타이틀 화면 없음)
+ *   - shotShape      : "landscape"면 16:9 가로 화면 한 컷씩 크게(1280×720 실플레이), 없으면 세로 780×1688
  *   - patchNotes     : 최신 버전이 맨 위. { version, date, title, items[] }
  *
  * 포스터 카드 UPDATED 배지(v2.4): 가장 최근에 패치된 게임 "한 곳"에만 붙습니다. featured에 그 게임 id를 적습니다.
@@ -21,7 +22,7 @@
  */
 window.ARCADE_DATA = {
   updatedAt: "2027.01.01",
-  // 포스터 카드 UPDATED 배지를 붙일 게임 id — 가장 최근에 패치된 게임 한 곳만 (v3.8.1, 2027-01-01 17:16 배포)
+  // 포스터 카드 UPDATED 배지를 붙일 게임 id — 가장 최근에 패치된 게임 한 곳만 (v4.0, 2027-01-01 18:44 배포)
   featured: "119",
   games: [
     {
@@ -35,9 +36,9 @@ window.ARCADE_DATA = {
       startDate: "2026.12.28",
       playLength: "1개 지역당 약 5~10분",
       controls: "드래그·길게·탭",
-      screen: "세로 추천",
+      screen: "세로 화면",
       posterPos: "38% 50%",
-      version: "v12.7.1",
+      version: "v12.7.2",
       playUrl: "games/baekin/",
       previewImage: "assets/baekin-cover.webp",
       screenshots: [
@@ -56,6 +57,14 @@ window.ARCADE_DATA = {
         "도포·흑립·조선 환도 등 『무예도보통지』와 사료를 참고한 복식·무기 고증"
       ],
       patchNotes: [
+        {
+          version: "v12.7.2",
+          date: "2027.01.01",
+          title: "타이틀 제작자 표기",
+          items: [
+            "타이틀 화면 오른쪽 아래에 '제작 · 지묘 (@gmyo)' 표기를 추가했습니다. 버전 표시도 v12.7.2로 맞췄습니다."
+          ]
+        },
         {
           version: "v12.7.1",
           date: "2027.01.01",
@@ -228,9 +237,9 @@ window.ARCADE_DATA = {
       startDate: "2026.12.26",
       playLength: "자유 (1회 3~10분)",
       controls: "버튼·타이밍 탭",
-      screen: "세로 추천",
+      screen: "세로 화면",
       posterPos: "58% 50%",
-      version: "v22.7.4",
+      version: "v22.7.5",
       playUrl: "games/myqua/",
       previewImage: "assets/myqua-cover.webp",
       screenshots: [
@@ -249,6 +258,14 @@ window.ARCADE_DATA = {
         "잡은 물고기로 꾸미는 내 수조, 제한시간 낚시 대회, 배·장비 성장"
       ],
       patchNotes: [
+        {
+          version: "v22.7.5",
+          date: "2027.01.01",
+          title: "타이틀 제작자 표기",
+          items: [
+            "타이틀 화면 오른쪽 아래에 '제작 · 지묘 (@gmyo)' 표기를 추가했습니다. 버전 표시도 v22.7.5로 맞췄습니다."
+          ]
+        },
         {
           version: "v22.7.4",
           date: "2027.01.01",
@@ -426,17 +443,18 @@ window.ARCADE_DATA = {
       startDate: "2026.12.24",
       playLength: "약 15~35분",
       controls: "탭 위주 조작",
-      screen: "폰 세로 · PC/폴더블 가로",
+      screen: "가로 화면",
+      shotShape: "landscape",
       posterPos: "66% 50%",
-      version: "v36.4.2",
+      version: "v36.4.3",
       playUrl: "games/seoul-after/",
       previewImage: "assets/seoul-cover.webp",
       screenshots: [
-        { src: "assets/seoul-battle.webp", alt: "서울 야경 필드 난전 — 공격 궤적과 버프 연결선, 실시간 DPS TOP 3" },
-        { src: "assets/seoul-summon.webp", alt: "조합 탭 — 역추적 칩으로 상위 유닛을 안내하고 호박빛 [조합] 버튼이 활성화된 순간" },
-        { src: "assets/seoul-boss.webp", alt: "신(神) 등급 목멱 국사신 강림 컷인" },
-        { src: "assets/seoul-altar.webp", alt: "신단(ALTAR) 영구 유물 — 영혼의 재로 강화하는 유물 6종" },
-        { src: "assets/seoul-bossfield.webp", alt: "제15라운드 보스전 — 한강 물귀신 왕 체력 바와 유닛 편성, 실시간 DPS" }
+        { src: "assets/seoul-battle.webp", alt: "제18라운드 서울 야경 필드 난전 — 12기 유닛이 요괴와 맞붙은 19683! 피해와 DPS TOP 3" },
+        { src: "assets/seoul-merge.webp", alt: "조합 탭 — 호박빛 [조합] 버튼과 등급 테두리·재료 아이콘이 보이는 조합 카드" },
+        { src: "assets/seoul-god.webp", alt: "신(神) 등급 목멱 국사신 강림 컷인 — GOD · 신 ARRIVAL" },
+        { src: "assets/seoul-bossfield.webp", alt: "제15라운드 보스전 한강 물귀신 왕 — 체력 바와 10기 유닛, 실시간 DPS TOP 3" },
+        { src: "assets/seoul-altar.webp", alt: "신단(ALTAR) 영구 유물 — 영혼의 재로 강화하는 유물 6종" }
       ],
       catchphrase: "알바 무당부터 구미호까지, 현대 서울을 지키는 요괴 랜덤 디펜스.",
       description:
@@ -447,6 +465,14 @@ window.ARCADE_DATA = {
         "도전 보스·부적·특성 3택, 쉬움부터 어려움까지 3단계 난이도"
       ],
       patchNotes: [
+        {
+          version: "v36.4.3",
+          date: "2027.01.01",
+          title: "로비 제작자 표기",
+          items: [
+            "로비 화면 왼쪽 아래에 '제작 · 지묘 (@gmyo)' 표기를 추가했습니다. 로비와 설정의 버전 표시도 v36.4.3으로 맞췄습니다."
+          ]
+        },
         {
           version: "v36.4.2",
           date: "2027.01.01",
@@ -661,17 +687,18 @@ window.ARCADE_DATA = {
       startDate: "2026.12.30",
       playLength: "약 6~10분 / 교대",
       controls: "선택지·대원 탭",
-      screen: "폰 세로 · PC/폴더블 가로",
+      screen: "가로 화면",
+      shotShape: "landscape",
       posterPos: "52% 48%",
-      version: "v3.8.1",
+      version: "v4.0",
       playUrl: "games/code-119/",
       previewImage: "assets/119-cover.webp",
       screenshots: [
-        { src: "assets/119-call.webp", alt: "추리형 신고 접수 — 라이브 수보 바의 질문 선택지와 서울 지도 위 실시간 단서" },
-        { src: "assets/119-map.webp", alt: "대원 편성 오각형과 예상 성공률, 서울 25구 관제 지도" },
-        { src: "assets/119-field.webp", alt: "현장 돌발 무전 '심정지 전환' — 4초 카운트다운 속 3지선다 지시" },
-        { src: "assets/119-loc.webp", alt: "위치 확인 질문 뒤 '위치 갱신됨!' 배지와 정밀 주소로 확대된 서울 지도" },
-        { src: "assets/119-vg.webp", alt: "영상의료지도 — 기도 폐쇄 신고에 110 BPM 가슴압박을 안내하는 화면" }
+        { src: "assets/119-gis.webp", alt: "서울 실측 OSM GIS 지도 전체 — 46,505동 건물과 도로·지하철, 신고 접수 수보 화면" },
+        { src: "assets/119-survey.webp", alt: "2.5x 을지로·종로 고밀도 지도 — 질문 카드와 실시간 단서가 함께 보이는 수보 화면" },
+        { src: "assets/119-follow.webp", alt: "출동 확정 뒤 2.4x 자동 추적 — 2.5D 입체 구급차가 출동 경로를 따라 달리는 순간" },
+        { src: "assets/119-control.webp", alt: "동시 관제 — 다른 출동 현황 칩을 띄운 채 2.5D 소방차·구급차 3대가 지도 위에서 함께 움직이는 순간" },
+        { src: "assets/119-field.webp", alt: "현장 돌발 무전 '심정지 전환' — 12초 안에 고르는 3지선다 지시 카드" }
       ],
       catchphrase: "신고자 목소리와 소음만 듣고, 골든타임 안에 출동대를 보내라.",
       description:
@@ -682,6 +709,17 @@ window.ARCADE_DATA = {
         "현장 돌발 무전, 심정지 가슴압박 안내, 사건 후일담과 교대 인수인계"
       ],
       patchNotes: [
+        {
+          version: "v4.0",
+          date: "2027.01.01",
+          title: "서울 실측 OSM GIS 지도 · 2.5D 입체 출동 차량 · 자동 추적 · 동시 관제",
+          items: [
+            "서울 실측 OpenStreetMap 데이터를 벡터 지도로 새로 그렸습니다. 46,505동 건물과 도로·지하철·녹지·수계를 담고 1.0~6.0배 확대와 배율별 3단계 디테일(LOD)을 지원합니다.",
+            "펌프차·구급차·구조차·지휘차 등 2.5D 입체 출동 차량 8종이 경로를 따라 방향을 돌며 경광등을 켜고 달리고, 출동을 확정하면 2.4배 자동 추적으로 따라갑니다. 지도를 만지면 추적이 즉시 풀립니다.",
+            "출동·현장·복귀 중에도 대기 중인 신고 배너로 새 신고를 원탭에 열어 동시 관제할 수 있고, 모든 사건의 차량이 지도 위에서 실시간으로 함께 움직입니다.",
+            "타이틀 화면 오른쪽 아래에 '제작 · 지묘 (@gmyo)' 표기를 추가하고, 지도에는 '© OpenStreetMap contributors · ODbL' 출처를 밝혔습니다."
+          ]
+        },
         {
           version: "v3.8.1",
           date: "2027.01.01",

@@ -2922,6 +2922,9 @@ input[type=range].rng::-moz-range-thumb { width: 18px; height: 18px; border-radi
 .title-gear:active { transform: scale(.95); background: rgba(6,20,27,.74); }
 .title-ver { position: absolute; z-index: 5; left: var(--pad-x); bottom: calc(var(--pad-b) + var(--safe-b)); pointer-events: none;
   font-family: "Barlow Condensed", "Arial Narrow", "Noto Sans KR", sans-serif; font-size: 13px; letter-spacing: .12em; color: #C8D6DA; opacity: .78; text-shadow: 0 1px 6px rgba(0,0,0,.82); }
+/* v22.7.5: 타이틀 하단 오른쪽 모서리 — 제작자 표기 '제작 · 지묘 (@gmyo)' (버전 라벨과 같은 톤 · 터치 안 막음 · 겹침 0) */
+.title-creator { position: absolute; z-index: 5; right: var(--pad-x); bottom: calc(var(--pad-b) + var(--safe-b)); pointer-events: none; white-space: nowrap;
+  font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; color: #C8D6DA; opacity: .82; text-shadow: 0 1px 6px rgba(0,0,0,.82); }
 
 /* v22.7: 설정 기어는 HUD·타이틀 모두 44×44 터치 타깃 — 음수 마진으로 아이콘 행 높이(40px)는 그대로 둔다 */
 #btnSettings { min-width: 44px; min-height: 44px; margin: -2px; border-radius: 12px; }
@@ -3051,7 +3054,9 @@ html[data-device="pc"] .pc-hint{ display: block; position: absolute; left: 50%; 
     <button id="titleSettings" class="title-gear" type="button" aria-label="설정">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4v2.4M12 18.2v2.4M3.4 12h2.4M18.2 12h2.4M5.9 5.9l1.7 1.7M16.4 16.4l1.7 1.7M18.1 5.9l-1.7 1.7M7.6 16.4l-1.7 1.7"/></svg>
     </button>
-    <div class="title-ver" id="titleVer">v22.7.4</div>
+    <div class="title-ver" id="titleVer">v22.7.5</div>
+    <!-- v22.7.5: 제작자 표기 — 하단 오른쪽 모서리(버전 라벨 반대쪽 · 터치 안 막음 · 겹침 0) -->
+    <div class="title-creator" id="titleCreator" aria-label="제작 지묘 (@gmyo)">제작 · 지묘 (@gmyo)</div>
 
   </section>
 
@@ -3745,7 +3750,7 @@ html[data-device="pc"] .pc-hint{ display: block; position: absolute; left: 50%; 
         </div>
       </div>
 
-      <div class="set-ver"><b id="setVer">v22.7.4</b> · MY QUA</div>
+      <div class="set-ver"><b id="setVer">v22.7.5</b> · MY QUA</div>
     </div>
   </div>
 
@@ -15214,7 +15219,7 @@ window.MYFX = (function () {
      · 상단 HUD 바깥의 소리 패널을 설정 창 안으로 옮겼다(저장 키 myqua.save.v1 그대로).
      · 세이브가 없을 때(타이틀)는 myqua.prefs.v1 에 소리 설정만 따로 보관한다.
      ============================================================ */
-  var APP_VER = 'v22.7.4';   /* v22.7.4: 공통 deviceProfile(PC·일반폰·폴더블 커버/펼침·태블릿) 실시간 판별 + 환경별 미세 최적화 */               /* 게임 버전 단일 상수 — 타이틀 라벨·설정 창 표기가 이 값만 따른다 */
+  var APP_VER = 'v22.7.5';   /* v22.7.5: 타이틀 하단 제작자 표기 — 제작 · 지묘 (@gmyo) (버전 라벨 반대쪽 모서리 · 겹침 0) */               /* 게임 버전 단일 상수 — 타이틀 라벨·설정 창 표기가 이 값만 따른다 */
   var PREF_KEY = 'myqua.prefs.v1';       /* 세이브가 없을 때(타이틀)의 소리 설정 */
   var BACKUP_TAG = 'MYQUA-BACKUP-1';     /* 버전드 백업 코드 접두어 */
   var prefsSound = loadPrefsSound();

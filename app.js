@@ -257,6 +257,10 @@
     );
   }
 
+  function shotShapeOf(g) {
+    return g && g.shotShape === 'landscape' ? 'landscape' : 'portrait';
+  }
+
   function renderDetail() {
     var host = $('#game-detail');
     if (!host) return;
@@ -273,7 +277,7 @@
       : '';
 
     host.innerHTML =
-      '<article class="game-detail" data-game="' + esc(g.id) + '" data-theme="' + esc(g.id) + '" aria-labelledby="detail-title-' + esc(g.id) + '">' +
+      '<article class="game-detail" data-game="' + esc(g.id) + '" data-theme="' + esc(g.id) + '" data-shot-shape="' + shotShapeOf(g) + '" aria-labelledby="detail-title-' + esc(g.id) + '">' +
       '  <div class="gd-stage">' +
       '    <div class="gd-stage-bg" aria-hidden="true"><img src="' + esc(g.previewImage) + '" alt="" decoding="async" style="object-position:' + esc(g.posterPos || '50% 50%') + '"></div>' +
       '    <span class="gd-stage-veil" aria-hidden="true"></span>' +
@@ -357,11 +361,19 @@
 
   var carouselUpdate = null;
   var TWO_UP_SHOT_MAX = 240;
+  var WIDE_SHOT_MAX = 640;   /* 가로 실플레이 컷(16:9) 한 컷 최대 폭 */
 
   /* 공통 deviceProfile(html[data-form]·[data-orient]) 기준 캐러셀 배치
      - 2-up: pc · fold-inner · tablet, 그리고 가로 phone · fold-cover → 두 컷 나란히 중앙 정렬
      - 1-up: 세로 phone · fold-cover → 한 컷 센터 스와이프(화살표는 CSS에서 숨김) */
+  function currentShotShape() {
+    var d = $('.game-detail');
+    return d && d.getAttribute('data-shot-shape') === 'landscape' ? 'landscape' : 'portrait';
+  }
+
   function isTwoUpLayout() {
+    /* 가로 실플레이 컷(코드 119 · 밤의 서울)은 모든 화면에서 한 컷씩 크게 보여 준다 */
+    if (currentShotShape() === 'landscape') return false;
     var form = document.documentElement.getAttribute('data-form') || '';
     if (form === 'pc' || form === 'fold-inner' || form === 'tablet') return true;
     if (form === 'phone' || form === 'fold-cover') {
@@ -384,6 +396,9 @@
     var rafPending = false;
     var lastPad = -1;
     var twoUpShotW = -1;
+    var wideShotW = -1;
+    var shape = currentShotShape();
+    var wide = shape === 'landscape';
     var dragState = null;
     var lastDragAt = 0;
     var multi = shots.length > 1;
@@ -400,6 +415,13 @@
         if (want !== twoUpShotW) {
           twoUpShotW = want;
           track.style.setProperty('--shot-w', want + 'px');
+          shotW = shots[0].offsetWidth;
+        }
+      } else if (wide) {
+        var wideWant = Math.min(Math.max(120, Math.floor(trackW)), WIDE_SHOT_MAX);
+        if (wideWant !== wideShotW) {
+          wideShotW = wideWant;
+          track.style.setProperty('--shot-w', wideWant + 'px');
           shotW = shots[0].offsetWidth;
         }
       } else if (twoUpShotW !== -1) {
@@ -790,6 +812,7 @@
     lightboxState.gameId = gameId;
     lightboxState.index = ((Number(index) || 0) % shots.length + shots.length) % shots.length;
     lbSwipedAt = 0;
+    lightbox.classList.toggle('is-wide', shotShapeOf(g) === 'landscape');
     paintLightbox();
 
     if (typeof lightbox.showModal === 'function') {

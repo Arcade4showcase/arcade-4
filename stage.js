@@ -13,6 +13,10 @@
  *    100vw × 100dvh 꽉 찬 전체화면 그대로입니다.
  *  - stage.requestFullscreen()은 사용자 제스처 안에서 시도하고, 막히면(iOS Safari·카톡 인앱)
  *    오류 없이 100dvh 오버레이로 그대로 띄웁니다.
+ *  - v2.5 (2027-01-01): 전체화면 진입 직후 게임에 맞는 방향으로 screen.orientation.lock()을 시도합니다
+ *      코드 119 · 밤의 서울 → landscape / 척준경: 백인 · 마이쿠아 → portrait
+ *    (Android Chrome·삼성 인터넷에서 동작, iOS Safari 등 미지원 환경은 조용히 무시).
+ *    게임을 닫고 쇼케이스로 돌아올 때 screen.orientation.unlock()을 반드시 호출합니다.
  *  - history.pushState(?play=<id>) → 뒤로가기(popstate)로 게임을 닫고 쇼케이스로 복귀합니다.
  */
 (function () {
@@ -31,6 +35,14 @@
     '119': '코드 119 : 골든타임'
   };
   var PARAM = 'play';
+
+  /* v2.5 — 게임별 자동 화면 방향 (게임 규칙: 코드 119·밤의 서울 = 가로, 백인·마이쿠아 = 세로) */
+  var ORIENT = {
+    baekin: 'portrait',
+    myqua: 'portrait',
+    seoul: 'landscape',
+    '119': 'landscape'
+  };
 
   var TALL_RATIO = 2.25;      /* 세로 화면 높이/너비가 이보다 크면 비율 보정 (Z Fold7 커버 2.33~2.35, 390×900 2.31) */
   var BALANCED_RATIO = 1.98;  /* 보정 시 iframe 높이/너비 (≈ 19.8:9 — 412×968: 412×1.98 = 815.8px) */
@@ -101,6 +113,29 @@
       var fn = document.exitFullscreen || document.webkitExitFullscreen;
       var p = fn.call(document);
       if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ---- v2.5: 전체화면 직후 자동 방향 잠금 / 복귀 시 해제 ---- */
+
+  function lockOrientation(id) {
+    var want = ORIENT[id];
+    if (!want) return;
+    if (stage) stage.setAttribute('data-orient-lock', want); /* 시도 기록(검증용) */
+    try {
+      var so = window.screen && screen.orientation;
+      if (so && typeof so.lock === 'function') {
+        var p = so.lock(want);
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function unlockOrientation() {
+    if (stage) stage.removeAttribute('data-orient-lock');
+    try {
+      var so = window.screen && screen.orientation;
+      if (so && typeof so.unlock === 'function') so.unlock();
     } catch (e) {}
   }
 
@@ -227,13 +262,17 @@
         history.pushState({ arcadeStage: id }, '', url);
       } catch (e) {}
     }
-    if (!opts.noFullscreen) enterFullscreen();
+    if (!opts.noFullscreen) {
+      enterFullscreen();
+      lockOrientation(id);   /* requestFullscreen() 직후 게임 방향으로 자동 전환 시도 */
+    }
     /* 전체화면 진입 등으로 크기가 바뀌면 다시 계산한다 */
     if (window.requestAnimationFrame) requestAnimationFrame(applyFit);
   }
 
   function closeStage() {
     if (!isOpen()) return;
+    unlockOrientation();   /* 쇼케이스로 돌아오면 방향 잠금을 반드시 해제 */
     exitFullscreen();
     hideToast();
     stage.classList.remove('is-open', 'is-tall');

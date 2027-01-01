@@ -4571,6 +4571,13 @@ html.fx-clean .mergetop .inst-chip.on { animation: none; }
   font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; letter-spacing: .4px;
   color: rgba(240, 230, 207, .66); text-shadow: 0 1px 2px rgba(3, 4, 10, .95);
 }
+/* ---- ⑤ v36.4.3 제작자 표기 (로비 하단 왼쪽 모서리 · 버전 라벨 반대쪽 · 터치 안 막음 · 겹침 0) ---- */
+.lobby-creator {
+  position: absolute; left: max(14px, calc(8px + env(safe-area-inset-left))); bottom: calc(9px + env(safe-area-inset-bottom));
+  z-index: 3; pointer-events: none; user-select: none; white-space: nowrap;
+  font-family: Pretendard, "Noto Sans KR", sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: .2px;
+  color: rgba(240, 230, 207, .72); text-shadow: 0 1px 2px rgba(3, 4, 10, .95);
+}
 @media (prefers-reduced-motion: reduce) {
   .setoverlay, .set-panel { animation: none; }
 }
@@ -4929,6 +4936,7 @@ html.fx-clean .mergetop .inst-chip.on { animation: none; }
   .lobby-utils { min-height: 24px; }
   .lobby-utils .util-link { min-height: 24px; padding: 2px 5px; font-size: 11px; }
   .lobby-ver { bottom: 2px; font-size: 8.5px; }
+  .lobby-creator { bottom: 2px; font-size: 9px; }
   /* 게임 시작 모달 — 난이도 버튼까지 한 화면에(넘치면 패널 내부 스크롤) */
   .startoverlay, .rulesoverlay { padding: 6px; }
   .start-panel, .rules-panel { max-height: calc(100dvh - 12px); gap: 5px; padding: 7px; border-radius: 14px; overflow-y: auto; }
@@ -5586,7 +5594,9 @@ html, body { height: 100dvh; }
       </div>
     </div>
     <!-- v36.1: 타이틀 버전 표기 — 하단 오른쪽 모서리(터치 안 막음) · 문구는 ui.js GAME_VER 한 곳에서만 관리 -->
-    <span id="lobbyVer" class="lobby-ver" aria-label="게임 버전">v36.4.2</span>
+    <span id="lobbyVer" class="lobby-ver" aria-label="게임 버전">v36.4.3</span>
+    <!-- v36.4.3: 제작자 표기 — 하단 왼쪽 모서리(버전 라벨 반대쪽 · 터치 안 막음 · 겹침 0) -->
+    <span id="lobbyCreator" class="lobby-creator" aria-label="제작 지묘 (@gmyo)">제작 · 지묘 (@gmyo)</span>
     <div id="lobbyToast" class="lobby-toast" role="status" aria-live="polite"></div>
 
     <!-- v23.1: 게임 시작 모달 — 저장 기록이 있으면 [이어하기 / 새로하기], 없으면 바로 난이도 선택 (먹빛 유리 · 한지 두루마리 헤더 · 주홍 낙관) -->
@@ -5849,7 +5859,7 @@ html, body { height: 100dvh; }
             <input id="importFile" class="ds-file" type="file" accept=".json,application/json" aria-hidden="true" tabindex="-1">
           </div>
           <label class="ds-lbl" for="backupCode">백업 코드 — 붙여넣고 [복원]</label>
-          <textarea id="backupCode" class="ds-code" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="SA36.4.2:… 백업 코드를 붙여넣으세요" aria-label="백업 코드"></textarea>
+          <textarea id="backupCode" class="ds-code" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="SA36.4.3:… 백업 코드를 붙여넣으세요" aria-label="백업 코드"></textarea>
           <div class="ds-btns">
             <button id="btnBackupApply" type="button" class="dbtn">복원</button>
             <button id="btnReset" type="button" class="dbtn danger">데이터 초기화</button>
@@ -5857,7 +5867,7 @@ html, body { height: 100dvh; }
           <div id="dataMsg" class="ds-msg" role="status" aria-live="polite"></div>
         </section>
       </div>
-      <div class="set-foot"><span>밤의 서울 <b id="setVer">v36.4.2</b></span><em>저장은 이 기기 브라우저에만 남습니다</em></div>
+      <div class="set-foot"><span>밤의 서울 <b id="setVer">v36.4.3</b></span><em>저장은 이 기기 브라우저에만 남습니다</em></div>
     </div>
   </div>
 
@@ -18773,7 +18783,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
      · 전투 중에 열면 자동 일시정지(길잡이와 같은 규칙) — 열 때 일시정지가 아니었다면 닫을 때 재개
      · 데이터 관리는 seoulAfter.* 19개 키만 다룬다(허용 키 화이트리스트 · 다른 앱 키는 건드리지 않음)
      ===================================================================== */
-  var GAME_VER = 'v36.4.2';   /* ★ 버전 표기는 이 한 곳만 고치면 타이틀(#lobbyVer)·설정 바닥글(#setVer)이 함께 바뀐다 */
+  var GAME_VER = 'v36.4.3';   /* ★ 버전 표기는 이 한 곳만 고치면 타이틀(#lobbyVer)·설정 바닥글(#setVer)이 함께 바뀐다 */
   var $btnSettings = $('btnSettings'), $lobbyVer = $('lobbyVer'), $setVer = $('setVer'), $setBody = $('setBody');
   var $dataStore = $('dataStore'), $dataSummary = $('dataSummary'), $backupCode = $('backupCode');
   var $btnBackupCopy = $('btnBackupCopy'), $btnBackupApply = $('btnBackupApply'), $btnExport = $('btnExport'), $btnImport = $('btnImport');
