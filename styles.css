@@ -1068,7 +1068,8 @@ html.hint-off .open-hint {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 460px;
+  /* v2.6: 왼쪽 소개문구 · 오른쪽 트레일러/스크린샷 = 5 : 5 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 30px;
   align-items: center;
   padding: 18px 24px 22px;
@@ -1108,8 +1109,8 @@ html.hint-off .open-hint {
 .points {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 0 0 21px;
+  gap: 9px;
+  margin: 0 0 22px;
   padding: 0;
   list-style: none;
 }
@@ -1117,8 +1118,8 @@ html.hint-off .open-hint {
 .point {
   display: flex;
   align-items: flex-start;
-  gap: 11px;
-  padding: 9px 12px;
+  gap: 12px;
+  padding: 10px 13px;
   border: 1px solid rgba(233, 220, 192, 0.085);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.028);
@@ -1126,16 +1127,18 @@ html.hint-off .open-hint {
 
 .point-num {
   flex: none;
-  margin-top: 3px;
+  margin-top: 4px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
+  line-height: 1.2;
   letter-spacing: 0.04em;
   color: var(--accent);
 }
 
+/* v2.6: PC 기준 15.5px — 왼쪽 핵심 3줄 가독성 확대 */
 .point-text {
-  font-size: 13.5px;
-  line-height: 1.55;
+  font-size: 15.5px;
+  line-height: 1.48;
   color: #dfd9cc;
   word-break: keep-all;
 }
@@ -1325,7 +1328,11 @@ html.hint-off .open-hint {
 
 .carousel {
   --shot-w: clamp(152px, 42vw, 208px);
-  --car-pad: 0px;
+  /* v2.6: 캐러셀 정렬 변수 — JS(measure)가 현재 레이아웃에 맞게 다시 계산합니다.
+     --car-pad-l/r: 트랙 좌우 패딩 · --car-snap: 스냅 기준(scroll-padding) 인셋 */
+  --car-pad-l: 0px;
+  --car-pad-r: 0px;
+  --car-snap: 0px;
   --car-gap: 10px;
   position: relative;
   min-width: 0;
@@ -1334,14 +1341,15 @@ html.hint-off .open-hint {
 .car-track {
   position: relative;
   display: flex;
+  align-items: center;
   gap: var(--car-gap);
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 2px var(--car-pad) 10px;
+  padding: 2px var(--car-pad-r) 10px var(--car-pad-l);
   margin: 0;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
-  scroll-padding-inline: var(--car-pad);
+  scroll-padding-inline: var(--car-snap);
   scrollbar-width: none;
   -ms-overflow-style: none;
   -webkit-overflow-scrolling: touch;
@@ -1423,10 +1431,18 @@ html.hint-off .open-hint {
 }
 
 /* ---- 최종 감독판 트레일러 슬라이드 (#1) ----------------------------------
-   실플레이 스크린샷과 같은 .shot 박스(비율·스냅·크기)를 쓰되 영상/포스터는
-   잘리지 않게 object-fit: contain 으로 담는다. 왼쪽 위 ▶ 트레일러 배지는 클릭을 막지 않는다. */
+   v2.6: #1 트레일러는 언제나 한 장 단독 — 트랙 전체 폭(--trailer-w)의 박스로 가운데 정렬하고,
+   세로 영상(9:16)은 높이 상한(--trailer-h)에 맞춰 object-fit: contain 으로 담는다(좌우는 어두운 여백).
+   왼쪽 위 ▶ 트레일러 배지는 클릭을 막지 않는다. */
 .shot-trailer {
+  flex: 0 0 var(--trailer-w, 100%);
+  aspect-ratio: auto;
+  height: var(--trailer-h, auto);
   cursor: default;
+}
+
+.shot-trailer:hover {
+  transform: none;
 }
 
 .shot-trailer.trailer-link {
@@ -1453,11 +1469,70 @@ html.hint-off .open-hint {
   transform: none;
 }
 
+/* 음소거 안내 오버레이 — 트레일러가 음소거일 때 영상 위(컨트롤 바 위쪽)를 덮고,
+   누르면 소리를 켜고 사라진다. 소리가 켜져 있는 동안에는 네이티브 컨트롤을 그대로 쓸 수 있다. */
+.trailer-sound {
+  position: absolute;
+  inset: 0 0 50px 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 10px 14px;
+  border: 0;
+  background: linear-gradient(180deg, rgba(5, 7, 11, 0) 52%, rgba(5, 7, 11, 0.66) 100%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trailer-sound-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid rgba(var(--accent-rgb), 0.66);
+  border-radius: 999px;
+  background: rgba(6, 8, 12, 0.82);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--cream);
+  font: 700 12.5px/1.2 var(--sans);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.9);
+  transition: opacity 0.5s ease, transform 0.3s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.trailer-sound:hover .trailer-sound-pill {
+  border-color: rgba(var(--accent-rgb), 0.95);
+  background: rgba(12, 16, 24, 0.92);
+}
+
+.trailer-sound:active .trailer-sound-pill {
+  transform: scale(0.96);
+}
+
+/* 소리 켜짐 — 배지가 "🔊 소리 켜짐"으로 바뀌었다가 잠시 뒤 페이드아웃 */
+.shot-trailer.is-unmuted .trailer-sound {
+  pointer-events: none;
+  background: none;
+}
+
+.shot-trailer.is-unmuted .trailer-sound-pill {
+  border-color: rgba(var(--accent-rgb), 0.9);
+  background: rgba(12, 16, 24, 0.9);
+}
+
+.shot-trailer.is-sound-faded .trailer-sound-pill {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
 .trailer-badge {
   position: absolute;
   top: 8px;
   left: 8px;
-  z-index: 2;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -2556,17 +2631,23 @@ html.hint-off .open-hint {
   }
 
   .points {
-    gap: 7px;
+    gap: 8px;
     margin-bottom: 18px;
   }
 
   .point {
-    gap: 9px;
-    padding: 8px 10px;
+    gap: 10px;
+    padding: 9px 11px;
+  }
+
+  .point-num {
+    margin-top: 3px;
+    font-size: 11.5px;
   }
 
   .point-text {
-    font-size: 13px;
+    font-size: 14.5px;
+    line-height: 1.48;
   }
 
   .cta-row {
@@ -2957,14 +3038,14 @@ html.hint-off .open-hint {
      phone · fold-cover (가로)     → 2컷 나란히 중앙 정렬 · 화살표 숨김
    ========================================================================== */
 
-/* 데스크톱(≥1280px): 본문 최대 폭 1240 → 1360px 확장, 상세 카드 2열 오른쪽 SCREENS 540px */
+/* 데스크톱(≥1280px): 본문 최대 폭 1240 → 1360px 확장, 상세 카드 2열은 5:5(좌 소개 · 우 SCREENS) */
 @media (min-width: 1280px) {
   :root {
     --max: 1360px;
   }
 
   .detail-body {
-    grid-template-columns: minmax(0, 1fr) 540px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 34px;
   }
 }
@@ -3088,4 +3169,18 @@ html[data-form="fold-cover"][data-orient="portrait"] .nt-full {
 html[data-form="phone"][data-orient="portrait"] .nt-short,
 html[data-form="fold-cover"][data-orient="portrait"] .nt-short {
   display: inline;
+}
+
+/* ==========================================================================
+   v2.6 — 5:5 상세 패널 · #1 트레일러 한 장 단독 · 핵심 3줄 확대 · 음소거 안내
+   ========================================================================== */
+
+/* 2-up 배치(pc · fold-inner · tablet · 가로 phone/fold-cover)에서도 #1 트레일러만은 한 장 단독.
+   트레일러는 가운데 스냅(트랙 가운데), 나머지 실플레이 컷만 왼쪽 스냅으로 두 컷을 나란히 보여 준다. */
+html[data-form="pc"] .shot-trailer,
+html[data-form="fold-inner"] .shot-trailer,
+html[data-form="tablet"] .shot-trailer,
+html[data-form="phone"][data-orient="landscape"] .shot-trailer,
+html[data-form="fold-cover"][data-orient="landscape"] .shot-trailer {
+  scroll-snap-align: center;
 }

@@ -180,12 +180,17 @@
 
   /* ---------------- 트레일러 슬라이드 (정적 링크 노드 재사용) ----------------
    * - window.ARCADE_TRAILERS === 'video' (GitHub Pages 빌드): 캐러셀 #1 슬라이드에
-   *   <video controls playsinline preload="metadata" poster="..."> 로 최종 감독판 트레일러를 재생합니다.
+   *   <video autoplay muted loop playsinline preload="auto" controls poster="..."> 로 최종 감독판 트레일러를
+   *   바로 자동재생(기본 음소거)합니다. 영상 위에는 '🔇 터치하면 음소거 해제' 안내 배지가 깔리고,
+   *   누르면 소리를 켜고(🔊 소리 켜짐 → 잠시 뒤 페이드아웃) 배지가 사라집니다.
    * - 그 외(파일을 그대로 여는 곳): #trailer-links-pool 의 정적 <a href> 노드를 그대로 옮겨
    *   poster 썸네일 + '▶ 트레일러' 배지로 보여 주고, 누르면 같은 슬라이드의 영상 주소로 이동합니다.
    *   (영상 파일을 인라인하지 않아 번들 용량이 늘지 않습니다.) */
 
   var TRAILER_MODE = window.ARCADE_TRAILERS === 'video' ? 'video' : 'link';
+  var SOUND_OFF_TEXT = '🔇 터치하면 음소거 해제';
+  var SOUND_ON_TEXT = '🔊 소리 켜짐';
+  var SOUND_ON_SHOW_MS = 1400;
   var trailerLinks = {};
   var trailerPool = null;
 
@@ -203,13 +208,84 @@
     if (mounted) trailerPool.appendChild(mounted);
   }
 
+  /* 우리가 시킨 일시정지(__autoPaused)와 사용자가 직접 누른 일시정지(__userPaused)를 가릅니다. */
+  function requestPause(v) {
+    if (!v || v.paused) return;
+    v.__autoPaused = true;
+    try { v.pause(); } catch (e) { v.__autoPaused = false; }
+  }
+
+  function resumeTrailerVideo(v) {
+    if (!v || v.__userPaused || document.hidden) return;
+    if (v.paused) {
+      var p = v.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    }
+  }
+
   /* 재생 중인 트레일러 영상을 멈춥니다(예외로 넘긴 영상은 유지) — 캐러셀 전환·라이트박스 전환에서 사용 */
   function pauseTrailerVideos(except) {
     $$('.trailer-video').forEach(function (v) {
-      if (v !== except && !v.paused) {
-        try { v.pause(); } catch (e) {}
-      }
+      if (v !== except) requestPause(v);
     });
+  }
+
+  /* 음소거 안내 배지 상태 — 음소거면 '🔇 터치하면 음소거 해제'(누를 수 있음),
+     소리가 켜지면 '🔊 소리 켜짐'을 잠깐 보여 준 뒤 부드럽게 사라집니다. */
+  function setSoundBadge(shot, muted) {
+    var btn = $('.trailer-sound', shot);
+    var pill = $('.trailer-sound-pill', shot);
+    if (!btn || !pill) return;
+    if (muted) {
+      shot.__fadeToken = (shot.__fadeToken || 0) + 1;
+      shot.classList.remove('is-unmuted', 'is-sound-faded');
+      btn.disabled = false;
+      btn.setAttribute('aria-label', '트레일러 소리 켜기 — ' + SOUND_OFF_TEXT);
+      pill.textContent = SOUND_OFF_TEXT;
+    } else {
+      shot.classList.add('is-unmuted');
+      shot.classList.remove('is-sound-faded');
+      btn.disabled = true;
+      btn.setAttribute('aria-label', SOUND_ON_TEXT);
+      pill.textContent = SOUND_ON_TEXT;
+      var token = (shot.__fadeToken = (shot.__fadeToken || 0) + 1);
+      window.setTimeout(function () {
+        if (shot.__fadeToken === token) shot.classList.add('is-sound-faded');
+      }, SOUND_ON_SHOW_MS);
+    }
+  }
+
+  function initTrailerVideo(shot) {
+    var v = $('.trailer-video', shot);
+    if (!v) return;
+    v.__autoPaused = false;
+    v.__userPaused = false;
+    v.addEventListener('volumechange', function () {
+      setSoundBadge(shot, v.muted || v.volume === 0);
+    });
+    v.addEventListener('play', function () {
+      v.__userPaused = false;
+      v.__autoPaused = false;
+    });
+    v.addEventListener('pause', function () {
+      if (v.__autoPaused) {
+        v.__autoPaused = false;
+        return;
+      }
+      v.__userPaused = true;   /* 사용자가 네이티브 정지 버튼 등으로 직접 멈춘 경우 */
+    });
+    var btn = $('.trailer-sound', shot);
+    if (btn) {
+      btn.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        v.muted = false;
+        v.volume = 1;
+        var p = v.play();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      });
+    }
+    setSoundBadge(shot, v.muted || v.volume === 0);
   }
 
   function trailerSlideHTML(g) {
@@ -218,9 +294,12 @@
     if (TRAILER_MODE === 'video') {
       return (
         '<div class="shot shot-trailer is-video" data-trailer="video">' +
-        '<video class="trailer-video" controls playsinline preload="metadata" poster="' + esc(t.poster) + '" aria-label="' + esc(t.alt || (g.name + ' 트레일러')) + '">' +
+        '<video class="trailer-video" autoplay muted loop playsinline preload="auto" controls poster="' + esc(t.poster) + '" aria-label="' + esc(t.alt || (g.name + ' 트레일러')) + '">' +
         '<source src="' + esc(t.src) + '" type="video/mp4">' +
         '</video>' +
+        '<button type="button" class="trailer-sound" data-trailer-sound>' +
+        '<span class="trailer-sound-pill" aria-live="polite">' + SOUND_OFF_TEXT + '</span>' +
+        '</button>' +
         '<span class="trailer-badge" aria-hidden="true">▶ 트레일러</span>' +
         '</div>'
       );
@@ -426,8 +505,13 @@
   /* ---------------- 와이드 스크린샷 캐러셀 ---------------- */
 
   var carouselUpdate = null;
-  var TWO_UP_SHOT_MAX = 240;
+  /* v2.6: 2-up 컷은 트랙 폭을 가득 채우는 크기(트랙/2)를 쓰고, 아주 넓은 트랙만 이 상한으로 막는다 */
+  var TWO_UP_SHOT_MAX = 300;
   var WIDE_SHOT_MAX = 640;   /* 가로 실플레이 컷(16:9) 한 컷 최대 폭 */
+  /* v2.6: #1 트레일러(세로 9:16) — 높이 상한에 맞춰 폭을 정한다. 화면 높이의 60% 기준, 450~560px */
+  var TRAILER_H_MAX = 560;
+  var TRAILER_H_MIN = 450;
+  var TRAILER_H_RATIO = 0.6;
 
   /* 공통 deviceProfile(html[data-form]·[data-orient]) 기준 캐러셀 배치
      - 2-up: pc · fold-inner · tablet, 그리고 가로 phone · fold-cover → 두 컷 나란히 중앙 정렬
@@ -460,65 +544,95 @@
     if (!track || !shots.length) return;
 
     var rafPending = false;
-    var lastPad = -1;
-    var twoUpShotW = -1;
-    var wideShotW = -1;
     var shape = currentShotShape();
     var wide = shape === 'landscape';
+    var multi = shots.length > 1;
+    var hasTrailer = shots[0].classList.contains('shot-trailer');
+    var shotRef = hasTrailer && shots[1] ? shots[1] : shots[0];   /* 실플레이 컷 기준 */
     var dragState = null;
     var lastDragAt = 0;
-    var multi = shots.length > 1;
+
+    /* v2.6 현재 레이아웃 값(px) — measure()가 채우고 snapStop()이 읽는다 */
+    var padL = 0;
+    var snapPad = 0;
+
+    if (hasTrailer) {
+      var tv = shots[0].querySelector('.trailer-video');
+      if (tv) initTrailerVideo(shots[0]);
+    }
+
+    function maxIdxNow() {
+      return (isTwoUpLayout() && multi) ? Math.max(0, shots.length - 2) : shots.length - 1;
+    }
 
     function measure() {
       var twoUp = isTwoUpLayout();
-      var trackW = track.clientWidth;
-      var shotW = shots[0].offsetWidth;
-      var gap = 0;
-      if (shots.length > 1) gap = shots[1].offsetLeft - shots[0].offsetLeft - shotW;
-      if (!(gap > 0)) gap = 0;
+      var C = track.clientWidth;   /* 스크롤포트 폭 (트랙 패딩 포함, 부모 폭으로 고정) */
+      var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      var shotW;
+
+      /* 1) 실플레이 컷 폭 — 2-up: 트랙 안에 두 컷 나란히 / 가로 16:9: 트랙 전체(최대 640px) / 세로 1-up: CSS(--shot-w: 58vw 등) 그대로 */
       if (twoUp) {
-        var want = Math.min(Math.max(120, Math.floor((trackW - gap) / 2)), TWO_UP_SHOT_MAX);
-        if (want !== twoUpShotW) {
-          twoUpShotW = want;
-          track.style.setProperty('--shot-w', want + 'px');
-          shotW = shots[0].offsetWidth;
-        }
+        shotW = Math.min(Math.max(120, Math.floor((C - gap) / 2)), TWO_UP_SHOT_MAX);
+        track.style.setProperty('--shot-w', shotW + 'px');
       } else if (wide) {
-        var wideWant = Math.min(Math.max(120, Math.floor(trackW)), WIDE_SHOT_MAX);
-        if (wideWant !== wideShotW) {
-          wideShotW = wideWant;
-          track.style.setProperty('--shot-w', wideWant + 'px');
-          shotW = shots[0].offsetWidth;
-        }
-      } else if (twoUpShotW !== -1) {
-        twoUpShotW = -1;
+        shotW = Math.min(Math.max(120, Math.floor(C)), WIDE_SHOT_MAX);
+        track.style.setProperty('--shot-w', shotW + 'px');
+      } else {
         track.style.removeProperty('--shot-w');
-        shotW = shots[0].offsetWidth;
+        shotW = shotRef.offsetWidth;
       }
-      var natural = shots.length * shotW + (shots.length - 1) * gap;
-      var overflow = multi && natural > trackW + 4;
-      var pad = 0;
-      if (overflow) {
-        pad = twoUp ? Math.max(0, (trackW - (shotW * 2 + gap)) / 2) : Math.max(0, (trackW - shotW) / 2);
+
+      /* 2) #1 트레일러 — 언제나 한 장 단독, 트랙 전체 폭. 세로 영상은 높이 상한(--trailer-h)에 맞춘다 */
+      if (hasTrailer) {
+        track.style.setProperty('--trailer-w', C + 'px');
+        if (!wide) {
+          var vh = window.innerHeight || 800;
+          var th = Math.round(Math.min(TRAILER_H_MAX, Math.max(TRAILER_H_MIN, vh * TRAILER_H_RATIO)));
+          /* 2-up에서는 실플레이 컷 높이의 90%를 밑돌지 않게 — 가로로 눕힌 폰·짧은 화면에서도 트레일러가 더 커 보이도록 */
+          if (twoUp) th = Math.max(th, Math.round(shotW * 1688 / 780 * 0.9));
+          th = Math.min(th, TRAILER_H_MAX, Math.round(C * 16 / 9));   /* 좁은 트랙에서는 폭을 넘지 않게 */
+          track.style.setProperty('--trailer-h', th + 'px');
+        } else {
+          track.style.removeProperty('--trailer-h');
+        }
       }
-      if (pad !== lastPad) {
-        lastPad = pad;
-        track.style.setProperty('--car-pad', pad + 'px');
+
+      /* 3) 스냅 정렬 — 2-up: 두 컷 가운데 정렬(왼쪽 스냅 + 인셋) / 1-up: 한 컷 가운데(센터 스냅)
+         [#1 트레일러는 트랙 전체 폭이라 스크롤 0에서 그대로 가운데 — 왼쪽 패딩 없음] */
+      if (twoUp) {
+        snapPad = Math.max(0, (C - (shotW * 2 + gap)) / 2);
+        padL = 0;
+      } else {
+        snapPad = Math.max(0, (C - shotW) / 2);
+        padL = hasTrailer ? 0 : snapPad;
       }
-      return overflow;
+      track.style.setProperty('--car-pad-l', padL + 'px');
+      track.style.setProperty('--car-pad-r', snapPad + 'px');
+      track.style.setProperty('--car-snap', snapPad + 'px');
+
+      return multi && track.scrollWidth > track.clientWidth + 4;
     }
 
-    function nearestIndex() {
-      var base = shots[0].offsetLeft;
+    /* 슬라이드 i의 스냅 정지 지점(scrollLeft) — #1 트레일러는 0, 나머지는 중앙/2-up 정렬 인셋만큼 뺀 위치 */
+    function snapStop(i) {
+      if (i <= 0) return 0;
+      var contentLeft = padL + (shots[i].offsetLeft - shots[0].offsetLeft);
+      var stop = contentLeft - snapPad;
+      var maxS = Math.max(0, track.scrollWidth - track.clientWidth);
+      return Math.max(0, Math.min(stop, maxS));
+    }
+
+    function nearestIndex(maxIdx) {
       var best = 0;
       var bestDist = Infinity;
-      shots.forEach(function (shot, i) {
-        var d = Math.abs(shot.offsetLeft - base - track.scrollLeft);
+      for (var i = 0; i <= maxIdx; i++) {
+        var d = Math.abs(snapStop(i) - track.scrollLeft);
         if (d < bestDist) {
           bestDist = d;
           best = i;
         }
-      });
+      }
       return best;
     }
 
@@ -528,13 +642,15 @@
       car.classList.toggle('is-overflow', overflow);
       car.classList.toggle('is-single', !multi);
       car.classList.toggle('is-two', twoUp);
-      var idx = multi ? nearestIndex() : 0;
-      var maxIdx = twoUp ? Math.max(0, shots.length - 2) : shots.length - 1;
+      var maxIdx = maxIdxNow();
+      var idx = multi ? nearestIndex(maxIdx) : 0;
       if (idx > maxIdx) idx = maxIdx;
       if (!overflow && track.scrollLeft > 0) track.scrollLeft = 0;
-      /* 현재 보고 있는 슬라이드 밖으로 넘어가면 재생 중인 트레일러 영상을 자동으로 멈춘다 */
-      var activeVideo = shots[idx] ? shots[idx].querySelector('video') : null;
+      /* 현재 보고 있는 슬라이드 밖으로 넘어가면 재생 중인 트레일러 영상을 자동으로 멈추고,
+         #1 트레일러로 돌아오면 다시 재생한다(사용자가 직접 멈춘 경우는 제외) */
+      var activeVideo = shots[idx] ? shots[idx].querySelector('.trailer-video') : null;
       pauseTrailerVideos(activeVideo);
+      if (activeVideo) resumeTrailerVideo(activeVideo);
       dots.forEach(function (dot, i) {
         var on = i === idx;
         dot.classList.toggle('is-active', on);
@@ -542,7 +658,9 @@
         else dot.removeAttribute('aria-current');
       });
       if (count) {
-        count.textContent = twoUp
+        /* v2.6: #1 트레일러는 2-up 배치에서도 한 장 단독 → '1 / 6' */
+        var trailerSolo = twoUp && hasTrailer && idx === 0;
+        count.textContent = (twoUp && !trailerSolo)
           ? (idx + 1) + '–' + Math.min(idx + 2, shots.length) + ' / ' + shots.length
           : (idx + 1) + ' / ' + shots.length;
       }
@@ -552,9 +670,9 @@
 
     function goTo(i) {
       var idx = Math.max(0, Math.min(shots.length - 1, i));
-      var targetVideo = shots[idx] ? shots[idx].querySelector('video') : null;
+      var targetVideo = shots[idx] ? shots[idx].querySelector('.trailer-video') : null;
       pauseTrailerVideos(targetVideo);
-      var left = shots[idx].offsetLeft - shots[0].offsetLeft;
+      var left = snapStop(idx);
       if (typeof track.scrollTo === 'function') {
         track.scrollTo({ left: left, behavior: reducedMotion ? 'auto' : 'smooth' });
       } else {
@@ -563,7 +681,13 @@
     }
 
     function step(dir) {
-      goTo(nearestIndex() + dir);
+      var top = maxIdxNow();
+      var cur = multi ? nearestIndex(top) : 0;
+      goTo(Math.max(0, Math.min(top, cur + dir)));
+    }
+
+    function currentIndex() {
+      return multi ? nearestIndex(maxIdxNow()) : 0;
     }
 
     track.addEventListener('scroll', function () {
@@ -605,7 +729,7 @@
       track.classList.remove('is-dragging');
       if (moved) {
         lastDragAt = Date.now();
-        goTo(nearestIndex());
+        goTo(nearestIndex(maxIdxNow()));
       }
     }
 
@@ -622,7 +746,7 @@
       }
     }, true);
 
-    carCtl = { goTo: goTo, step: step, update: update };
+    carCtl = { goTo: goTo, step: step, update: update, index: currentIndex };
     carouselUpdate = update;
     update();
     window.requestAnimationFrame(update);
@@ -903,6 +1027,8 @@
     } else {
       lightbox.removeAttribute('open');
     }
+    /* v2.6: 라이트박스를 닫으면 #1 트레일러에 있던 재생 상태를 되돌린다 */
+    if (carCtl && carCtl.update) carCtl.update();
   }
 
   function stepLightbox(dir) {
@@ -1003,6 +1129,10 @@
 
     var lightbox = $('#lightbox');
     if (lightbox) {
+      /* v2.6: Esc 등으로 라이트박스가 닫힐 때도 #1 트레일러 재생 상태를 되돌린다 */
+      lightbox.addEventListener('close', function () {
+        if (carCtl && carCtl.update) carCtl.update();
+      });
       lightbox.addEventListener('click', function (event) {
         if (Date.now() - lbSwipedAt < 400) return;
         /* 사진·화살표·닫기 버튼을 뺀 나머지(사진 밖 여백·설명·바깥 배경)를 누르면 닫는다 */
@@ -1051,6 +1181,14 @@
     });
     window.addEventListener('arcade:devicechange', function () {
       if (carouselUpdate) carouselUpdate();
+    });
+    /* v2.6: 탭이 백그라운드로 가면 재생 중인 트레일러 영상을 즉시 멈추고, 돌아오면 #1 슬라이드일 때 다시 재생 */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        pauseTrailerVideos(null);
+      } else if (carouselUpdate) {
+        carouselUpdate();
+      }
     });
   }
 
