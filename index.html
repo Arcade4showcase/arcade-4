@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ARCADE 4 SHOWCASE</title>
+  <meta name="description" content="척준경: 백인, 마이쿠아, 밤의 서울, 코드 119 : 골든타임 — 심심할 때 해보려고 하나씩 만든 게임 네 개. 설치 없이 링크에서 바로 열리고, 바뀐 점은 패치노트에 남깁니다.">
+  <meta name="theme-color" content="#080a0f">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <!-- GitHub Pages + PWA: 홈 화면에 추가하면 주소창 없이 전체 화면 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ARCADE 4">
+  <!-- 카카오톡·SNS 링크 미리보기 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ARCADE 4 SHOWCASE">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="ARCADE 4 SHOWCASE — 게임 네 개">
+  <meta property="og:description" content="척준경: 백인 · 마이쿠아 · 밤의 서울 · 코드 119 : 골든타임 — 설치 없이 링크에서 바로 여는 게임 네 개.">
+  <meta property="og:url" content="https://arcade4showcase.github.io/arcade-4/">
+  <meta property="og:image" content="https://arcade4showcase.github.io/arcade-4/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ARCADE 4 SHOWCASE — 척준경: 백인, 마이쿠아, 밤의 서울, 코드 119 : 골든타임">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- 인게임 전체화면 런처 -->
+  <link rel="stylesheet" href="stage.css">
+</head>
+<body>
+  <a class="skip-link" href="#arcade">게임으로 바로 가기</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="ARCADE 4 SHOWCASE 처음으로">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="9.5" y="9.5" width="21" height="21" rx="1.5" transform="rotate(45 20 20)" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="15.5" y="15.5" width="9" height="9" rx="0.8" transform="rotate(45 20 20)" fill="currentColor"/>
+            <circle cx="20" cy="20" r="1.7" fill="#0b0d12"/>
+            <path d="M20 2.5v4M20 33.5v4M2.5 20h4M33.5 20h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>ARCADE 4 SHOWCASE</strong>
+          <small>게임 네 개</small>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="#arcade">게임</a>
+        <a href="#patch-notes">패치노트</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 카톡 인앱 브라우저처럼 좁은 화면 알림 띠: 헤더 바로 아래 · 슬림 1줄 · ×(세션) 닫기 -->
+    <aside class="open-hint" id="open-hint" aria-label="다른 브라우저로 열기 안내">
+      <p class="oh-text">폰은 세로, PC·폴더블은 가로 화면을 추천합니다. 다른 브라우저로 열거나 홈 화면에 추가하면 전체 화면으로 즐길 수 있습니다.</p>
+      <button type="button" class="oh-close" id="open-hint-close" aria-label="안내 닫기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </aside>
+    <script>try{if(sessionStorage.getItem('arcade.openHint.closed')==='1')document.documentElement.classList.add('hint-off');}catch(e){}</script>
+
+    <section class="intro" aria-labelledby="intro-title">
+      <div class="hero-bg" id="hero-bg-media" aria-hidden="true"></div>
+      <div class="intro-inner">
+        <div class="intro-copy reveal">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>GAME COLLECTION</p>
+          <h1 id="intro-title">심심할 때 해보려고,<br><em>하나씩 만들어 뒀습니다.</em></h1>
+          <p class="intro-lead">별도 설치 없이 바로 게임을 즐겨보세요.</p>
+        </div>
+        <dl class="intro-meta reveal" aria-label="마지막 업데이트">
+          <div class="meta-cell">
+            <dt>LAST UPDATE</dt>
+            <dd id="meta-updated">2027.01.01</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="arcade" class="arcade" aria-labelledby="arcade-title">
+      <div class="section-head reveal">
+        <div class="section-title-group">
+          <p class="eyebrow">THE ARCADE</p>
+          <h2 id="arcade-title">게임 고르기</h2>
+        </div>
+        <p class="section-desc">원하는 게임을 선택하면 인게임 스크린샷과 패치노트가 바뀝니다.</p>
+      </div>
+
+      <div class="showcase-grid">
+        <div class="picker-column reveal">
+          <div class="picker" id="game-picker" role="tablist" aria-label="게임 선택"></div>
+          <p class="picker-hint"><span class="kbd">←</span><span class="kbd">→</span><span>키로도 고를 수 있습니다</span></p>
+        </div>
+
+        <div class="detail-column">
+          <div id="game-detail" class="detail-host" role="tabpanel" aria-live="polite"></div>
+          <!-- 플레이 링크: 파일에 직접 적은 정적 <a href>만 외부 공유 페이지가 링크로 인식하므로
+               여기에 4개를 그대로 두고, app.js가 현재 게임의 링크를 .cta-row로 옮겨 표시합니다. -->
+          <div id="play-links-pool" hidden>
+            <a class="play-btn is-active" data-play-link="baekin" href="games/baekin/" aria-label="척준경: 백인 플레이, 현재 버전 v12.7"><span class="play-label">플레이</span><span class="play-ver">v12.7</span></a>
+            <a class="play-btn is-active" data-play-link="myqua" href="games/myqua/" aria-label="마이쿠아 플레이, 현재 버전 v22.7.3"><span class="play-label">플레이</span><span class="play-ver">v22.7.3</span></a>
+            <a class="play-btn is-active" data-play-link="seoul" href="games/seoul-after/" aria-label="밤의 서울 플레이, 현재 버전 v36.4.1"><span class="play-label">플레이</span><span class="play-ver">v36.4.1</span></a>
+            <a class="play-btn is-active" data-play-link="119" href="games/code-119/" aria-label="코드 119 : 골든타임 플레이, 현재 버전 v3.7"><span class="play-label">플레이</span><span class="play-ver">v3.7</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="patch-notes" class="patch-notes" aria-labelledby="patch-title">
+      <div class="section-head reveal">
+        <div class="section-title-group">
+          <p class="eyebrow">PATCH NOTES</p>
+          <h2 id="patch-title">패치노트</h2>
+        </div>
+        <p class="section-desc">새 버전이 나올 때마다 바뀐 점을 적어 둡니다. 지난 기록은 눌러 펼쳐 봅니다.</p>
+      </div>
+
+      <div class="notes-shell reveal">
+        <div class="notes-tabs" id="notes-tabs" role="tablist" aria-label="패치노트 선택"></div>
+        <div class="notes-body" id="notes-body" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="9.5" y="9.5" width="21" height="21" rx="1.5" transform="rotate(45 20 20)" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="15.5" y="15.5" width="9" height="9" rx="0.8" transform="rotate(45 20 20)" fill="currentColor"/>
+            <circle cx="20" cy="20" r="1.7" fill="#0b0d12"/>
+          </svg>
+        </span>
+        <span>ARCADE 4 SHOWCASE</span>
+      </div>
+      <p class="footer-note">게임 네 개 · <span id="footer-updated">2027.01.01</span> 업데이트</p>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="게임 화면 크게 보기">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="닫기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <button type="button" class="lb-nav lb-prev" id="lightbox-prev" aria-label="이전 화면">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>
+    </button>
+    <button type="button" class="lb-nav lb-next" id="lightbox-next" aria-label="다음 화면">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>
+    </button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="">
+      <figcaption>
+        <span id="lightbox-cap"></span>
+        <span id="lightbox-count" class="lightbox-count" aria-hidden="true"></span>
+      </figcaption>
+    </figure>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="stage.js"></script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}});}</script>
+</body>
+</html>

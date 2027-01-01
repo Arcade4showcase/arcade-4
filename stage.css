@@ -1,0 +1,182 @@
+/* ==========================================================================
+   ARCADE 4 SHOWCASE — 인게임 전체화면 런처 (GitHub Pages 전용)
+   플레이 버튼 → 같은 주소 위에 #game-stage(전체 화면 오버레이) + iframe 실행
+   · 동일 출처라 localStorage는 games/<slug>/ 직접 접속과 그대로 공유됩니다.
+   · 전체화면 API가 막힌 브라우저(iOS Safari·카톡 인앱)에서도 100dvh로 꽉 찹니다.
+   ========================================================================== */
+
+html.stage-open,
+html.stage-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.game-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: #000;
+  overscroll-behavior: contain;
+  isolation: isolate;
+}
+
+.game-stage.is-open {
+  display: block;
+}
+
+.game-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+  touch-action: manipulation;
+}
+
+/* ---- 우상단 컨트롤 칩: 전체화면 토글 + 닫기 ---- */
+
+.stage-chip {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  right: calc(env(safe-area-inset-right, 0px) + 6px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 13px;
+  border: 1px solid rgba(233, 220, 192, 0.22);
+  background: rgba(10, 12, 18, 0.62);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  opacity: 0.94;
+  transform-origin: top right;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 3.2초 뒤에는 칩이 접혀서 오른쪽 먼지의 작은 손잡이만 남는다(게임 HUD를 가리지 않게) */
+.game-stage.is-min .stage-chip {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.88);
+}
+
+.stage-handle {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  right: 0;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 24px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(233, 220, 192, 0.22);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  background: rgba(10, 12, 18, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #f1e9d8;
+  opacity: 0.55;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.game-stage.is-min .stage-handle {
+  display: grid;
+}
+
+.stage-handle:active,
+.stage-handle:hover {
+  opacity: 0.95;
+  background: rgba(10, 12, 18, 0.8);
+}
+
+.stage-handle:focus-visible {
+  outline: 2px solid #d8b46a;
+  outline-offset: -2px;
+}
+
+.stage-handle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.stage-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #f1e9d8;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background 0.18s ease;
+}
+
+.stage-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.stage-btn:active {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.stage-btn:focus-visible {
+  outline: 2px solid #d8b46a;
+  outline-offset: -2px;
+}
+
+.stage-btn svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.stage-btn .ic-fs-exit {
+  display: none;
+}
+
+.game-stage.is-fs .stage-btn .ic-fs-enter {
+  display: none;
+}
+
+.game-stage.is-fs .stage-btn .ic-fs-exit {
+  display: block;
+}
+
+/* 전체화면 API가 없는 브라우저(iOS Safari 등)에서는 전체화면 버튼을 숨긴다 */
+.game-stage.no-fs #stage-fs {
+  display: none;
+}
+
+.stage-btn-close {
+  color: #f3dcc8;
+}

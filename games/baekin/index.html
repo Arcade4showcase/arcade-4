@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0a08">
+<title>척준경: 백인(白刃)</title>
+<link rel="stylesheet" href="styles.css">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="백인">
+</head>
+<body>
+<div id="app" data-screen="title">
+
+  <!-- ================= 타이틀 / 로비 ================= -->
+  <section class="screen active" id="scr-title">
+    <div class="title-bg" aria-hidden="true"></div>
+    <div class="title-vignette" aria-hidden="true"></div>
+    <div class="title-inner">
+      <div class="title-top">
+        <button class="icon-btn ink-btn" id="btnInk" aria-label="수묵화 시네마 모드 켜기/끄기" title="수묵 필터" aria-pressed="false"><span class="ib-kr">수묵</span></button>
+        <!-- v12.6.1: 소리(♪)는 설정 창 안쪽 · 상단은 수묵(한글만) + 단선 톱니바퀴 설정 아이콘 -->
+        <button class="icon-btn settings-btn" id="btnSettings" aria-label="설정" title="설정" aria-haspopup="dialog"><svg class="gear-ico" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.15"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      </div>
+      <div class="title-block">
+        <div class="title-kicker">조선 팔도 악인 참수록</div>
+        <!-- v11.2: '백인' 문구는 제목 한 번만 · 낙관은 白刃 한자 직인만 (제목 옆 인라인) -->
+        <h1 class="title-main"><span class="tm-name">척준경</span><span class="tm-sub">: 백인</span><span class="title-seal" aria-hidden="true">白刃</span></h1>
+        <p class="title-tag">고려의 검신, 조선 팔도에 다시 서다</p>
+        <!-- v11.2: 현재 무장 박스 — 탭하면 무장 변경(명검 선택) 모달이 열리는 버튼 (v8 배지에서 승격) -->
+        <button class="title-weapon" id="titleWeapon" type="button" data-weapon="hwando" aria-haspopup="dialog" aria-label="현재 무장: 조선 환도(環刀) — 발도 일격 · 무장 변경 열기">
+          <img class="tw-art" id="titleWeaponArt" alt="조선 환도 일러스트" draggable="false">
+          <span class="tw-txt">
+            <span class="tw-k">현재 무장</span>
+            <b id="titleWeaponName">조선 환도 環刀</b>
+            <small id="titleWeaponRole">균형형 · 발도 일격</small>
+          </span>
+          <span class="tw-go" aria-hidden="true">변경 ›</span>
+        </button>
+      </div>
+      <!-- v8: 타이틀 메뉴 인플레이스 전환 — 플로팅 확인창 폐지. 같은 메뉴 영역(동일 높이)에서 4버튼 ↔ (새로 하기 / 이어 하기 2줄 / 뒤로가기) 교체 -->
+      <nav class="title-menu" id="titleMenu" aria-label="주 메뉴">
+        <div class="title-menu-set" id="titleMenuMain">
+          <button class="btn primary" id="btnStart">게임 시작</button>
+          <button class="btn" id="btnJourney">지역 선택</button>
+          <button class="btn" id="btnRecords">기록 및 도감</button>
+          <button class="btn rush-btn" id="btnBossRush" aria-label="두목 사냥">두목 사냥</button>
+        </div>
+        <div class="title-menu-set" id="titleMenuRun" hidden>
+          <button class="btn primary" id="btnRunNew">새로 하기</button>
+          <button class="btn" id="btnRunContinue"><span class="bc-main">이어 하기</span><span class="bc-sub" id="runContinueInfo">(제1장 3/6)</span></button>
+          <button class="btn" id="btnRunBack">뒤로가기</button>
+        </div>
+      </nav>
+      <!-- v12.6.2: 현재 게임 버전 라벨 — 하단 왼쪽 모서리, 버튼·제목과 겹침 0 (값은 BK.V1262 한 군데에서 온다) -->
+      <div class="title-ver" id="titleVer" aria-label="게임 버전"><span class="tv-k">버전</span><b id="titleVerNum">v12.7</b></div>
+    </div>
+  </section>
+
+  <!-- ================= 지역 선택 (8도 고지도) ================= -->
+  <section class="screen" id="scr-map">
+    <header class="map-head">
+      <button class="icon-btn" id="btnMapBack" aria-label="타이틀로">←</button>
+      <h2 class="map-title">지역 선택</h2>
+      <div class="map-prog" id="mapProg">평정 0 / 8도</div>
+    </header>
+    <div class="map-body">
+      <div class="map-main">
+        <div class="map-frame" id="mapFrame">
+          <img src="map.jpg" alt="조선 팔도 고지도" draggable="false">
+          <div id="mapPins"></div>
+          <div class="map-caption">朝鮮八道圖 · 조선 팔도 지도</div>
+        </div>
+      </div>
+      <aside class="map-sheet">
+        <div class="sheet-title">
+          <b id="sheetTitle">제1장 · 경기</b>
+          <span id="sheetSub">한양 외곽 산채</span>
+          <span class="sheet-state open" id="sheetState">입장 가능</span>
+        </div>
+        <div class="sheet-lines" id="sheetLines"></div>
+        <div class="sheet-rush-note" id="sheetRushNote"></div>
+        <button class="armory-strip" id="btnMapArmory" type="button"><span class="as-k">名劍</span><b id="mapArmoryName">조선 환도(環刀)</b><span class="as-arrow">무장 변경 ›</span></button>
+        <div class="chips" id="chapterChips"></div>
+        <div class="sheet-actions">
+          <button class="btn primary" id="btnMapPlay">제1장 경기 입장</button>
+          <button class="btn secondary" id="btnMapRestart" hidden>처음부터</button>
+          <button class="btn secondary rush-btn" id="btnMapRush">두목 사냥</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 전투 ================= -->
+  <section class="screen" id="scr-battle">
+    <div class="arena" id="arena">
+      <div class="bg" aria-hidden="true"><canvas id="bgFx"></canvas></div>
+      <!-- v10: 2.5D 3층 패럴랙스 — 원경(배경) · 중경(인물) · 전경(#fgFx 입자) · 동적 림라이트/암전 공간 베기 -->
+      <div class="space-dim" id="spaceDim" aria-hidden="true"></div>
+      <div class="light-rim" id="lightRim" aria-hidden="true"></div>
+      <div class="torch" aria-hidden="true"></div>
+      <div class="quad-guide" id="quadGuide" aria-hidden="true">
+        <div class="q q-ul" data-q="UL"><i></i></div>
+        <div class="q q-ur" data-q="UR"><i></i></div>
+        <div class="q q-dl" data-q="DL"><i></i><span class="qh-arrow">◀</span></div>
+        <div class="q q-dr" data-q="DR"><i></i><span class="qh-arrow">▶</span></div>
+      </div>
+      <div class="stage-col" id="stageCol">
+        <div class="enemy-wrap" id="enemyWrap">
+          <div class="enemy-shadow" id="enemyShadow"></div>
+          <div class="enemy-body" id="enemyBody">
+            <div class="enemy-breath"><img class="enemy-img" id="enemyImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" draggable="false"></div>
+          </div>
+        </div>
+        <div class="hero-wrap" id="heroWrap">
+          <div class="hero-ground" id="heroGround" aria-hidden="true"></div>
+          <img class="hero-img" id="heroImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" draggable="false">
+          <i class="sc-glint" id="scGlint" aria-hidden="true"></i>
+        </div>
+        <canvas id="fx"></canvas>
+        <div class="heavy-edge" id="heavyEdge"></div>
+        <div class="hit-flash" id="hitFlash"></div>
+        <div id="dmgLayer"></div>
+
+        <div class="mark-pips" id="markPips" role="img" aria-label="기운 낙인 0 / 3">
+          <div class="mp-dots"><i></i><i></i><i></i></div>
+          <span class="mp-lb">기운 낙인</span>
+        </div>
+
+        <div class="telegraph" id="telegraph">
+          <!-- v9: 제4장 4연타 맹공 상태 칩 (예고 판 첫 줄 · 4점 진행도) -->
+          <div class="tg-rush" id="tgRush" role="status"><b class="tr-k">4연타 맹공</b><span class="tr-pips" id="trPips"><i></i><i></i><i></i><i></i></span></div>
+          <!-- v10: 제5장 가드 파괴 강타 상태 칩 (예고 판 첫 줄 · 헤드라인 앵커) -->
+          <div class="tg-crush" id="tgCrush" role="status"><b class="tc-k">가드 파괴 강타</b> <span class="tc-v">막기 붕괴 · 회피/파강</span></div>
+          <div class="tg-riposte" id="tgRiposte">기습 반격!</div>
+          <div class="tg-arrow" id="tgArrow"></div>
+          <div class="tg-label" id="tgLabel">우로!</div>
+          <div class="tg-heavy" id="tgHeavy">◀ 붉은 강타 — 회피 ▶</div>
+          <div class="tg-feint" id="tgFeint">엇박! 멈칫 — 곧 온다</div>
+          <div class="tg-pakang" id="tgPakang">회피 / 길게 누르다 떼기: 파강(破剛)</div>
+          <div class="tg-bar"><i id="tgBar"></i></div>
+        </div>
+        <div class="stag-ind exec-ind" id="execInd">
+          <b>처형 일섬!</b><span>화면 스와이프 또는 버튼 탭 · 2.0초</span>
+          <div class="tg-bar"><i id="execBar"></i></div>
+          <button class="exec-btn" id="btnExec" type="button">처형 일섬 — 누르기</button>
+        </div>
+        <div class="stag-ind" id="stagInd">
+          <b>빈틈!</b><span>연속 베기 — 스와이프</span>
+          <div class="tg-bar"><i id="stagBar"></i></div>
+        </div>
+        <!-- v7: 등패 방어 → 기습 반격 배지 (달수·장칠복) -->
+        <div class="shield-badge" id="shieldBadge" aria-live="polite">
+          <span class="shb-mark" aria-hidden="true">等</span>
+          <span class="shb-body">
+            <b class="shb-k">등패 방어</b>
+            <span class="shb-v">기습 반격 준비 — 베면 튕긴다</span>
+            <i class="shb-bar"><em id="shieldBar"></em></i>
+          </span>
+        </div>
+        <div class="stag-ind counter-ind" id="counterInd">
+          <b>반격 창!</b><span>스와이프 = 베기 · 첫 베기 ×1.35 치명타</span>
+          <div class="tg-bar"><i id="counterBar"></i></div>
+        </div>
+        <div class="hissatsu-fx" id="hissatsuFx">
+          <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path class="hs-cut hs-ink" d="M -80 820 L 1080 200" pathLength="1"/>
+            <path class="hs-cut hs-white" id="hsWhite" d="M -80 820 L 1080 200" pathLength="1"/>
+            <path class="hs-cut hs-vermline" d="M 90 170 L 900 860" pathLength="1"/>
+          </svg>
+          <div class="hs-title">일섬 · 파진</div>
+          <div class="hs-seal">破陣(파진)</div>
+        </div>
+        <div class="hissatsu-fx exec-fx" id="execFx">
+          <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path class="hs-cut hs-ink" d="M 1060 860 L -60 180" pathLength="1"/>
+            <path class="hs-cut hs-white" d="M 1060 860 L -60 180" pathLength="1"/>
+            <path class="hs-cut hs-vermline" d="M 120 130 L 900 880" pathLength="1"/>
+            <path class="hs-cut hs-white" d="M 1040 220 L -40 760" pathLength="1"/>
+          </svg>
+          <div class="hs-title">처형 일섬!</div>
+          <div class="hs-seal">處刑一閃(처형일섬)</div>
+        </div>
+        <div class="swipe-reason" id="swipeReason" aria-live="polite"></div>
+        <div class="stage-banner" id="stageBanner"></div>
+      </div>
+      <!-- v10: 전경(낙엽·불씨·먼지) 2.5D 패럴랙스 레이어 -->
+      <canvas id="fgFx" aria-hidden="true"></canvas>
+      <!-- v10: 일섬·파진 / 처형 일섬 / 파강(破剛) 암전 공간 베기 호 -->
+      <div class="space-fx" id="spaceFx" data-tone="" aria-hidden="true"><i></i><i></i><i></i></div>
+      <!-- v4.2: PC 마우스 드래그 실시간 궤적 캔버스 (전 화면 기준 · 포인터 통과) -->
+      <canvas id="dragFx" aria-hidden="true"></canvas>
+      <!-- v11: 보스 칼날 대치 力鬪(역투 · 힘겨루기) — 화면 중앙 게이지 · 1.2초 연타 -->
+      <div class="clash-ui" id="clashUi" role="status" aria-live="polite" aria-label="力鬪 역투 · 힘겨루기 — 연타">
+        <div class="clash-title"><span class="clash-han">力鬪</span> <span class="clash-read">역투 · 힘겨루기</span></div>
+        <div class="clash-bar" id="clashBar"><i id="clashFill"></i><b class="clash-mid" aria-hidden="true"></b></div>
+        <div class="clash-foot"><span class="clash-hint" id="clashHint">연타! — 탭 · 클릭 · 스페이스</span><span class="clash-count" id="clashCount">× 0</span></div>
+      </div>
+      <div class="clash-seal" id="clashSeal" aria-hidden="true">破<small>파 · 깨뜨림</small></div>
+    </div>
+
+    <!-- v4: 보스 대치 컷 (시네마 레터박스) -->
+    <div class="duel-cut" id="duelCut" aria-live="polite">
+      <div class="dc-bar dc-bar-top"></div>
+      <div class="dc-bar dc-bar-bot"></div>
+      <div class="dc-weather" id="dcWeather" aria-hidden="true"></div>
+      <div class="dc-body">
+        <div class="dc-boss">
+          <span class="dc-role" id="dcBossRole">산채 두목</span>
+          <b class="dc-name" id="dcBossName">곽두식</b>
+          <span class="dc-weapon" id="dcBossWeapon" hidden></span>
+          <p class="dc-line" id="dcBossLine"></p>
+        </div>
+        <div class="dc-hero">
+          <span class="dc-role" id="dcHeroRole">유랑 선비 · 척준경</span>
+          <p class="dc-hero-line" id="dcHeroLine"></p>
+          <div class="dc-draw" id="dcDraw" aria-hidden="true"><i></i></div>
+          <b class="dc-sfx" id="dcSfx">스릉-!</b>
+        </div>
+      </div>
+      <div class="dc-skip" id="dcSkip">화면을 탭하면 건너뛰기</div>
+    </div>
+
+    <!-- v6.2: 전투 마무리 '납도(納刀)' 컷 (0.95초 · 탭하면 즉시 건너뛰기) -->
+    <div class="sheath-cut" id="sheathCut" aria-live="polite" data-step="">
+      <div class="sc-dim" aria-hidden="true"></div>
+      <div class="sc-sheen" aria-hidden="true"></div>
+      <div class="sc-line sc-line-a" aria-hidden="true"></div>
+      <div class="sc-line sc-line-b" aria-hidden="true"></div>
+      <div class="sc-seal"><span class="sc-han">納刀</span><span class="sc-kr">납도 · 한 호흡에 거두다</span></div>
+      <div class="sc-skip">탭하면 건너뛰기</div>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud-top">
+      <div class="hud-card hud-player" id="hudPlayer">
+        <div class="hud-name"><b>척준경</b><span id="hpText">100 / 100</span></div>
+        <div class="bar hp-bar" id="hpBar"><i id="hpFill"></i></div>
+        <div class="bar guard-bar" id="guardBar"><i id="guardFill"></i></div>
+      </div>
+      <div class="hud-stage" id="hudStage"><b id="hudChap">제1장 경기</b><span id="hudStep">1 / 6</span></div>
+      <div class="hud-card hud-enemy" id="hudEnemy">
+        <div class="hud-name"><b id="enemyName">돌쇠</b><span id="enemyWeapon">산채 패거리 · 몽둥이</span></div>
+        <div class="bar ehp-bar" id="ehpBar"><i id="ehpFill"></i><span id="ehpText"></span></div>
+        <div class="posture-wrap">
+          <span class="posture-lb">균형(자세)</span>
+          <div class="bar posture-bar" id="postureBar" role="progressbar" aria-label="적 균형(자세) 게이지"><i id="postureFill"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-left">
+      <div class="qi-wrap" id="qiWrap">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <circle class="qi-bg" cx="30" cy="30" r="25"/>
+          <circle class="qi-fg" id="qiArc" cx="30" cy="30" r="25"/>
+        </svg>
+        <b id="qiText">0</b><span class="qi-lb">기(氣)</span>
+      </div>
+      <div class="combo-badge" id="comboBadge">연격 ×0</div>
+      <div class="chain-badge" id="chainBadge">쳐내기 연쇄 ×2</div>
+    </div>
+
+    <div class="hud-util">
+      <button class="icon-btn ink-btn" id="btnInk2" aria-label="수묵화 시네마 모드 켜기/끄기" title="수묵 필터" aria-pressed="false"><span class="ib-kr">수묵</span></button>
+      <button class="icon-btn settings-btn" id="btnSettings2" aria-label="설정" title="설정" aria-haspopup="dialog"><svg class="gear-ico" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.15"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <button class="icon-btn" id="btnPause" aria-label="일시정지">Ⅱ</button>
+    </div>
+
+    <div class="battle-hint" id="battleHint">적의 예고를 기다려라 — 예고 반대 방향 <b>스와이프</b>로 쳐내기</div>
+
+    <div class="hud-bottom">
+      <div class="battle-guide" id="battleGuide">예고 반대 스와이프 = 쳐내기 · 4분면 짧게 = 회피 · 길게 = 막기</div>
+      <div class="ctl-row">
+        <button class="ctl" id="btnYangtang"><span class="ic">약</span><span class="lb">약탕</span><em class="badge" id="ytCount">2</em></button>
+        <button class="ctl hissatsu dim" id="btnHissatsu"><span class="ic">一</span><span class="lb">일섬·파진</span></button>
+      </div>
+    </div>
+
+    <div class="overlay" id="pauseOverlay">
+      <h3>일시정지</h3>
+      <p>숨을 고르는 중 — 검을 놓지 말 것</p>
+      <p class="pause-guide">4분면 스와이프 = 쳐내기 / 베기 · 짧은 탭 = 회피 · 길게 누르기 = 막기<br>붉은 강타: 길게 누르다 타이밍에 떼기 = 파강(破剛)<br>제2장 충청: 예고가 멈칫하는 엇박자 페이크 — 멈칫 뒤에 온다<br>제3장 전라: 등패를 들면 베면 튕긴다 — 기다려 기습 반격 쳐내기 · 일섬·처형 일섬으로 뚫기<br>제4장 경상: 4연타 맹공 — 1~3타를 쳐내도 경직되지 않는다 · 네 번 연달아 쳐내면 맹공 돌파<br>제5장 강원: 가드 파괴 강타 — 막기로 버티면 가드 붕괴·기 손실 · 간발 회피(큰 반격 창)나 파강으로 흘려라<br>제6장 황해: 등패 수비 반격 — 방패를 든 자는 기다려 기습 반격을 쳐내라 · 보스 2페이즈 진입 시 力鬪(역투 · 힘겨루기) 연타<br>제7장 평안: 긴 리치 · 큰 원호 베기 — 마상월도의 원호 강타·가드 파괴는 막지 말고 회피·파강<br>제8장 함경: 전 방향 4연타 맹공 — 상·하·좌·우를 가리지 않는 맹공 · 최종 보스 서진혁은 3페이즈(力鬪 2회)</p>
+      <button class="btn quiet" id="btnInkPause">수묵 필터 — 끔</button>
+      <button class="btn quiet" id="btnPauseSettings">설정 · 데이터 관리</button>
+      <button class="btn primary" id="btnResume">계속하기</button>
+      <button class="btn" id="btnPauseQuit">지역 선택으로</button>
+    </div>
+  </section>
+
+  <!-- ================= 3택 특성 ================= -->
+  <section class="screen" id="scr-perk">
+    <div class="perk-bg" aria-hidden="true"></div>
+    <div class="perk-inner">
+      <div class="perk-head">
+        <div class="perk-kicker" id="perkKicker">제1장 경기 · 1 / 6 처단</div>
+        <h2>한 장을 고르시오</h2>
+        <p>스테이지마다 초식 한 장 — <b>초(初) → 숙(熟) → 극(極)</b>으로 깊어진다</p>
+      </div>
+      <div class="perk-cards" id="perkCards"></div>
+      <div class="perk-below" id="perkBelow"></div>
+      <div class="perk-foot">검초 · 신법 · 내공 — 팔도 서른 초식</div>
+    </div>
+  </section>
+
+  <!-- ================= 결과 (평정 / 패배) ================= -->
+  <section class="screen" id="scr-result">
+    <div class="res-inner">
+      <div class="res-kicker" id="resKicker"></div>
+      <h2 class="res-title" id="resTitle"></h2>
+      <p class="res-sub" id="resSub"></p>
+      <div class="res-stats" id="resStats"></div>
+      <!-- v12.5: 이번 판 화력 리포트 — 핵심 화력 기여도 5갈래 미니 막대 + 최고 연쇄·발동 비기 요약 -->
+      <div class="res-fp" id="resFirepower" role="group" aria-label="이번 판 화력 리포트" hidden></div>
+      <div class="res-btns" id="resBtns"></div>
+      <div class="res-note" id="resNote"></div>
+    </div>
+  </section>
+
+  <!-- ================= v12: 팔도 완결 엔딩 (제8장 최종 보스 처단 · 팔도 8도 전 평정) ================= -->
+  <section class="screen" id="scr-ending">
+    <div class="end-bg" aria-hidden="true"></div>
+    <div class="end-veil" aria-hidden="true"></div>
+    <div class="end-scroll" id="endScroll">
+      <div class="end-art" aria-hidden="true"></div>
+      <div class="end-top">
+        <div class="end-kicker" id="endKicker">팔도 완결 · 八道平定(팔도평정)</div>
+        <h2 class="end-title" id="endTitle">팔도가 평정되었다</h2>
+        <div class="end-hanja" id="endHanja" aria-label="팔도평정 — 여덟 도를 모두 평정하다">八道平定<small>팔도평정 — 여덟 도를 모두 평정하다</small></div>
+      </div>
+      <div class="end-lines" id="endLines"></div>
+      <div class="end-seal" id="endSeal" aria-label="백인 — 흰 칼날"><b>白刃</b><small>백인 · 흰 칼날</small></div>
+      <div class="end-sum" id="endSum"></div>
+      <div class="end-stats" id="endStats"></div>
+      <div class="end-btns" id="endBtns">
+        <button class="btn primary" id="btnEndRetry" type="button">다시 도전</button>
+        <button class="btn rush-btn" id="btnEndRush" type="button">보스 연전</button>
+        <button class="btn quiet" id="btnEndTitle" type="button">타이틀로</button>
+      </div>
+      <div class="end-note" id="endNote"></div>
+    </div>
+  </section>
+
+  <!-- ================= 기록 및 도감 ================= -->
+  <section class="screen" id="scr-records">
+    <div class="rec-head">
+      <button class="icon-btn" id="btnRecBack" aria-label="타이틀로">←</button>
+      <h2>기록 및 도감</h2>
+    </div>
+    <div class="rec-tabs" role="tablist" aria-label="기록 및 도감 탭">
+      <button class="rec-tab active" id="tabRecMain" data-tab="main" role="tab" aria-selected="true">악인 기록</button>
+      <button class="rec-tab" id="tabRecCodex" data-tab="codex" role="tab" aria-selected="false">악인 약점 도감</button>
+    </div>
+    <div class="rec-body" id="recMainPane">
+      <div class="rec-sum" id="recSum"></div>
+      <!-- v12: 48인 장별 필터 — 전체 / 1장 경기 ~ 8장 함경 (가로 스크롤 · 44px 터치) -->
+      <div class="rec-filter" id="recFilter" role="tablist" aria-label="장별 필터 — 악인 기록"></div>
+      <div class="acc-list" id="recChapters" aria-label="기록 및 도감 8장"></div>
+      <div class="cx-foot">제1장 경기 ~ 제8장 함경 개방 — 팔도 48인 완결 · 여덟 도의 악인을 모두 처단하면 팔도 완결 엔딩이 열린다</div>
+    </div>
+    <div class="rec-body" id="recCodexPane" hidden>
+      <div class="cx-sum" id="codexSum"></div>
+      <!-- v12: 48인 장별 필터 — 전체 / 1장 경기 ~ 8장 함경 (가로 스크롤 · 44px 터치) -->
+      <div class="rec-filter" id="codexFilter" role="tablist" aria-label="장별 필터 — 약점 도감"></div>
+      <div class="acc-list" id="codexChapters" aria-label="악인 약점 도감 8장"></div>
+      <div class="cx-foot">같은 악인을 거듭 처단할수록 약점이 열린다 — 1회 처단: 무기·핵심 대처 / 2회+: 상세 타이밍·붉은 강타·엇박 · 등패 기습 반격 · 카드의 '상세 보기 ▾'에서 전체 ms와 기록 확인</div>
+    </div>
+  </section>
+
+  <!-- ================= v12.6: 설정(옵션) — 소리 · 화면 · 데이터 관리 ================= -->
+  <div class="set-modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="setTitle" aria-hidden="true">
+    <div class="sm-backdrop" id="settingsBackdrop"></div>
+    <div class="sm-sheet" id="settingsSheet">
+      <div class="sm-head">
+        <div class="sm-head-l">
+          <span class="sm-kicker">설정 · 옵션</span>
+          <h2 id="setTitle">설정</h2>
+        </div>
+        <button class="icon-btn" id="btnSettingsClose" aria-label="설정 닫기">✕</button>
+      </div>
+
+      <div class="sm-body" id="settingsBody">
+        <!-- 1) 소리 -->
+        <section class="sm-sec" aria-labelledby="setSecSound">
+          <div class="sm-sec-head"><h3 id="setSecSound">소리</h3><span class="sm-sec-han" aria-hidden="true">音</span></div>
+          <div class="sm-row">
+            <span class="sm-lb">전체 소리</span>
+            <button class="sm-switch" id="setSoundSwitch" role="switch" aria-checked="true" aria-label="전체 소리 켜짐 — 끄기" type="button"><i aria-hidden="true"></i><span class="sm-sw-tx">켜짐</span></button>
+          </div>
+          <div class="sm-row sm-vol-row">
+            <label class="sm-vol-lb" for="setBgmVol">배경음 <em>BGM</em></label>
+            <input class="sm-range" id="setBgmVol" type="range" min="0" max="100" step="5" value="100" aria-label="배경음 볼륨" aria-valuetext="100%">
+            <output class="sm-out" id="setBgmOut" for="setBgmVol">100%</output>
+          </div>
+          <div class="sm-row sm-vol-row">
+            <label class="sm-vol-lb" for="setSfxVol">효과음 <em>SFX</em></label>
+            <input class="sm-range" id="setSfxVol" type="range" min="0" max="100" step="5" value="100" aria-label="효과음 볼륨" aria-valuetext="100%">
+            <output class="sm-out" id="setSfxOut" for="setSfxVol">100%</output>
+          </div>
+          <p class="sm-note">음소거와 볼륨은 이 기기에 저장됩니다 — 효과음 슬라이더를 놓으면 소리로 확인됩니다</p>
+        </section>
+
+        <!-- 2) 화면 -->
+        <section class="sm-sec" aria-labelledby="setSecView">
+          <div class="sm-sec-head"><h3 id="setSecView">화면</h3><span class="sm-sec-han" aria-hidden="true">畵</span></div>
+          <div class="sm-row">
+            <span class="sm-lb">수묵 필터</span>
+            <button class="sm-switch" id="setInkSwitch" role="switch" aria-checked="false" aria-label="수묵 필터 꺼짐 — 켜기" type="button"><i aria-hidden="true"></i><span class="sm-sw-tx">꺼짐</span></button>
+          </div>
+        </section>
+
+        <!-- 3) 안내 — v12.6.2: 첫 체험 튜토리얼을 처음부터 다시 보기 (v12.7: 고정 패턴 8단계 수련전) -->
+        <section class="sm-sec" id="setSecGuideBox" aria-labelledby="setSecGuide">
+          <div class="sm-sec-head"><h3 id="setSecGuide">안내</h3></div>
+          <div class="sm-row sm-row-guide">
+            <span class="sm-lb">수련전 튜토리얼</span>
+            <button class="sm-btn small sm-btn-guide" id="btnTutorialReplay" type="button">튜토리얼 다시 보기</button>
+          </div>
+          <p class="sm-note">누르면 고정 패턴 8단계 수련전을 처음부터 다시 시작합니다 — 저장된 기록은 그대로 남습니다</p>
+        </section>
+
+        <!-- 4) 데이터 관리 -->
+        <section class="sm-sec" aria-labelledby="setSecData">
+          <div class="sm-sec-head"><h3 id="setSecData">데이터 관리</h3><span class="sm-sec-han" aria-hidden="true">藏</span></div>
+          <div class="sm-store" id="setStoreState" data-state="ok">저장소 확인 중…</div>
+          <div class="sm-sum" id="setSummary" aria-label="저장 요약"></div>
+          <div class="sm-data-btns">
+            <button class="sm-btn primary" id="btnBackupCopy" type="button">백업 코드 복사</button>
+            <button class="sm-btn" id="btnBackupPaste" type="button">백업 코드 복원</button>
+            <button class="sm-btn small" id="btnBackupExport" type="button">파일로 내보내기</button>
+            <button class="sm-btn small" id="btnBackupImport" type="button">파일 불러오기</button>
+          </div>
+          <input type="file" id="setImportFile" class="sm-file" accept="application/json,.json,.txt" aria-label="백업 파일 선택">
+
+          <div class="sm-code" id="setCodeBox" hidden>
+            <div class="sm-code-head"><b>백업 코드</b><span>복사해 두면 기기를 바꿔도 이어 할 수 있습니다</span></div>
+            <textarea class="sm-area" id="setCodeArea" readonly aria-label="백업 코드(읽기 전용)" spellcheck="false"></textarea>
+            <div class="sm-code-btns">
+              <button class="sm-btn small" id="btnCodeSelect" type="button">전체 선택</button>
+              <button class="sm-btn small" id="btnCodeCopy2" type="button">다시 복사</button>
+            </div>
+          </div>
+
+          <div class="sm-code" id="setRestoreBox" hidden>
+            <div class="sm-code-head"><b>백업 코드 복원</b><span>붙여넣은 코드는 확인 뒤에만 적용됩니다</span></div>
+            <textarea class="sm-area" id="setRestoreArea" aria-label="백업 코드 붙여넣기" placeholder="백업 코드를 여기에 붙여넣으세요" spellcheck="false"></textarea>
+            <div class="sm-code-btns">
+              <button class="sm-btn small" id="btnRestoreCheck" type="button">코드 확인</button>
+              <button class="sm-btn small" id="btnRestoreCancel" type="button">닫기</button>
+            </div>
+            <div class="sm-preview" id="setRestorePreview" hidden></div>
+            <button class="sm-btn primary" id="btnRestoreApply" type="button" hidden>이 백업으로 복원</button>
+          </div>
+
+          <div class="sm-msg" id="setDataMsg" role="status" aria-live="polite"></div>
+
+          <div class="sm-danger">
+            <small>팔도 평정 · 악인 기록 · 약점 도감 · 명검이 모두 사라지고 처음부터 시작합니다.</small>
+            <button class="sm-btn danger" id="btnDataReset" type="button">데이터 초기화</button>
+          </div>
+          <div class="sm-confirm" id="setResetConfirm" hidden>
+            <b>정말 초기화할까요?</b>
+            <span>저장된 모든 기록이 사라지며 되돌릴 수 없습니다. 필요하면 먼저 백업 코드를 복사해 두세요.</span>
+            <div class="sm-confirm-btns">
+              <button class="sm-btn small" id="btnResetCancel" type="button">취소</button>
+              <button class="sm-btn danger" id="btnResetApply" type="button">초기화 실행</button>
+            </div>
+          </div>
+        </section>
+
+        <p class="sm-ver" id="setVersion">척준경: 백인 v12.7</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= v5: 무장 변경 — 명검(名劍) 선택 모달 ================= -->
+  <div class="armory-modal" id="armoryModal" role="dialog" aria-modal="true" aria-labelledby="armoryTitle" aria-hidden="true">
+    <div class="am-backdrop" id="armoryBackdrop"></div>
+    <div class="am-sheet" id="armorySheet">
+      <div class="am-head">
+        <div class="am-head-l">
+          <span class="am-kicker">武藝圖譜通志 · 名劍</span>
+          <h2 id="armoryTitle">무장 변경 — 명검(名劍)</h2>
+        </div>
+        <button class="icon-btn" id="btnArmoryClose" aria-label="무장 변경 닫기">✕</button>
+      </div>
+      <p class="am-sub">출전 전 명검을 고르시오 — 검 모양·검결·소리까지 세 자루가 모두 다르다</p>
+      <div class="am-list" id="armoryList"></div>
+      <div class="am-foot">고른 명검은 즉시 저장된다 · 고유 초식과 수치는 전투에 그대로 적용된다</div>
+    </div>
+  </div>
+
+  <!-- v12.6.2: 첫 체험 튜토리얼 — 얇은 금빛 스포트라이트 · 한지 말풍선 · 우상단 건너뛰기 -->
+  <div class="tut-layer" id="tutLayer" aria-live="polite">
+    <div class="tut-spot" id="tutSpot" aria-hidden="true"></div>
+    <div class="tut-bubble" id="tutBubble" role="status"><span id="tutBubbleText"></span></div>
+  </div>
+  <button class="tut-skip" id="btnTutSkip" type="button" aria-label="튜토리얼 건너뛰기" hidden>건너뛰기</button>
+
+  <!-- v5: 해금 토스트 -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <div class="ink-grain" id="inkGrain" aria-hidden="true"></div>
+</div>
+<script src="sprite-data-1.js"></script>
+<script src="sprite-data-2.js"></script>
+<script src="sprite-data-3.js"></script>
+<script src="sprite-data-4.js"></script>
+<script src="sprite-data-5.js"></script>
+<script src="sprite-data-6.js"></script>
+<script src="sprite-data-7.js"></script>
+<script src="sprite-data-8.js"></script>
+<script src="logic.js"></script>
+<script src="sfx-data.js"></script>
+<script src="combat.js"></script>
+<script src="ui.js"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){try{navigator.serviceWorker.register('../../sw.js').catch(function(){});}catch(e){}});}</script>
+</body>
+</html>
