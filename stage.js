@@ -63,6 +63,21 @@
     return FALLBACK_NAMES[id] || '게임';
   }
 
+  /* v2 (2027-01-01) — data.js 의 게임 버전을 iframe 주소에 ?v= 로 붙여 캐시를 깬다.
+     버전이 올라가면 iframe URL 이 달라져 브라우저 HTTP 캐시·서비스 워커 캐시의 옛 HTML 을 쓰지 않는다. */
+  function gameVersion(id) {
+    var list = (window.ARCADE_DATA && window.ARCADE_DATA.games) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === id && list[i].version) return String(list[i].version);
+    }
+    return '';
+  }
+
+  function gameSrc(id) {
+    var v = gameVersion(id);
+    return FOLDERS[id] + (v ? ('?v=' + encodeURIComponent(v)) : '');
+  }
+
   function isOpen() {
     return !!(stage && stage.classList.contains('is-open'));
   }
@@ -187,7 +202,7 @@
     frame.title = gameName(id);
     frame.setAttribute('allow', 'fullscreen; autoplay');
     frame.setAttribute('allowfullscreen', '');
-    frame.setAttribute('src', FOLDERS[id]);
+    frame.setAttribute('src', gameSrc(id));
     shell.appendChild(frame);
   }
 

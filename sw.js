@@ -3,9 +3,12 @@
  * · 홈 화면 추가(PWA standalone) 요건을 채우는 최소 워커입니다.
  * · 모든 요청은 **네트워크 우선**: 온라인일 때는 항상 GitHub Pages의 최신 배포본을 받습니다
  *   (배포 직후 캐시 때문에 옛 화면이 남지 않음). 오프라인일 때만 마지막으로 받은 응답을 돌려줍니다.
- * · 큰 파일(6MB 초과: 마이쿠아 16MB HTML 등)·Range 요청·부분 응답(206)·외부 요청·sw.js는 캐시하지 않습니다.
+ * · 큰 파일(6MB 초과: 코드 119 HTML 등)·Range 요청·부분 응답(206)·외부 요청·sw.js는 캐시하지 않습니다.
+ * · v2 (2027-01-01): HTML 문서(내비게이션·.html·디렉터리 경로)는 브라우저 HTTP 캐시도 건너뛰고
+ *   항상 cache:'no-store' 로 네트워크 최신본을 받습니다(GitHub Pages 의 max-age=600 캐시로
+ *   배포 직후 옛 게임 HTML 이 남던 문제 차단). HTML 응답은 Cache Storage 에도 넣지 않습니다.
  */
-var CACHE = 'arcade4-runtime-v1';
+var CACHE = 'arcade4-runtime-v2';
 var MAX_CACHE_BYTES = 6 * 1024 * 1024;
 
 self.addEventListener('install', function () {
@@ -31,9 +34,12 @@ self.addEventListener('fetch', function (event) {
   if (req.headers && req.headers.has('range')) return;
   if (/\/sw\.js$/.test(url.pathname)) return;
 
+  var isHtml = req.mode === 'navigate' || /\.html?$/i.test(url.pathname) || /\/$/.test(url.pathname);
+  var fetchOpts = isHtml ? { cache: 'no-store' } : undefined;
+
   event.respondWith(
-    fetch(req).then(function (res) {
-      if (res && res.status === 200 && res.type === 'basic') {
+    fetch(req, fetchOpts).then(function (res) {
+      if (!isHtml && res && res.status === 200 && res.type === 'basic') {
         var len = Number(res.headers.get('content-length') || 0);
         if (len > 0 && len <= MAX_CACHE_BYTES) {
           var copy = res.clone();
