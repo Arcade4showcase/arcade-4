@@ -2007,6 +2007,103 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
 .lb-opt.jp-lb{display:flex; align-items:center; justify-content:center; white-space:normal; line-height:1.12; font-size:11.5px; padding:2px 3px;}
 @media (max-height: 700px){ .lb-opt.jp-lb{font-size:11px; line-height:1.08; padding:1px 2px;} }
 
+/* ═══════════ v5.0 — 계절·기상 조건 · 확산 재난 · 전진배치 · 차량(급수·정비) ═══════════ */
+/* 확산 경고 — 신고 카드·편성·출동 카드 공통 */
+.spread-alert{display:flex; flex-direction:column; gap:2px; margin:6px 8px 0; padding:7px 10px; border-radius:11px;
+  background:linear-gradient(90deg, rgba(84,16,12,.92), rgba(40,14,18,.9)); border:1px solid rgba(255,110,90,.72);
+  box-shadow:0 0 0 2px rgba(255,90,70,.10);}
+.spread-alert b{font-size:12.5px; font-weight:900; color:#ffd2c8; letter-spacing:-.01em;}
+.spread-alert span{font-size:11.5px; font-weight:700; color:#ffc7ba; line-height:1.4; word-break:keep-all;}
+.spread-alert span b{font-size:11.5px; color:#fff;}
+.lb-spread{margin-bottom:4px; padding:4px 8px; border-radius:8px; font-size:11.5px; font-weight:900; color:#ffd6cc;
+  background:rgba(84,16,12,.92); border:1px solid rgba(255,110,90,.7); white-space:normal; line-height:1.25; text-align:center;}
+.lv-spread{margin:5px 0 0; padding:5px 8px; border-radius:8px; font-size:11.5px; font-weight:800; color:#ffc7ba; background:rgba(70,16,12,.76); border:1px solid rgba(255,110,90,.5); line-height:1.35;}
+.prepos-line{margin-top:5px; padding:4px 8px; border-radius:8px; font-size:11.5px; font-weight:800; color:#ffe6b4; background:rgba(56,42,10,.7); border:1px solid rgba(255,205,110,.5);}
+.fleet-line{margin-top:4px; padding:4px 8px; border-radius:8px; font-size:11.5px; font-weight:800; color:#ffd9a6; background:rgba(58,30,10,.72); border:1px solid rgba(255,165,90,.5);}
+.fleet-prev{display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;}
+.fleet-prev .fx-chip.ok{color:#ffe6b4; border-color:rgba(255,205,110,.55); background:rgba(56,42,10,.7);}
+
+/* 지도 툴바 운용 버튼 */
+.mt-btn.mt-ops{font-size:19px;}
+.mt-btn.mt-ops.warn{color:#ffd0a0; border-color:rgba(255,170,90,.8); box-shadow:0 0 0 1px rgba(255,190,120,.28) inset, 0 0 12px rgba(255,150,60,.35);}
+
+/* 대기 화면 운용 요약 카드 */
+.ops-card{margin-bottom:7px; padding:9px 10px;}
+.ops-card-head{display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;}
+.ops-card-head b{font-size:12.5px; font-weight:800; color:#dcecff;}
+.ops-card-head .mini-btn{height:44px; padding:0 10px; font-size:12px;}
+.ops-env{display:flex; flex-direction:column; gap:2px; margin-bottom:5px;}
+.ops-env .oe{font-size:11.5px; font-weight:700; color:#b9cee4; line-height:1.35; word-break:keep-all;}
+.ops-env .oe.theme{color:#a9d6ff;}
+.ops-badges{display:flex; flex-wrap:wrap; gap:5px;}
+.ops-badges .ob{font-size:11.5px; font-weight:800; color:#b9cee4; background:rgba(14,28,46,.85); border:1px solid var(--line); border-radius:7px; padding:3px 7px;}
+.ops-badges .ob.warn{color:#ffd0a0; border-color:rgba(255,170,90,.6); background:rgba(52,30,10,.72);}
+.ops-badges .ob.ok{color:#ffe6b4; border-color:rgba(255,205,110,.55); background:rgba(50,40,12,.66);}
+
+/* 차량 운용 · 전진배치 모달 */
+.ops-bg{position:absolute; inset:0; z-index:28; display:flex; align-items:center; justify-content:center; padding:14px;
+  background:rgba(3,7,12,.82); backdrop-filter:blur(3px);}
+.ops-bg[hidden]{display:none;}
+.ops-card{width:100%; max-width:440px; max-height:92%; display:flex; flex-direction:column; overflow:hidden; padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+  border-radius:16px; border:1px solid rgba(120,205,255,.5); background:linear-gradient(180deg,#101c2c,#0a1320);
+  box-shadow:0 12px 44px rgba(0,0,0,.6), 0 0 0 3px rgba(90,190,255,.10);}
+.ops-head{display:flex; align-items:center; gap:7px; margin-bottom:8px; flex:none;}
+.ops-badge{flex:none; font-size:11.5px; font-weight:900; color:#0b1420; background:#9fd4ff; border-radius:5px; padding:2px 6px; white-space:nowrap;}
+.ops-head b{flex:1; min-width:0; font-size:14px; font-weight:800; color:#fff; line-height:1.3; word-break:keep-all;}
+.ops-head .hud-btn{flex:none;}
+.ops-tabs{display:flex; gap:6px; flex:none; margin-bottom:8px;}
+.ops-tab{flex:1; min-height:44px; border-radius:10px; font-size:12.5px; font-weight:800; color:#b9cde2;
+  background:rgba(18,32,50,.88); border:1px solid rgba(124,164,204,.34);}
+.ops-tab.on{color:#eaf6ff; border-color:rgba(110,205,255,.75); background:linear-gradient(180deg, rgba(20,54,84,.96), rgba(12,32,52,.96));}
+.ops-body{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;}
+.ops-note{font-size:12px; font-weight:600; color:#a9c0d6; line-height:1.5; margin-bottom:8px; word-break:keep-all;}
+.ops-note b{color:#e6f2ff; font-weight:800;}
+.ops-alert{margin-bottom:8px; padding:6px 9px; border-radius:9px; font-size:12px; font-weight:800; color:#ffd0a0; background:rgba(60,30,10,.82); border:1px solid rgba(255,170,90,.6);}
+.ops-empty{font-size:12.5px; color:var(--muted); text-align:center; padding:14px 0;}
+.fleet-list{display:flex; flex-direction:column; gap:6px;}
+.fleet-row{padding:8px 9px; border-radius:11px; background:rgba(10,22,38,.9); border:1px solid var(--line);}
+.fleet-row.out{border-color:rgba(120,190,255,.5);}
+.fleet-row.pre{border-color:rgba(255,205,110,.55);}
+.fr-top{display:flex; align-items:center; gap:6px; margin-bottom:5px;}
+.fr-top b{font-size:12.5px; font-weight:800; color:#eff6ff;}
+.fr-kind{font-size:11.5px; font-weight:700; color:#9fb6cd;}
+.fr-st{margin-left:auto; font-size:11.5px; font-weight:800; color:#9fb6cd;}
+.fleet-row.out .fr-st{color:#9fd6ff;}
+.fleet-row.pre .fr-st{color:#ffe2a8;}
+.fr-gauges{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;}
+.gauge{display:flex; align-items:center; gap:5px; flex:1 1 130px; min-width:0; font-size:11.5px; font-weight:800; color:#b9cee4;}
+.gauge .gb{flex:1; min-width:34px; height:7px; border-radius:4px; background:rgba(120,160,200,.18); overflow:hidden;}
+.gauge .gb i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#4fc3ff,#7fe0ff);}
+.gauge.cond .gb i{background:linear-gradient(90deg,#58d68d,#9ff0b6);}
+.gauge.water.low .gb i{background:linear-gradient(90deg,#ff8c42,#ffb347);}
+.gauge.cond.low .gb i{background:linear-gradient(90deg,#ff6b6b,#ff9a6a);}
+.gauge b{font-family:var(--mono); font-size:12px; color:#eaf3ff; flex:none;}
+.gauge.em,.gauge em{font-style:normal; font-weight:700; color:var(--dim); font-size:11.5px;}
+.fr-acts{display:flex; flex-wrap:wrap; gap:6px;}
+.fr-acts .mini-btn{height:44px; padding:0 10px; font-size:12px;}
+.fleet-spares{margin-top:8px; font-size:11.5px; font-weight:700; color:#9fb6cd; line-height:1.4;}
+.prepos-cur{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; min-height:26px;}
+.pf-empty{font-size:12px; color:var(--dim); font-weight:700;}
+.prepos-chip{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:800; padding:4px 6px 4px 8px; border-radius:8px; color:#ffe6b4;
+  background:rgba(52,40,12,.78); border:1px solid rgba(255,205,110,.55);}
+.prepos-chip.moving{color:#cfe4f8; border-color:rgba(140,190,240,.55); background:rgba(16,32,52,.82);}
+.prepos-chip .pp-x{width:26px; height:26px; border-radius:7px; font-size:12px; font-weight:800; color:#ffd2c8; background:rgba(80,22,18,.75); border:1px solid rgba(255,120,100,.5);}
+.prepos-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;}
+.prepos-card{padding:8px; border-radius:11px; background:rgba(10,22,38,.9); border:1px solid var(--line); min-width:0;}
+.prepos-card.hl{border-color:rgba(255,170,90,.7); box-shadow:0 0 0 1px rgba(255,170,90,.16) inset;}
+.prepos-card.on{border-color:rgba(255,205,110,.6); background:rgba(34,28,12,.8);}
+.pc-top{display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:2px;}
+.pc-top b{font-size:12.5px; font-weight:800; color:#fff;}
+.pc-hl{font-size:10.5px; font-weight:900; color:#2a1404; background:#ffbe6a; border-radius:4px; padding:1px 4px; white-space:nowrap;}
+.pc-sub{font-size:11px; font-weight:700; color:#9fb6cd; line-height:1.3; margin-bottom:5px; word-break:keep-all;}
+.pc-acts{display:flex; flex-wrap:wrap; gap:4px;}
+.pc-acts .mini-btn{height:44px; padding:0 7px; font-size:11.5px;}
+.pc-on{font-size:11.5px; font-weight:800; color:#ffe6b4;}
+@media (max-width: 380px){
+  .prepos-grid{grid-template-columns:1fr;}
+  .ops-tab{font-size:12px;}
+}
+
 </style>
 
 <link rel="manifest" href="manifest.webmanifest">
@@ -2045,7 +2142,7 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
     </div>
     <div class="title-base">
       <p class="title-foot">실제 119 용어·대응단계 고증 · 무전 음성 100% 한글 자막 병기</p>
-      <div class="title-metarow"><span class="title-credit" id="titleCredit">제작 · 지묘 (@gmyo)</span><span class="title-ver" id="titleVer" aria-label="게임 버전">v4.1</span></div>
+      <div class="title-metarow"><span class="title-credit" id="titleCredit">제작 · 지묘 (@gmyo)</span><span class="title-ver" id="titleVer" aria-label="게임 버전">v5.0</span></div>
     </div>
   </section>
 
@@ -2082,6 +2179,8 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
         <div id="mapTools" class="map-tools" role="group" aria-label="지도 도구">
           <button class="mt-btn" data-act="map-reset" id="mtReset" type="button" aria-label="지도 초기화" hidden>↺</button>
           <button class="mt-btn mt-layers" data-act="map-layers" id="mtLayers" type="button" aria-label="레이어" aria-expanded="false">▤</button>
+          <!-- v5.0 차량 운용(급수·정비·예비차) · 전진배치 거점 -->
+          <button class="mt-btn mt-ops" data-act="ops-open" id="mtOps" type="button" aria-label="차량 운용 · 전진배치">📍</button>
           <div class="mt-pop" id="mtPop" role="group" aria-label="레이어 선택" hidden>
             <button class="mt-lg on" data-act="map-layer" data-layer="boundary" id="mtLgBoundary" type="button" aria-pressed="true">구 경계</button>
             <button class="mt-lg" data-act="map-layer" data-layer="route" id="mtLgRoute" type="button" aria-pressed="false">출동 경로</button>
@@ -2160,6 +2259,19 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
     </div>
   </div>
 
+  <!-- ═══════════ v5.0 차량 운용 · 전진배치 모달 (급수 · 정비/예비차 · 거점 배치) ═══════════ -->
+  <div id="opsModal" class="ops-bg" hidden>
+    <div class="ops-card" role="dialog" aria-modal="true" aria-labelledby="opsTitle">
+      <div class="ops-head"><span class="ops-badge">🚒 차량 운용</span><b id="opsTitle">급수 · 정비 · 전진배치</b>
+        <button class="hud-btn" data-act="ops-close" id="opsClose" aria-label="차량 운용 닫기">✕</button></div>
+      <div class="ops-tabs" role="tablist" aria-label="운용 탭">
+        <button class="ops-tab" data-act="ops-tab" data-tab="fleet" id="opsTabFleet" type="button" role="tab">🚒 차량 · 급수</button>
+        <button class="ops-tab" data-act="ops-tab" data-tab="prepos" id="opsTabPrepos" type="button" role="tab">📍 전진배치</button>
+      </div>
+      <div class="ops-body" id="opsBody"></div>
+    </div>
+  </div>
+
   <!-- ═══════════ v3.2 설정(옵션) — 소리 · 데이터 관리 ═══════════ -->
   <div id="setModal" class="set-bg" hidden>
     <div class="set-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -2203,7 +2315,7 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
           <div id="setData" class="set-data"></div>
         </section>
         <p class="set-credit" id="setCredit">지도 데이터 © OpenStreetMap contributors (ODbL 1.0) · 실측 서울 GIS 스냅샷 2027-01-01<br>제작 · 지묘 (@gmyo)</p>
-        <p class="set-ver" id="setVer">코드 119 : 골든타임 v4.1</p>
+        <p class="set-ver" id="setVer">코드 119 : 골든타임 v5.0</p>
       </div>
     </div>
   </div>
@@ -2372,6 +2484,27 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     alley:   { id: 'alley', name: '붉은 벽돌 빌라 골목', short: '빌라 골목', area: '종로 동대문', site: 'brick', node: 'dongdaemun', delta: { mobility: 5, comms: 5 } },
   };
 
+  /* ---------- v5.0 서울 구역 확장 (12) ----------
+     종로·중구 밖 실측 OSM 지명·거점 — 용산·성동·서대문·마포·동대문·동작·서초.
+     truthBase: 사건 진술 변형 허용표(v.bld)는 기존 8개 기본 건물 기준이므로, 확장 건물은 같은 유형의
+     기본 건물 변형 풀을 그대로 승계한다 (truthPool 참고). site 는 장소 아트 호환 키(4종)만 쓴다. */
+  var EXPANSION_BUILDINGS = {
+    mapo_office:      { id: 'mapo_office', name: '공덕 오피스텔 12층', short: '공덕 오피스텔', area: '마포 공덕동', site: 'brick', node: 'mapo', truthBase: 'tower', delta: { rescue: 6, mobility: 5 } },
+    sinchon_market:   { id: 'sinchon_market', name: '신촌 먹자골목 상가', short: '신촌 먹자골목', area: '서대문 신촌동', site: 'market', node: 'sinchon', truthBase: 'market', delta: { comms: 6, rescue: 4 } },
+    seodaemun_road:   { id: 'seodaemun_road', name: '충정로 간선도로 교차로', short: '충정로 교차로', area: '서대문 충정로', site: 'bridge', node: 'seodaemun', truthBase: 'road', delta: { mobility: 6 } },
+    wangsimni_villa:  { id: 'wangsimni_villa', name: '왕십리 노후 다세대 반지하', short: '왕십리 다세대', area: '성동 왕십리동', site: 'brick', node: 'wangsimni', truthBase: 'villa', delta: { comms: 5 } },
+    wangsimni_station: { id: 'wangsimni_station', name: '왕십리역 승강장', short: '왕십리역', area: '성동 왕십리역', site: 'parking', node: 'wangsimni', truthBase: 'station', delta: { comms: 5 } },
+    seongsu_shop:     { id: 'seongsu_shop', name: '성수동 카페거리 점포', short: '성수동 점포', area: '성동 성수동', site: 'market', node: 'seongsu', truthBase: 'market', delta: { comms: 5, fire: 4 } },
+    yongsan_parking:  { id: 'yongsan_parking', name: '이촌동 아파트 지하주차장', short: '이촌 지하주차장', area: '용산 이촌동', site: 'parking', node: 'gangbyeon', truthBase: 'parking', delta: { mobility: 5, fire: 4 } },
+    itaewon_alley:    { id: 'itaewon_alley', name: '이태원 상가 골목', short: '이태원 골목', area: '용산 이태원동', site: 'brick', node: 'itaewon', truthBase: 'alley', delta: { mobility: 5, comms: 5 } },
+    dongdaemun_mall:  { id: 'dongdaemun_mall', name: '동대문 패션상가', short: '동대문 패션상가', area: '중구 동대문', site: 'brick', node: 'dongdaemun', truthBase: 'tower', delta: { rescue: 8, fire: 3 } },
+    hannam_bridge:    { id: 'hannam_bridge', name: '한남대교', short: '한남대교', area: '용산 한남동', site: 'bridge', node: 'hannam', truthBase: 'bridge', delta: { comms: 5, mobility: 5 } },
+    banpo_bridge:     { id: 'banpo_bridge', name: '반포대교', short: '반포대교', area: '서초 반포동', site: 'bridge', node: 'banpo', truthBase: 'bridge', delta: { comms: 5, mobility: 5 } },
+    noryangjin_market: { id: 'noryangjin_market', name: '노량진 수산시장', short: '노량진 수산시장', area: '동작 노량진동', site: 'market', node: 'noryangjin', truthBase: 'market', delta: { comms: 6, rescue: 4 } },
+  };
+  Object.keys(EXPANSION_BUILDINGS).forEach(function (k) { BUILDINGS[k] = EXPANSION_BUILDINGS[k]; });
+  function buildingBase(buildingId) { var b = BUILDINGS[buildingId]; return (b && b.truthBase) || buildingId; }
+
   /* ---------- ② 시간·기상 변수 (5) ---------- */
   var WEATHERS = {
     calm:  { id: 'calm', name: '평온한 야간', desc: '비가 잦아든 야간 — 시야 양호', delta: {}, rain: 0.15, weight: 20 },
@@ -2380,6 +2513,279 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     ice:   { id: 'ice', name: '영하 빙판길', desc: '노면 결빙 — 미끄럼 사고 위험', delta: { mobility: 8 }, rain: 0.0, weight: 16 },
     crowd: { id: 'crowd', name: '금요일 밤 인파', desc: '유동 인구 많은 밤 — 다수사상 위험', delta: { medical: 5, comms: 5 }, rain: 0.3, weight: 18 },
   };
+
+  /* ============================================================
+     v5.0 ① 계절 · 기상 조건 & 교대 테마 — 환경이 실제 플레이를 바꾼다
+     · SEASONS: 교대가 놓인 계절(봄·여름·가을·겨울) — 시드 파생 rng 로 뽑고 기상과 정합(폭우=여름 장마 · 빙판=겨울)
+     · CONDITIONS: 맑음 / 폭우·침수 / 폭염 / 강풍 / 한파·결빙 / 인파·행사 — 주행 ETA 배율 · 확산 위험 · 사건 가중치
+     · THEMES: 평일 심야 / 출퇴근 러시아워 / 대형 축제·행사장 / 장마철 특별 경계 — 신고 패턴 가중치 · 거점(EVENT/위험 구역)
+     ============================================================ */
+  var SEASONS = {
+    spring: { id: 'spring', name: '봄', label: '봄 · 건조한 밤', icon: '🌱' },
+    summer: { id: 'summer', name: '여름', label: '여름 · 장마철', icon: '🌊' },
+    autumn: { id: 'autumn', name: '가을', label: '가을 · 맑은 밤', icon: '🍂' },
+    winter: { id: 'winter', name: '겨울', label: '겨울 · 한파', icon: '❄️' },
+  };
+  var CONDITIONS = {
+    clear: { id: 'clear', label: '맑음', icon: '🌙', atmo: 'calm', etaMul: 0.96, etaNote: '시야 양호 — 주행 가속',
+      fireSpread: 0.02, floodSpread: 0.00, spread: 0.02, causeBoost: {}, delta: {} },
+    flood: { id: 'flood', label: '폭우·침수', icon: '🌧', atmo: 'rain', etaMul: 1.15, etaNote: '빗길 감속 — 주행 지연',
+      fireSpread: 0.00, floodSpread: 0.32, spread: 0.05, causeBoost: { flood: 3.0, wiring: 1.1, evbattery: 0.8 }, delta: { mobility: 4, rescue: 3 } },
+    heat:  { id: 'heat', label: '폭염', icon: '🔥', atmo: 'heat', etaMul: 1.04, etaNote: '아스팔트 열기 — 약간 지연',
+      fireSpread: 0.24, floodSpread: 0.04, spread: 0.10, causeBoost: { cardiac: 1.4, wiring: 1.25, evbattery: 1.2, gas: 1.15 }, delta: { medical: 5, fire: 3 } },
+    wind:  { id: 'wind', label: '강풍', icon: '💨', atmo: 'wind', etaMul: 1.06, etaNote: '강풍 — 주행 약간 지연',
+      fireSpread: 0.30, floodSpread: 0.02, spread: 0.12, causeBoost: { wiring: 1.5, evbattery: 1.35, jumper: 1.2 }, delta: { fire: 4 } },
+    cold:  { id: 'cold', label: '한파·결빙', icon: '❄️', atmo: 'ice', etaMul: 1.18, etaNote: '결빙 노면 — 주행 지연',
+      fireSpread: 0.00, floodSpread: 0.00, spread: 0.03, causeBoost: { pileup: 2.0, fall: 1.3, cardiac: 0.95 }, delta: { mobility: 3 } },
+    crowd: { id: 'crowd', label: '인파·행사', icon: '👥', atmo: 'crowd', etaMul: 1.08, etaNote: '통제·인파 — 주행 지연',
+      fireSpread: 0.04, floodSpread: 0.03, spread: 0.05, causeBoost: { assault: 1.8, cardiac: 1.25, fall: 1.2 }, delta: { comms: 4 } },
+  };
+  var CONDITION_ORDER = ['clear', 'flood', 'heat', 'wind', 'cold', 'crowd'];
+  /* 기상(WEATHERS) × 계절 → 기상 조건(CONDITIONS) */
+  function conditionOf(weatherId, seasonId) {
+    if (weatherId === 'rain') return CONDITIONS.flood;
+    if (weatherId === 'wind') return CONDITIONS.wind;
+    if (weatherId === 'ice') return CONDITIONS.cold;
+    if (weatherId === 'crowd') return CONDITIONS.crowd;
+    /* calm: 여름이면 폭염, 그 외엔 맑음 */
+    return (seasonId === 'summer') ? CONDITIONS.heat : CONDITIONS.clear;
+  }
+
+  var THEMES = {
+    night: { id: 'night', label: '평일 심야', icon: '🌃', desc: '조용한 주거지·골목 중심의 평범한 야간 교대',
+      etaMul: 1.00, weights: {}, delta: {}, event: null },
+    rush: { id: 'rush', label: '출퇴근 러시아워', icon: '🚗', desc: '퇴근길 도심 간선도로 정체 — 도로·교차로 신고 집중',
+      etaMul: 1.12, roadEta: 1.18, weights: { pileup: 3.4, assault: 1.9, cardiac: 1.45, wiring: 0.6, evbattery: 0.7, fall: 0.8, elevator: 0.7 }, delta: { mobility: 4 }, event: 'cityhall' },
+    festival: { id: 'festival', label: '대형 축제·행사장', icon: '🎪', desc: '광화문·시청 일대 대형 행사 — 인파 밀집·다수사상 주의',
+      etaMul: 1.06, weights: { cardiac: 2.6, assault: 2.5, fall: 1.9, jumper: 1.7, elevator: 0.45, flood: 0.4, gas: 0.75, wiring: 0.85 }, delta: { medical: 4, comms: 4 }, event: 'gwanghwamun', goldenAdj: -8 },
+    monsoon: { id: 'monsoon', label: '장마철 특별 경계', icon: '☔', desc: '집중호우 특별 경계 — 저지대 침수·전신주 감전 위험',
+      etaMul: 1.08, weights: { flood: 4.2, wiring: 1.5, evbattery: 0.55, gas: 0.75, pileup: 0.9 }, delta: { rescue: 4 }, event: 'hangang' },
+  };
+  var THEME_ORDER = ['night', 'rush', 'festival', 'monsoon'];
+  /* 시드 파생 rng 로 교대 테마 선택 — 기상과 정합(폭우=장마 특별 경계 · 인파=축제·행사장 등) */
+  function pickTheme(seed, weatherId, seasonId) {
+    var r = makeRng((seed ^ 0x7ea3e511) >>> 0).next();
+    var table;
+    if (weatherId === 'rain') table = [['monsoon', 0.55], ['rush', 0.20], ['night', 0.25]];
+    else if (weatherId === 'crowd') table = [['festival', 0.60], ['night', 0.22], ['rush', 0.18]];
+    else if (weatherId === 'ice') table = [['rush', 0.40], ['night', 0.40], ['festival', 0.20]];
+    else if (weatherId === 'wind') table = [['night', 0.48], ['rush', 0.30], ['festival', 0.22]];
+    else if (seasonId === 'summer') table = [['festival', 0.40], ['rush', 0.32], ['night', 0.28]];
+    else table = [['night', 0.46], ['rush', 0.30], ['festival', 0.24]];
+    var acc = 0;
+    for (var i = 0; i < table.length; i++) { acc += table[i][1]; if (r < acc) return THEMES[table[i][0]]; }
+    return THEMES[table[table.length - 1][0]];
+  }
+  /* 시드 파생 rng 로 계절 선택 — 기상과 정합 (폭우=여름 장마 · 빙판=겨울 · 강풍=봄/가을) */
+  function pickSeason(seed, weatherId) {
+    var r = makeRng((seed ^ 0x5ea50477) >>> 0).next();
+    if (weatherId === 'rain') return SEASONS.summer;
+    if (weatherId === 'ice') return SEASONS.winter;
+    if (weatherId === 'wind') return r < 0.5 ? SEASONS.spring : SEASONS.autumn;
+    if (weatherId === 'crowd') return r < 0.5 ? SEASONS.summer : SEASONS.autumn;
+    var t = [['spring', 0.30], ['summer', 0.22], ['autumn', 0.28], ['winter', 0.20]], acc = 0;
+    for (var i = 0; i < t.length; i++) { acc += t[i][1]; if (r < acc) return SEASONS[t[i][0]]; }
+    return SEASONS.autumn;
+  }
+
+  /* ---------- v5.0 전진배치 거점 (10) — 실측 OSM 좌표(NODES) 기반, 테마별 위험 거점 표시 ----------
+     대기 중인 차량 1대를 미리 이 거점으로 옮겨 두면, 이 거점이 관할 119센터보다 가까운 구역의 사건 출동 ETA 가 실제로 줄어든다. */
+  var PREPOS_SITES = [
+    { id: 'gwanghwamun', node: 'gwanghwamun', name: '광화문 광장', area: '종로 광화문', tags: ['행사장'], theme: 'festival' },
+    { id: 'cityhall',    node: 'cityhall',    name: '서울시청 광장', area: '중구 시청', tags: ['행사장', '대로'], theme: 'festival' },
+    { id: 'jongno3',     node: 'jongno3',     name: '종로3가 사거리', area: '종로 종로3가', tags: ['도심'], theme: null },
+    { id: 'dongdaemun',  node: 'dongdaemun',  name: '동대문 패션타운', area: '중구 동대문', tags: ['상가'], theme: null },
+    { id: 'wangsimni',   node: 'wangsimni',   name: '왕십리역', area: '성동 왕십리', tags: ['성동'], theme: null },
+    { id: 'seongsu',     node: 'seongsu',     name: '성수동 카페거리', area: '성동 성수', tags: ['성동'], theme: null },
+    { id: 'yongsan',     node: 'yongsan',     name: '용산역', area: '용산 한강로', tags: ['용산'], theme: null },
+    { id: 'mapo',        node: 'mapo',        name: '공덕역', area: '마포 공덕', tags: ['마포'], theme: 'rush' },
+    { id: 'sinchon',     node: 'sinchon',     name: '신촌역', area: '서대문 신촌', tags: ['서대문'], theme: 'rush' },
+    { id: 'hangang',     node: 'hangang',     name: '한강대교 남단', area: '용산 한강대교', tags: ['교량', '고위험'], theme: 'monsoon' },
+    { id: 'hannam',      node: 'hannam',      name: '한남대교 북단', area: '용산 한남', tags: ['교량', '고위험'], theme: 'monsoon' },
+    { id: 'banpo',       node: 'banpo',       name: '반포대교 남단', area: '서초 반포', tags: ['교량', '고위험'], theme: 'monsoon' },
+    { id: 'itaewon',     node: 'itaewon',     name: '이태원 사거리', area: '용산 이태원', tags: ['번화가'], theme: 'festival' }
+  ];
+  var PREPOS_MAX = 2;
+
+  /* ============================================================
+     v5.0 ② 확산 재난 — 초동 진압이 늦어 골든타임 임계를 넘기면 인접 위협으로 번져 대응단계가 1→2단계로 격상된다
+     ============================================================ */
+  var SPREAD = {
+    atFrac: 0.52,          /* 골든타임의 이 비율을 넘겨 출동 지시가 없으면 확산 (기상 조건으로 단축/연장) */
+    causes: {
+      wiring:    { label: '연소 확산', kind: 'fire',  delta: { fire: 10, rescue: 8 }, tip: '인접 세대·점포로 연소가 확대됩니다' },
+      evbattery: { label: '연소 확산', kind: 'fire',  delta: { fire: 10, rescue: 8 }, tip: '옆 차량으로 열폭주가 번집니다' },
+      gas:       { label: '폭발 확산', kind: 'fire',  delta: { fire: 10, comms: 6 }, tip: '가스가 인근 건물로 확산됩니다' },
+      flood:     { label: '침수 확산', kind: 'flood', delta: { rescue: 10, mobility: 5 }, tip: '물이 인근 저지대·지하로 차오릅니다' },
+      pileup:    { label: '연쇄 추돌', kind: 'road',  delta: { rescue: 8, medical: 6 }, tip: '뒤차가 잇달아 추돌합니다' },
+    },
+  };
+  /* 사건(def) → 확산 프로필 (판별 실사건은 asCause 기준 · 비긴급 판별·확산 비대상은 null) */
+  function spreadProfile(def, conditionId) {
+    if (!def) return null;
+    if (def.judge && def.verdict !== 'real') return null;
+    if (def.judge && def.level < 2 && false) return null;
+    var cid = (def.judge && def.asCause) ? def.asCause : def.causeId;
+    var sp = SPREAD.causes[cid];
+    if (!sp) return null;
+    var cond = CONDITIONS[conditionId] || CONDITIONS.clear;
+    var extra = sp.kind === 'fire' ? cond.fireSpread : (sp.kind === 'flood' ? cond.floodSpread : (cond.spread || 0));
+    var frac = clamp(SPREAD.atFrac - extra + (cond.spread || 0) * 0.25, 0.30, 0.62);
+    var toLevel = Math.min(3, (def.level || 1) + 1);
+    return { causeId: cid, label: sp.label, kind: sp.kind, tip: sp.tip, delta: sp.delta, atFrac: Math.round(frac * 1000) / 1000, toLevel: toLevel,
+      levelLabel: LEVEL_LABEL[toLevel], condition: cond.id };
+  }
+  /* 기상 조건·테마 보정을 더한 실효 요구 오각형 (def.demand 원본은 보존 — 테스트/세이브 호환) */
+  function effectiveDemand(def) {
+    var out = {};
+    var cid = def.condition || def.conditionId;
+    var tid = def.theme || def.themeId;
+    var cond = cid ? CONDITIONS[cid] : null;
+    var th = tid ? THEMES[tid] : null;
+    STAT_KEYS.forEach(function (k) {
+      var v = (def.demand && def.demand[k]) || 0;
+      if (cond && cond.delta && cond.delta[k]) v += cond.delta[k];
+      if (th && th.delta && th.delta[k]) v += th.delta[k];
+      out[k] = clamp(Math.round(v), 10, 100);
+    });
+    return out;
+  }
+
+  /* ============================================================
+     v5.0 ③ 차량 운용 — 물탱크차(급수)·차량 상태(정비)·예비차 교체
+     ============================================================ */
+  var WATER_COST = { 1: 14, 2: 26, 3: 40 };
+  var COND_COST = { 1: 8, 2: 12, 3: 16 };
+  var FLEET_TEMPLATE = [
+    { id: 'pump1', kind: '펌프차', name: '펌프차 1호', station: 'jongno3' },
+    { id: 'pump2', kind: '펌프차', name: '펌프차 2호', station: 'chungmuro' },
+    { id: 'tank1', kind: '물탱크차', name: '물탱크차 1호', station: 'jongno3' },
+    { id: 'tank2', kind: '물탱크차', name: '물탱크차 2호', station: 'chungmuro' },
+    { id: 'ladder1', kind: '고가사다리차', name: '고가사다리차', station: 'jongno3' },
+    { id: 'rescue1', kind: '구조공작차', name: '구조공작차', station: 'chungmuro' },
+    { id: 'amb1', kind: '구급차', name: '구급차 1호', station: 'jongno3' },
+    { id: 'amb2', kind: '구급차', name: '구급차 2호', station: 'chungmuro' },
+    { id: 'hazmat1', kind: '화학차', name: '화학차', station: 'jongno3' },
+    { id: 'cmd1', kind: '지휘차', name: '지휘차', station: 'chungmuro' },
+    { id: 'police1', kind: '112 순찰차', name: '112 순찰차', station: 'chungmuro' },
+  ];
+  function fleetHasWater(kind) { return kind === '펌프차' || kind === '물탱크차' || kind === '화학차'; }
+  function createFleetState() {
+    return {
+      vehicles: FLEET_TEMPLATE.map(function (v) {
+        return { id: v.id, kind: v.kind, name: v.name, station: v.station, water: fleetHasWater(v.kind) ? 100 : 0, waterMax: fleetHasWater(v.kind) ? 100 : 0,
+          cond: 100, status: 'idle', incId: null, refills: 0, repairs: 0 };
+      }),
+      spares: [
+        { id: 'spare1', name: '예비차 1호', kind: '예비 펌프차', cond: 100, water: 100, status: 'ready' },
+        { id: 'spare2', name: '예비차 2호', kind: '예비 구급차', cond: 100, water: 100, status: 'ready' },
+      ],
+      maint: [],
+    };
+  }
+  function fleetVehicle(fleet, vid) {
+    if (!fleet) return null;
+    for (var i = 0; i < fleet.vehicles.length; i++) if (fleet.vehicles[i].id === vid) return fleet.vehicles[i];
+    return null;
+  }
+  /* 출동 차량 계획 — 필요한 차종별로 가용(대기) 차량을 고른다. 우선순위: 전진배치 차량 → 물·상태 양호한 순
+     반환: { picks: [차량 id...], missing: [차종...], lowWater: [차량 id...], kindToVid: {} } */
+  function fleetPlan(fleet, kinds, opts) {
+    opts = opts || {};
+    var picks = [], missing = [], kindToVid = {}, lowWater = [];
+    var need = {}; kinds.forEach(function (k) { need[k] = (need[k] || 0) + 1; });
+    Object.keys(need).forEach(function (kind) {
+      var cands = fleet.vehicles.filter(function (v) { return v.kind === kind && v.status === 'idle'; });
+      cands.sort(function (a, b) {
+        if (opts.preferId) { if (a.id === opts.preferId) return -1; if (b.id === opts.preferId) return 1; }
+        var sa = (a.water / (a.waterMax || 1)) * 60 + a.cond, sb = (b.water / (b.waterMax || 1)) * 60 + b.cond;
+        return sb - sa;
+      });
+      var take = Math.min(need[kind], cands.length);
+      for (var i = 0; i < take; i++) {
+        picks.push(cands[i].id); kindToVid[kind] = kindToVid[kind] || cands[i].id;
+        if (fleetHasWater(kind) && cands[i].water < WATER_COST[opts.level || 1]) lowWater.push(cands[i].id);
+      }
+      if (take < need[kind]) missing.push(kind);
+    });
+    return { picks: picks, missing: missing, lowWater: lowWater, kindToVid: kindToVid };
+  }
+  /* 출동 확정 — 고른 차량을 출동 상태로 바꾸고 물·상태를 소모 */
+  function fleetDispatch(fleet, picks, level, incId) {
+    var res = { consumed: [], lowWater: [], lowCond: [] };
+    (picks || []).forEach(function (id) {
+      var v = fleetVehicle(fleet, id); if (!v || v.status !== 'idle') return;
+      if (v.waterMax > 0) {
+        var wc = WATER_COST[level] || 14;
+        if (v.water < wc) res.lowWater.push(v.id);
+        v.water = Math.max(0, v.water - wc);
+      }
+      v.cond = Math.max(0, v.cond - (COND_COST[level] || 8));
+      if (v.cond < 25) res.lowCond.push(v.id);
+      v.status = 'dispatch'; v.incId = incId || null;
+      res.consumed.push(v.id);
+    });
+    return res;
+  }
+  /* 현장 종료 → 차량 대기 복귀 */
+  function fleetRelease(fleet, incId) {
+    if (!fleet) return [];
+    var out = [];
+    fleet.vehicles.forEach(function (v) { if (v.status === 'dispatch' && v.incId === incId) { v.status = 'idle'; v.incId = null; out.push(v.id); } });
+    return out;
+  }
+  /* 급수 보충 — 대기 중 차량의 물탱크를 가득 채운다 */
+  function fleetRefill(fleet, vid) {
+    var v = fleetVehicle(fleet, vid); if (!v) return { ok: false, why: '없는 차량' };
+    if (v.status !== 'idle') return { ok: false, why: '출동 중' };
+    if (!v.waterMax) return { ok: false, why: '급수 대상 아님' };
+    if (v.water >= v.waterMax) return { ok: false, why: '이미 가득' };
+    var before = v.water; v.water = v.waterMax; v.refills = (v.refills || 0) + 1;
+    return { ok: true, id: v.id, before: before, after: v.water };
+  }
+  /* 예비차 교체 — 상태가 나빠진 대기 차량을 예비차와 맞바꾼다 (예비차 없으면 false) */
+  function fleetSwapSpare(fleet, vid) {
+    var v = fleetVehicle(fleet, vid); if (!v) return { ok: false, why: '없는 차량' };
+    if (v.status !== 'idle') return { ok: false, why: '출동 중' };
+    var sp = null;
+    for (var i = 0; i < fleet.spares.length; i++) if (fleet.spares[i].status === 'ready') { sp = fleet.spares[i]; break; }
+    if (!sp) return { ok: false, why: '예비차 없음' };
+    var old = { id: v.id, kind: v.kind, name: v.name, station: v.station, water: v.water, waterMax: v.waterMax, cond: v.cond, status: 'maint', incId: null, refills: v.refills || 0, repairs: (v.repairs || 0) + 1 };
+    v.cond = Math.max(sp.cond || 100, 88); if (v.waterMax) v.water = v.waterMax; v.swapped = (v.swapped || 0) + 1; v.repairLeft = 0;
+    sp.status = 'used';
+    old.repairLeft = 24; old.repairTotal = 24;
+    fleet.maint.push(old);
+    return { ok: true, id: v.id, spare: sp.id, oldCond: old.cond, newCond: v.cond };
+  }
+  /* 정비 틱 — 예비차로 교체돼 정비 중인 차량은 24초 뒤 예비차로 복귀 (동시 복귀분 전부 처리 · 결과 배열 반환) */
+  function fleetTick(fleet, dt) {
+    if (!fleet || !fleet.maint || !fleet.maint.length) return null;
+    var done = [];
+    for (var i = fleet.maint.length - 1; i >= 0; i--) {
+      var m = fleet.maint[i];
+      m.repairLeft -= dt;
+      if (m.repairLeft <= 0) {
+        fleet.maint.splice(i, 1);
+        fleet.spares.push({ id: m.id + '-r' + (m.repairs || 1), name: m.kind + ' 완료분', kind: m.kind, cond: 100, water: m.waterMax ? m.waterMax : 0, status: 'ready' });
+        done.push({ returned: m.id, kind: m.kind });
+      }
+    }
+    return done.length ? done : null;
+  }
+  /* 차량 진단 요약 — UI 경고 배지용 */
+  function fleetSummary(fleet) {
+    var s = { total: 0, dispatch: 0, idle: 0, needWater: [], needRepair: [], spares: 0, maint: 0 };
+    if (!fleet) return s;
+    s.total = fleet.vehicles.length;
+    fleet.vehicles.forEach(function (v) {
+      if (v.status === 'dispatch') s.dispatch++; else if (v.status === 'idle') s.idle++;
+      if (v.status === 'idle' && v.waterMax > 0 && v.water <= 45) s.needWater.push(v.id);
+      if (v.status === 'idle' && v.cond <= 40) s.needRepair.push(v.id);
+    });
+    fleet.spares.forEach(function (sp) { if (sp.status === 'ready') s.spares++; });
+    s.maint = fleet.maint.length;
+    return s;
+  }
 
   /* ---------- ④ 신고자 페르소나 (6) — v4.0.2: 페르소나 ↔ 목소리 그룹(vg) 1:1 ----------
      같은 신고자는 첫 진술(tv)·답변(an_ppl/an_haz)·위치/진입로(an_loc/an_acc)를 모두 같은 목소리로 말한다.
@@ -3272,6 +3678,13 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     parking: '약수역 3번 출구 뒤 아파트 지하주차장', tower: '을지로입구역 2번 출구 앞 주상복합',
     bridge: '한강대교 남단 인도 쪽', station: '종로3가역 2호선 승강장',
     road: '퇴계로 충무로역 쪽 교차로', alley: '동대문 쪽 붉은 벽돌 빌라 골목',
+    /* v5.0 확장 구역 (실측 OSM 지명) */
+    mapo_office: '공덕역 4번 출구 앞 오피스텔', sinchon_market: '신촌역 2번 출구 먹자골목 입구',
+    seodaemun_road: '충정로 사거리 쪽 교차로', wangsimni_villa: '왕십리역 1번 출구 뒤 다세대 골목',
+    wangsimni_station: '왕십리역 2호선 승강장', seongsu_shop: '성수역 2번 출구 카페거리 점포',
+    yongsan_parking: '이촌역 1번 출구 아파트 지하주차장', itaewon_alley: '이태원역 1번 출구 상가 골목',
+    dongdaemun_mall: '동대문역 8번 출구 패션상가', hannam_bridge: '한남대교 북단 인도 쪽',
+    banpo_bridge: '반포대교 남단 인도 쪽', noryangjin_market: '노량진역 3번 출구 수산시장 입구',
   };
 
   /* ============================================================
@@ -3387,6 +3800,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     wind:  { key: 'wind',  label: '강풍',    rain: 0.45, snow: 0,    wind: 1.0,  fogMul: 0.55, tintMul: 1.0 },
     ice:   { key: 'ice',   label: '눈·빙판', rain: 0,    snow: 0.85, wind: 0.25, fogMul: 0.8,  tintMul: 1.2 },
     crowd: { key: 'crowd', label: '인파',    rain: 0.18, snow: 0,    wind: 0.2,  fogMul: 0.8,  tintMul: 1.05 },
+    /* v5.0 폭염 — 여름 + 맑음(calm)에서 파생되는 기상 조건. 열기 아지랑이 + 따뜻한 색온도 */
+    heat:  { key: 'heat',  label: '폭염',    rain: 0,    snow: 0,    wind: 0.12, fogMul: 0.62, tintMul: 1.0, heat: 1 }
   };
   /* 교대 시작(22:00)부터 흐른 분 clockMin + 기상 → 분위기 레이어 파라미터 */
   function atmoInfo(weatherId, clockMin) {
@@ -3394,11 +3809,12 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     var clock = ((22 * 60 + (clockMin || 0)) % 1440 + 1440) % 1440;
     var band = timeBandOfClock(clock);
     var fog = Math.round(Math.min(1, band.fog * w.fogMul) * 100) / 100;
-    var mistLabel = w.rain >= 0.8 ? '밤비' : (fog >= 0.55 ? '안개' : (w.snow >= 0.5 ? '눈' : w.label));
+    var mistLabel = w.rain >= 0.8 ? '밤비' : (fog >= 0.55 ? '안개' : (w.snow >= 0.5 ? '눈' : (w.heat ? '폭염' : w.label)));
+    var tint = w.heat ? [196, 96, 26] : band.tint.slice();
     return {
       band: band.key, bandLabel: band.label, weather: w.key, weatherLabel: w.label,
-      rain: w.rain, snow: w.snow, wind: w.wind, fog: fog,
-      tint: band.tint.slice(), tintA: Math.round(band.tintA * w.tintMul * 1000) / 1000,
+      rain: w.rain, snow: w.snow, wind: w.wind, fog: fog, heat: w.heat ? 1 : 0,
+      tint: tint, tintA: Math.round((w.heat ? 0.09 : band.tintA) * w.tintMul * 1000) / 1000,
       label: band.label + ' · ' + mistLabel, clock: Math.floor(clock),
     };
   }
@@ -3456,7 +3872,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
   function truthPool(causeId, buildingId) {
     var arr = TRUTHS[causeId] || [];
     if (!buildingId) return arr;
-    var f = arr.filter(function (v) { return !v.bld || v.bld.indexOf(buildingId) >= 0; });
+    var base = buildingBase(buildingId);   /* v5.0 확장 건물은 같은 유형(thuthBase) 기본 건물의 변형 풀을 승계 */
+    var f = arr.filter(function (v) { return !v.bld || v.bld.indexOf(base) >= 0; });
     return f.length ? f : arr;
   }
   function buildTruth(causeId, rng, buildingId) {
@@ -3668,6 +4085,64 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     { c: 'prank', b: 'market', lv: 1 },
     { c: 'prank', b: 'station', lv: 1 },
     { c: 'prank', b: 'road', lv: 1 },
+    /* ── v5.0 서울 구역 확장 조합 (마포·서대문·성동·용산·동대문·동작·서초) — 변형 풀은 truthBase 승계 ── */
+    /* 마포 공덕 오피스텔 (tower) */
+    { c: 'wiring', b: 'mapo_office', lv: 2, boost: { wind: 3, calm: 3 } },
+    { c: 'evbattery', b: 'mapo_office', lv: 2, boost: { wind: 3 } },
+    { c: 'elevator', b: 'mapo_office', lv: 1 },
+    { c: 'cardiac', b: 'mapo_office', lv: 1 },
+    { c: 'fall', b: 'mapo_office', lv: 1 },
+    /* 서대문 신촌 먹자골목 (market) */
+    { c: 'gas', b: 'sinchon_market', lv: 2 },
+    { c: 'assault', b: 'sinchon_market', lv: 1 },
+    { c: 'cardiac', b: 'sinchon_market', lv: 1 },
+    { c: 'wiring', b: 'sinchon_market', lv: 2, boost: { wind: 3, crowd: 3 } },
+    /* 서대문 충정로 교차로 (road) */
+    { c: 'pileup', b: 'seodaemun_road', lv: 2, w: ['ice', 'rain', 'calm'], boost: { ice: 3, rain: 3 } },
+    { c: 'flood', b: 'seodaemun_road', lv: 2, w: ['rain'] },
+    { c: 'assault', b: 'seodaemun_road', lv: 1 },
+    { c: 'cardiac', b: 'seodaemun_road', lv: 1 },
+    /* 성동 왕십리 다세대 (villa) */
+    { c: 'wiring', b: 'wangsimni_villa', lv: 1 },
+    { c: 'cardiac', b: 'wangsimni_villa', lv: 1 },
+    { c: 'flood', b: 'wangsimni_villa', lv: 2, w: ['rain'] },
+    { c: 'gas', b: 'wangsimni_villa', lv: 1 },
+    /* 성동 왕십리역 (station) */
+    { c: 'wiring', b: 'wangsimni_station', lv: 1 },
+    { c: 'assault', b: 'wangsimni_station', lv: 1 },
+    { c: 'cardiac', b: 'wangsimni_station', lv: 1 },
+    { c: 'flood', b: 'wangsimni_station', lv: 3, w: ['rain'] },
+    /* 성동 성수동 점포 (market) */
+    { c: 'gas', b: 'seongsu_shop', lv: 2 },
+    { c: 'wiring', b: 'seongsu_shop', lv: 2, boost: { wind: 3, crowd: 3 } },
+    { c: 'assault', b: 'seongsu_shop', lv: 1 },
+    /* 용산 이촌 지하주차장 (parking) */
+    { c: 'evbattery', b: 'yongsan_parking', lv: 2, boost: { crowd: 3, wind: 3 } },
+    /* 용산 이태원 골목 (alley) */
+    { c: 'wiring', b: 'itaewon_alley', lv: 1 },
+    { c: 'fall', b: 'itaewon_alley', lv: 1 },
+    { c: 'assault', b: 'itaewon_alley', lv: 1 },
+    { c: 'flood', b: 'itaewon_alley', lv: 2, w: ['rain'] },
+    /* 중구 동대문 패션상가 (tower) */
+    { c: 'wiring', b: 'dongdaemun_mall', lv: 2, boost: { wind: 3, calm: 3 } },
+    { c: 'evbattery', b: 'dongdaemun_mall', lv: 2, boost: { wind: 3 } },
+    { c: 'fall', b: 'dongdaemun_mall', lv: 1 },
+    /* 한남대교 (bridge) */
+    { c: 'jumper', b: 'hannam_bridge', lv: 2, w: ['calm', 'rain', 'wind', 'crowd'] },
+    { c: 'pileup', b: 'hannam_bridge', lv: 2, w: ['ice', 'rain'], boost: { ice: 3 } },
+    /* 반포대교 (bridge) */
+    { c: 'jumper', b: 'banpo_bridge', lv: 2, w: ['calm', 'rain', 'wind', 'crowd'] },
+    { c: 'pileup', b: 'banpo_bridge', lv: 2, w: ['ice', 'rain'], boost: { ice: 3 } },
+    /* 동작 노량진 수산시장 (market) */
+    { c: 'cardiac', b: 'noryangjin_market', lv: 1 },
+    { c: 'assault', b: 'noryangjin_market', lv: 1 },
+    { c: 'wiring', b: 'noryangjin_market', lv: 2, boost: { wind: 3, crowd: 3 } },
+    /* 확장 구역 판별 신고 (장난·오발신) */
+    { c: 'prank', b: 'wangsimni_villa', lv: 1 },
+    { c: 'prank', b: 'itaewon_alley', lv: 1 },
+    { c: 'prank', b: 'sinchon_market', lv: 1 },
+    { c: 'prank', b: 'wangsimni_station', lv: 1 },
+    { c: 'prank', b: 'seodaemun_road', lv: 1 },
   ];
 
   /* 원인별 허용 신고자 페르소나 — v4.0.2: 두 페르소나가 서로 다른 목소리로 말한다(장난은 변형별 1종)
@@ -3736,6 +4211,15 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     for (var k in d) { if (d.hasOwnProperty(k)) dst[k] = (dst[k] || 0) + d[k] * m; }
     return dst;
   }
+  /* v5.0 가중치 추첨 — rng.next() 한 번만 소비(기존 rng.int(n) 과 같은 소비량) */
+  function weightedPick(rng, arr, wfn) {
+    if (!arr.length) return null;
+    var ws = [], tot = 0, i;
+    for (i = 0; i < arr.length; i++) { var w = wfn ? wfn(arr[i]) : 1; if (!(w > 0)) w = 0.05; ws.push(w); tot += w; }
+    var r = rng.next() * tot, acc = 0;
+    for (i = 0; i < arr.length; i++) { acc += ws[i]; if (r < acc) return arr[i]; }
+    return arr[arr.length - 1];
+  }
 
   function comboLevel(combo, weatherId) {
     if (combo.boost && combo.boost[weatherId]) return combo.boost[weatherId];
@@ -3754,6 +4238,12 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     wKeys.forEach(function (k) { for (var i = 0; i < WEATHERS[k].weight; i++) wPool.push(k); });
     var weatherId = wPool[rng.int(wPool.length)];
     var weather = WEATHERS[weatherId];
+
+    /* v5.0 계절·기상 조건·교대 테마 — 시드 파생 rng 로 뽑아 본 rng 스트림을 소비하지 않는다 */
+    var season = pickSeason(seed, weatherId);
+    var condition = conditionOf(weatherId, season.id);
+    var theme = pickTheme(seed, weatherId, season.id);
+    var seasonId = season.id, conditionId = condition.id, themeId = theme.id;
 
     var usedKey = {};      /* (유형+건물) 중복 금지 */
     var causeCount = {};
@@ -3783,7 +4273,9 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       });
       if (!fresh.length) fresh = cands.filter(function (cb) { return !usedKey[cb.c + '|' + cb.b]; });
       if (!fresh.length) fresh = cands;
-      var combo = fresh[rng.int(fresh.length)];
+      var combo = weightedPick(rng, fresh, function (cb) {
+        return (theme.weights[cb.c] || 1) * (condition.causeBoost[cb.c] || 1);
+      });
       usedKey[combo.c + '|' + combo.b] = true;
       causeCount[combo.c] = (causeCount[combo.c] || 0) + 1;
       buildsCount[combo.b] = (buildsCount[combo.b] || 0) + 1;
@@ -3858,8 +4350,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
 
       incidents.push({
         index: i, minute: SCHEDULE[i], level: level, causeId: cause.id, buildingId: building.id,
-        weatherId: weatherId, personaId: personaId, twistName: twist.name, truth: truth,
-        demand: demand, questions: questions, vehicles: vehicles,
+        weatherId: weatherId, seasonId: seasonId, conditionId: conditionId, themeId: themeId, personaId: personaId, twistName: twist.name, truth: truth,
+        demand: demand, questions: questions, vehicles: vehicles, spread: spreadProfile({ causeId: cause.id, level: level, judge: isJudge, verdict: verdict, asCause: asCause }, conditionId),
         golden: LEVEL_GOLDEN[level],
         procBase: level === 1 ? 13 : (level === 2 ? 19 : 27),
         title: REPORT_TITLE[cause.id] || cause.short, voice: truth.voice, transcript: truth.open,
@@ -3872,7 +4364,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       });
     }
 
-    return { seed: seed, weatherId: weatherId, weather: weather, incidents: incidents, shiftMinutes: SHIFT_MINUTES };
+    return { seed: seed, weatherId: weatherId, weather: weather, seasonId: seasonId, season: season,
+      conditionId: conditionId, condition: condition, themeId: themeId, theme: theme, incidents: incidents, shiftMinutes: SHIFT_MINUTES };
   }
 
   /* ---------- 5각 능력치 & 성공률 ---------- */
@@ -4346,6 +4839,19 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     bridge:  { img: 'bridge',  caption: '용산 한강대교 · 한강대교' },
     station: { img: 'subway',  caption: '종로3가역 · 지하철역 승강장' },
     road:    { img: 'road',    caption: '중구 퇴계로 · 간선도로 교차로' },
+    /* v5.0 서울 구역 확장 — 기존 내장 장소 이미지 재사용(번들 추가 0 B) */
+    mapo_office:      { img: 'tower',   caption: '마포 공덕동 · 오피스텔 12층' },
+    sinchon_market:   { img: 'market',  caption: '서대문 신촌동 · 먹자골목 상가' },
+    seodaemun_road:   { img: 'road',    caption: '서대문 충정로 · 간선도로 교차로' },
+    wangsimni_villa:  { img: 'brick',   caption: '성동 왕십리동 · 다세대 반지하' },
+    wangsimni_station: { img: 'subway', caption: '성동 왕십리역 · 지하철역 승강장' },
+    seongsu_shop:     { img: 'market',  caption: '성동 성수동 · 카페거리 점포' },
+    yongsan_parking:  { img: 'parking', caption: '용산 이촌동 · 아파트 지하주차장' },
+    itaewon_alley:    { img: 'brick',   caption: '용산 이태원동 · 상가 골목' },
+    dongdaemun_mall:  { img: 'tower',   caption: '중구 동대문 · 패션상가' },
+    hannam_bridge:    { img: 'bridge',  caption: '용산 한남동 · 한남대교' },
+    banpo_bridge:     { img: 'bridge',  caption: '서초 반포동 · 반포대교' },
+    noryangjin_market: { img: 'market', caption: '동작 노량진동 · 수산시장' },
   };
   var SCENE_IMG = {
     w_lithium:  { img: 'living_battery', caption: '거실 · 보조배터리 발화' },
@@ -4615,6 +5121,15 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     VIDEO_GUIDE: VIDEO_GUIDE, needsVideoGuide: needsVideoGuide,
     HOSPITAL: HOSPITAL, CLOSURES: CLOSURES, buildClosure: buildClosure,
     WEATHER_CAUTION: WEATHER_CAUTION, buildHandover: buildHandover,
+    /* v5.0 */
+    SEASONS: SEASONS, CONDITIONS: CONDITIONS, CONDITION_ORDER: CONDITION_ORDER, conditionOf: conditionOf,
+    THEMES: THEMES, THEME_ORDER: THEME_ORDER, pickSeason: pickSeason, pickTheme: pickTheme,
+    PREPOS_SITES: PREPOS_SITES, PREPOS_MAX: PREPOS_MAX,
+    SPREAD: SPREAD, spreadProfile: spreadProfile, effectiveDemand: effectiveDemand, buildingBase: buildingBase,
+    EXPANSION_BUILDINGS: EXPANSION_BUILDINGS, weightedPick: weightedPick,
+    WATER_COST: WATER_COST, COND_COST: COND_COST, FLEET_TEMPLATE: FLEET_TEMPLATE, fleetHasWater: fleetHasWater,
+    createFleetState: createFleetState, fleetVehicle: fleetVehicle, fleetPlan: fleetPlan, fleetDispatch: fleetDispatch,
+    fleetRelease: fleetRelease, fleetRefill: fleetRefill, fleetSwapSpare: fleetSwapSpare, fleetTick: fleetTick, fleetSummary: fleetSummary,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -5022,6 +5537,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     this._vehNow = [];
     this.incidents = [];
     this.convoys = [];
+    this.prepos = [];          /* v5.0 전진배치 거점 — {id,node,name,state,left,kind} */
     this.particles = [];
     this.speedLines = [];
     this.sprites = {}; this.spriteReady = 0;           /* 구 스프라이트 호환 필드(2.5D 벡터 차량으로 대체) */
@@ -6169,6 +6685,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     }
   };
   MapView.prototype.clearConvoys = function () { this.convoys = []; };
+  /* v5.0 전진배치 거점 목록 동기화 — {id, node, name, state:'moving'|'ready', left, kind} */
+  MapView.prototype.setPrepos = function (list) { this.prepos = (list || []).slice(); };
 
   /* 지도 탭 히트 테스트 — 사건 핀(반경 36px) → 2.5D 차량(반경 30px) */
   MapView.prototype.hitTest = function (sx, sy) {
@@ -6306,6 +6824,37 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       }
     }
 
+    /* v5.0 전진배치 거점 — 이동 중/대기 중 2.5D 차량이 머무는 거점 링과 라벨 */
+    if (this.prepos && this.prepos.length) {
+      for (var pj = 0; pj < this.prepos.length; pj++) {
+        var pp = this.prepos[pj]; var pn = NODES[pp.node]; if (!pn) continue;
+        var psp = this.proj(pn.x, pn.y);
+        var ready = pp.state === 'ready';
+        ctx.save();
+        ctx.strokeStyle = ready ? 'rgba(255,206,110,0.85)' : 'rgba(150,200,240,0.65)';
+        ctx.lineWidth = 1.8; ctx.setLineDash([5, 5]); ctx.lineDashOffset = -t * 14;
+        ctx.beginPath(); ctx.arc(psp.x, psp.y, 17 + (ready ? Math.sin(t * 2.2) * 1.4 : 0), 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = ready ? 'rgba(255,200,90,0.10)' : 'rgba(140,190,240,0.08)';
+        ctx.beginPath(); ctx.arc(psp.x, psp.y, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        var ptxt = '📍 ' + pp.name + (ready ? ' · 대기' : ' · 이동 ' + Math.max(0, Math.ceil(pp.left || 0)) + '초');
+        ctx.font = '800 ' + (w < 460 ? 10.5 : 12) + 'px Pretendard, sans-serif';
+        var ptw = ctx.measureText(ptxt).width;
+        var pch = w < 460 ? 20 : 22, pcw = ptw + 16;
+        var px0 = Math.max(4, Math.min(w - 4 - pcw, psp.x - pcw / 2));
+        var py0 = psp.y - 22 - pch - 8;
+        if (py0 < 4) py0 = psp.y + 22 + 8;
+        ctx.save();
+        ctx.fillStyle = 'rgba(10,18,30,0.86)'; ctx.strokeStyle = ready ? 'rgba(255,200,110,0.7)' : 'rgba(140,190,240,0.55)'; ctx.lineWidth = 1;
+        roundRect(ctx, px0, py0, pcw, pch, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = ready ? '#ffe3ad' : '#cfe4f8'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+        ctx.fillText(ptxt, px0 + 8, py0 + pch / 2 + 0.5);
+        ctx.restore();
+        if (ready) this.lastRings.push({ node: pp.node, cx: psp.x, cy: psp.y, r: 17, ratio: 1, color: 'prepos', rgb: [255, 206, 110], phase: 'prepos', label: '전진배치', pulse: false, estRadius: null });
+      }
+    }
+
     /* 사건 핀·반경 파동·골든타임 원형 링·라벨 자동 회피 */
     var placed = [];
     var obstacles = (this.staticRects || []).slice();
@@ -6317,7 +6866,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       var inc = this.incidents[i];
       if (!inc.node || !NODES[inc.node] || inc.phase === 'done') continue;
       var np = NODES[inc.node], p = this.proj(np.x, np.y);
-      var col = inc.critical ? [255, 82, 84] : [255, 183, 77];
+      var col = inc.spread ? [255, 70, 64] : (inc.critical ? [255, 82, 84] : [255, 183, 77]);
       var colS = 'rgba(' + col.join(',') + ',';
       var pulseSpeed = inc.phase === 'call' ? 0.85 : 1.15;
       var radioWait = !!inc.radioWaiting;
@@ -6480,7 +7029,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
 
       /* 라벨 칩 — 자동 회피 오프셋 */
       var compact = w < 460;
-      var text = (radioWait ? '돌발 · ' : (inc.critical ? '긴급 · ' : '')) + (inc.approx ? '위치 추정 · ' : '') + inc.label;
+      var text = (radioWait ? '돌발 · ' : (inc.spread ? '확산 · ' : (inc.critical ? '긴급 · ' : ''))) + (inc.approx ? '위치 추정 · ' : '') + inc.label;
       ctx.font = '800 ' + (compact ? 10.5 : 12) + 'px Pretendard, sans-serif';
       var tw = ctx.measureText(text).width;
       var cw = tw + 16, ch = compact ? 20 : 22;
@@ -6983,6 +7532,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       anchors: { cityhall: OSM4.lonLatToWorld(37.56669, 126.97843), gwanghwamun: OSM4.lonLatToWorld(37.57593, 126.97682), seoulStn: OSM4.lonLatToWorld(37.55455, 126.97185), tower: OSM4.lonLatToWorld(37.55126, 126.98822) },
       labelsShown: this.labels.filter(function (l) { return l.shown; }).length, labelsTotal: this.labels.length, labelSample: labelsShown,
       vehicles: (this._vehNow || []).slice(), vehicleCount: (this._vehNow || []).length,
+      prepos: (this.prepos || []).slice(),
       follow: this.followInfo(), followAuto: !!(this.follow && this.follow.active),
       switches: this._gisSwitches || 0
     };
@@ -7145,15 +7695,22 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     tutLayer: $('tutLayer'), tutSvg: $('tutSvg'), tutShade: $('tutShade'), tutRings: $('tutRings'),
     tutBubble: $('tutBubble'), tutStep: $('tutStep'), tutTitle: $('tutTitle'), tutDots: $('tutDots'), tutLine: $('tutLine'), tutSkip: $('tutSkip'),
     tipBar: $('tipBar'), tipIc: $('tipIc'), tipText: $('tipText'),
+    /* v5.0 차량 운용 · 전진배치 모달 */
+    opsModal: $('opsModal'), opsBody: $('opsBody'), opsClose: $('opsClose'), opsTabFleet: $('opsTabFleet'), opsTabPrepos: $('opsTabPrepos'),
   };
 
   /* ─────────── 대원 이미지 · 상태 라벨 ─────────── */
   var IMG = { park: 'park', choi: 'choi', kim: 'kim', lee: 'lee', jeong: 'jeong', han: 'han', kang: 'kang', oh: 'oh', song: 'song', yoon: 'yoon' };
   var STATUS_LABEL = { idle: '대기', enroute: '출동', onscene: '현장', returning: '복귀', resting: '휴식', injured: '부상' };
   var WEATHER_ICON = { calm: '🌙 평온한 야간', rain: '🌧 폭우', wind: '💨 강풍·건조', ice: '❄️ 영하 빙판', crowd: '👥 금요일 밤 인파' };
+  /* v5.0 교대 환경 한 줄 라벨 — 기상 조건 · 계절 · 테마 */
+  function shiftEnvLabel(shift) {
+    if (!shift || !shift.condition) return '';
+    return shift.condition.icon + ' ' + shift.condition.label + ' · ' + shift.season.name + ' · ' + shift.theme.icon + ' ' + shift.theme.label;
+  }
   var SAVE_BEST = 'c119_v1_best', SAVE_GROWTH = 'c119_v1_growth', SAVE_AUTOPAUSE = 'c119_v21_autopause';
   /* v3.2 — 버전·백업 스키마 (버전은 이 상수 한 곳만 고치면 타이틀·설정 창·백업 코드에 함께 반영) */
-  var APP_VER = '4.1', APP_ID = 'c119-golden-time', BACKUP_TAG = 'C119GT1';
+  var APP_VER = '5.0', APP_ID = 'c119-golden-time', BACKUP_TAG = 'C119GT1';
   var SAVE_AUDIO = 'c119_v32_audio';                      /* {bgm:0|1, sfx:0|1, vol:0~100} */
   /* v3.4~v3.5 — 첫 체험 튜토리얼 완료 플래그 · 상황 1줄 팁 기록 (백업·초기화 키 SAVE_KEYS 와 분리해 기존 저장 구조를 건드리지 않는다)
      v3.6: 완료 키를 새로 열어(c119_v36_tutorial) 이전 단계를 마쳤던 플레이어도 신고자 내용·질문 동시 노출과 가로 2단에 맞춘 5단계를 한 번은 자동으로 본다 */
@@ -7277,6 +7834,9 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     logOpen: null,
     tut: { active: false, step: 0, key: '', title: '', line: '', incId: null, sel: [], holes: [], events: [], lastEvent: '', completed: 0, skipped: 0, replay: false, startedAt: 0, succBase: null },
     tips: {}, tipEvents: [], tipTimer: 0,
+    /* v5.0 계절·기상 조건 테마 운용 — 차량(급수·정비)·전진배치·확산 경계 */
+    fleet: null, prepos: [], preposSeq: 0, opsOpen: false, opsTab: 'fleet',
+    spreadEvents: 0, preposUses: 0, preposEtaSaved: 0,
   };
 
   /* ─────────── 오디오 (v2.4.1 — 단일 창구 stopAllVoice + 세대 카운터 voiceToken) ─────────── */
@@ -7838,13 +8398,14 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     var arr = [];
     for (var i = 0; i < G.incidents.length; i++) {
       var inc = G.incidents[i];
-      var g = clamp(inc.goldenLeft / inc.def.golden, 0, 1);
+      var g = clamp(inc.goldenLeft / (inc.goldenTotal || inc.def.golden), 0, 1);
+      var crit = inc.level >= 2 || !!inc.spread || (inc.effLevel || inc.level) >= 2;
       if (inc.phase === 'call') {
-        arr.push({ id: inc.id, node: inc.node, label: inc.def.title, critical: inc.level >= 2, phase: 'call', goldenRatio: g, mapFx: inc.mapFx, approx: locStateOf(inc) === 'approx' });
+        arr.push({ id: inc.id, node: inc.node, label: inc.def.title, critical: crit, spread: !!inc.spread, phase: 'call', goldenRatio: g, mapFx: inc.mapFx, approx: locStateOf(inc) === 'approx' });
       } else if (inc.phase === 'enroute') {
-        arr.push({ id: inc.id, node: inc.node, label: inc.def.title, critical: inc.level >= 2, phase: 'enroute', goldenRatio: g, travelRatio: clamp(1 - inc.travelLeft / inc.travel, 0, 1), mapFx: inc.mapFx });
+        arr.push({ id: inc.id, node: inc.node, label: inc.def.title, critical: crit, spread: !!inc.spread, phase: 'enroute', goldenRatio: g, travelRatio: clamp(1 - inc.travelLeft / inc.travel, 0, 1), mapFx: inc.mapFx });
       } else if (inc.phase === 'onscene') {
-        arr.push({ id: inc.id, node: inc.node, label: inc.def.title, critical: inc.level >= 2, phase: 'onscene', goldenRatio: g, progress: 1 - inc.procLeft / inc.procTotal,
+        arr.push({ id: inc.id, node: inc.node, label: inc.def.title, critical: crit, spread: !!inc.spread, phase: 'onscene', goldenRatio: g, progress: 1 - inc.procLeft / inc.procTotal,
           radioWaiting: !!(inc.radio && inc.radio.active), radioLeft: inc.radio && inc.radio.active ? inc.radio.left : 0, mapFx: inc.mapFx });
       }
     }
@@ -7933,6 +8494,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       '<button class="mini-btn perk" data-act="perk" id="perkBtn"' + (G.perkRapid <= 0 ? ' disabled' : '') + '>신속 교대 ' + G.perkRapid + '</button>' +
       '<button class="mini-btn" data-act="sheet-crew">대원</button>' +
       '<button class="mini-btn" data-act="sheet-rules">용어</button>';
+    syncOpsButton();
   }
 
   /* ─────────── 사이드 렌더 ─────────── */
@@ -7989,6 +8551,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
 
     if (G.lastResult) h += renderResultCard(G.lastResult);
     h += renderReturning();
+    h += opsCardHtml();   /* v5.0 교대 환경 · 차량/급수 · 전진배치 요약 카드 */
 
     /* 대원 현황 스트립 */
     h += '<div class="crew-strip">';
@@ -8263,6 +8826,9 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       (inc.revealedLabel ? '<span class="rev-chip" id="revealChip">✓ ' + esc(inc.revealedLabel) + '</span>' : '') +
       '<span class="call-where" id="callWhere">' + esc(heroWhere) + '</span></div></div>';
 
+    /* v5.0 확산 경고 — 초동 진압이 늦어 대응단계가 격상되면 카드 최상단에 붉은 경고 */
+    h += spreadAlertHtml(inc);
+
     /* v3.6 위치 행 — 첫 신고는 대략 위치(반경 원) · 위치 확인 답변 뒤 정밀 주소 + '위치 갱신됨!' 배지 */
     h += '<div class="loc-row' + (lState === 'approx' ? ' approx' : '') + (lState === 'vague' ? ' vague' : '') + ((lState === 'full' || lState === 'partial') ? ' upd' : '') + (locUpdatedNow(inc) ? ' fresh' : '') + '" id="locRow" data-state="' + lState + '">' +
       '<span class="loc-dot" aria-hidden="true"></span><span class="loc-tx" id="locText">' + esc(locTextOf(inc)) + '</span>' +
@@ -8391,6 +8957,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
 
     var h = '<div class="assign-head"><button class="mini-btn" data-act="back-call">‹ 신고</button>' +
       '<div class="assign-title"><b>' + esc(incLabel(inc)) + '</b><span>' + esc(bld.name) + ' · 수보 보정 ' + (inc.questionMod > 0 ? '+' : '') + inc.questionMod + '% · ETA -' + ((inc.etaBonus || 0) - (pmSel.eta || 0)).toFixed(1) + '초' + (inc.goldenBonus ? ' · 골든타임 +' + inc.goldenBonus + '초' : '') + '</span></div></div>';
+    if (inc.spread) h += spreadAlertHtml(inc);
 
     /* v3.6 — 좌우 2열 편성: 왼쪽(성공확률·오각형 + 시너지 + 대응단계·차량) | 오른쪽(대원 카드 + 출동 확정) */
     var succCls = ls.total >= 75 ? 'high' : (ls.total < 45 ? 'low' : '');
@@ -8430,7 +8997,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       lvHtml += '<button class="lv-opt' + (lv === l ? ' sel' : '') + '" data-act="level" data-lv="' + l + '" id="btnLevel' + l + '"' + (dis ? ' disabled' : '') + '>' +
         '<b>' + C.LEVEL_LABEL[l] + '</b><span>' + (l === 1 ? '차량 1~5대' : (l === 2 ? '관할 소방서 전 소방력' : '인근 소방서 + 통제단')) + '</span></button>';
     });
-    lvHtml += '</div><p class="lv-desc" id="lvDesc">' + esc(C.LEVEL_DESC[lv]) + '</p></div>';
+    lvHtml += '</div>' + (inc.spread ? '<p class="lv-spread" id="lvSpread">🚨 확산 격상 — ' + esc(inc.spread.label) + '. <b>' + esc(inc.spread.levelLabel) + ' 이상</b>으로 올려야 추가 차량·대원이 투입됩니다.</p>' : '') + '<p class="lv-desc" id="lvDesc">' + esc(C.LEVEL_DESC[lv]) + '</p></div>';
 
     /* 출동 차량 */
     var vehHtml = '<div class="veh-row"><span class="veh-label">출동 차량 ' + vehList.length + '대</span>';
@@ -8439,6 +9006,19 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       vehHtml += '<span class="veh-chip ' + vehClass(v) + (isRec ? ' rec' : '') + '">' + (isRec ? '✓ ' : '') + v + '</span>';
     });
     vehHtml += '</div>';
+    /* v5.0 차량 운용 미리보기 — 부족 차종·급수 부족 경고와 전진배치 ETA 단축 안내 */
+    var fpPrev = C.fleetPlan(G.fleet, vehList, { level: lv });
+    var fleetPrevTxt = '';
+    if (fpPrev.missing.length) fleetPrevTxt += '<span class="fx-chip warn">⚠ 차량 부족: ' + esc(fpPrev.missing.join('·')) + ' (−5%)</span>';
+    if (fpPrev.lowWater.length) fleetPrevTxt += '<span class="fx-chip warn">💧 급수 부족 차량 (' + fpPrev.lowWater.length + '대) (−4%)</span>';
+    var ppPrev = preposPreviewDiscount(inc, sel);
+    if (ppPrev) fleetPrevTxt += '<span class="fx-chip ok">📍 ' + esc(ppPrev.name) + ' 거점 출동 — ETA −' + ppPrev.discount.toFixed(1) + '초 · 성공률 +3%</span>';
+    var etaPrev = ((G.shift.condition && G.shift.condition.etaMul) || 1) * ((G.shift.theme && G.shift.theme.etaMul) || 1);
+    var roadPrev = bld && (bld.truthBase === 'road' || bld.truthBase === 'bridge');
+    if (G.shift.theme && G.shift.theme.roadEta && roadPrev) etaPrev = Math.max(etaPrev, G.shift.theme.roadEta);
+    etaPrev = Math.round(etaPrev * 100) / 100;
+    if (Math.abs(etaPrev - 1) >= 0.01) fleetPrevTxt += '<span class="fx-chip">기상·교대 주행 ×' + etaPrev.toFixed(2) + '</span>';
+    if (fleetPrevTxt) vehHtml += '<div class="fleet-prev" id="fleetPrev">' + fleetPrevTxt + '</div>';
 
     var warnHtml = sel.length > 2 ? '<p class="over-warn">⚠ 과잉 투입 주의 — 소규모 신고에 인원이 많으면 점수 패널티와 추가 피로가 발생합니다.</p>' : '';
 
@@ -8609,6 +9189,9 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       '<div class="chip-line">' + inc.vehicles.map(function (v) { return '<span class="veh-chip ' + vehClass(v) + '">' + v + '</span>'; }).join('') + '</div>';
     if (inc.esc) h += '<span class="esc-tag ' + inc.esc.tone + '">' + esc(inc.esc.verdict) + (inc.esc.tone === 'ok' && inc.esc.mod ? ' +' + inc.esc.mod + '%' : (inc.esc.mod ? ' ' + inc.esc.mod + '%' : '')) + '</span>';
     if (inc.passive && (inc.passive.mod || inc.passive.eta)) h += '<div class="passive-chip" id="activePassive">⭐ ' + esc(inc.passive.names.join(' · ')) + (inc.passive.mod ? ' · 성공률 +' + inc.passive.mod + '%' : '') + (inc.passive.eta ? ' · ETA ' + inc.passive.eta.toFixed(1) + '초' : '') + '</div>';
+    if (inc.spread) h += spreadAlertHtml(inc);
+    if (inc.prepos) h += '<div class="prepos-line" id="activePrepos">📍 전진배치 거점(' + esc(inc.prepos.name) + ') 출동 — ETA −' + inc.prepos.etaSaved.toFixed(1) + '초 · 성공률 +' + inc.preposBonus + '%</div>';
+    if (inc.fleetMod) h += '<div class="fleet-line" id="activeFleet">🚒 ' + (inc.fleetInfo && inc.fleetInfo.missing.length ? '차량 부족 ' + esc(inc.fleetInfo.missing.join('·')) : '') + (inc.fleetInfo && inc.fleetInfo.lowWater.length ? ' 급수 부족' : '') + ' — 성공률 ' + inc.fleetMod + '%</div>';
     h += '</div>';
     h += agencyBoxHtml(inc);
 
@@ -8721,7 +9304,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     if (inc.phase === 'call') {
       var gf = $('goldenFill'), gl = $('goldenLeft'), gb = $('goldenBar');
       if (gf) {
-        var ratio = clamp(inc.goldenLeft / inc.def.golden, 0, 1);
+        var ratio = clamp(inc.goldenLeft / (inc.goldenTotal || inc.def.golden), 0, 1);
         gf.style.width = (ratio * 100).toFixed(1) + '%';
         var low = ratio < 0.35;
         if (gb) gb.classList.toggle('low', low);
@@ -8790,6 +9373,9 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     G.judgeExact = 0; G.judgeWrong = 0; G.agencyPool = C.AGENCY_POOL; G.judgeEvents = [];
     G.logs = []; G.logOpen = null; G.lastResult = null; G.settle = null; G.nextOutcomeOverride = null;
     G.tiltUntil = 0; G.tiltActive = false; G.viewKey = '';
+    /* v5.0 계절·기상 조건·테마 · 차량 운용 · 전진배치 · 확산 기록 */
+    G.fleet = C.createFleetState(); G.prepos = []; G.preposSeq = 0; G.opsOpen = false; G.opsTab = 'fleet';
+    G.spreadEvents = 0; G.preposUses = 0; G.preposEtaSaved = 0; G.spreadWarned = {};
     G.roster = C.createRosterState(loadGrowth());
     dynCache = { clock: '', score: -1, saved: -1, cas: -1, res: -1, hsum: '' };
     G.pacingPulled = 0; G.autoPaused = false; G.resumeVoiceOnUnpause = false;
@@ -8803,7 +9389,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     if (G.tutPending) { G.tutPending = false; tutBegin(G.tutReplayNext); G.tutReplayNext = false; }
     else tutReset();
     stopAllVoice({ reason: 'start', ambience: true });
-    map.clearConvoys(); map.weather = G.shift.weatherId;
+    map.clearConvoys(); map.setPrepos([]); map.weather = G.shift.weatherId;
     map.resetView(0); G.mapToolsOpen = false; G.pendingFocusId = null;      /* v3.7.1 교대 시작 — 지도 배율·중심(119안전센터 홈) 초기화, 레이어 팝오버 닫기 */
     map.uiObstacle = null; map.fxAnim = {}; map.lastFx = {};
     if (els.liveBar) { els.liveBar.hidden = true; els.liveBar.innerHTML = ''; els.liveBar.__key = ''; }
@@ -8813,26 +9399,33 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     clearTilt();
     G.screen = 'game';
     els.title.hidden = true; els.game.hidden = false;
-    els.hudWeather.textContent = WEATHER_ICON[G.shift.weatherId] || G.shift.weather.name;
+    els.hudWeather.textContent = shiftEnvLabel(G.shift);
     map.resize();
     atmo.resize();
-    atmo.set(C.atmoInfo(G.shift.weatherId, G.clockMin));
+    atmo.set(C.atmoInfo(G.shift.condition.atmo || G.shift.weatherId, G.clockMin));
     updateHud();
     syncMapTools();
     renderSide(true);
-    addLog('야간 교대 시작 — ' + G.shift.weather.name + ' · 22:00 ~ 04:00');
+    closeOps();
+    addLog('야간 교대 시작 — ' + G.shift.condition.label + ' · ' + G.shift.season.name + ' · ' + G.shift.theme.label + ' (기상: ' + G.shift.weather.name + ') · 22:00 ~ 04:00');
+    addLog('교대 테마 — ' + G.shift.theme.icon + ' ' + G.shift.theme.label + ' · ' + G.shift.theme.desc, 'ok');
     bgmSync();   /* v3.3 — 타이틀 BGM 페이드아웃 → 교대 드론 페이드인(크로스페이드) */
   }
 
   function spawnIncident(def) {
+    var themeAdj = (G.shift && G.shift.theme && G.shift.theme.goldenAdj) || 0;
+    var goldenTotal = def.golden + themeAdj;
     var inc = {
       id: 'inc' + def.index, def: def, index: def.index, level: def.level, node: def.node, site: def.site,
-      label: def.title, phase: 'call', spawnedAt: G.clockMin, goldenLeft: def.golden,
+      label: def.title, phase: 'call', spawnedAt: G.clockMin, goldenLeft: goldenTotal, goldenTotal: goldenTotal,
       judge: !!def.judge, verdict: def.verdict || null, judgeChoice: null, judgeResult: null, trace: null,
       agencies: {}, agencyMod: 0, passive: null, judgeYoonBonus: 0,
-      req: Object.assign({}, def.demand), answers: [], questionMod: 0, twistShown: null,
+      req: C.effectiveDemand(def), answers: [], questionMod: 0, twistShown: null,
       manual: C.buildManual(def), effects: [],
       etaBonus: 0, goldenBonus: 0, dmgReduce: 0, dmgRisk: 0, recVehicles: [], scoreBonus: 0,
+      /* v5.0 확산 재난 · 전진배치 · 차량 운용 */
+      effLevel: def.level, spread: null, spreadAt: def.spread ? C.round1(goldenTotal * def.spread.atFrac) : 0,
+      prepos: null, preposBonus: 0, etaMul: 1, fleetPicks: [], fleetMod: 0, fleetInfo: null,
       stage: 'ask', dirAnswers: [], dirFeedback: [], unaskedApplied: 0, directiveSkipped: false, askCost: 0, lastAsked: -1,
       revealedLabel: '', closingReady: false, closingStation: null, closingStationName: '', closingVoice: null, introPlayed: false,
       team: [], chosenLevel: 1, esc: null, liveSuccess: null, finalPct: 0,
@@ -9073,7 +9666,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       addLog('판별 적중 — 정상 긴급 신고 (' + (inc.def.variantLabel || '') + ')' + (yb ? ' · 윤도현 특전 +' + yb + '점' : ''), 'ok');
     }
 
-    var esc = C.escalationEval(inc.level, G.chosenLevel);
+    var escLevel = inc.effLevel || inc.level;   /* v5.0 확산으로 격상된 실효 대응단계 */
+    var esc = C.escalationEval(escLevel, G.chosenLevel);
     inc.esc = esc; inc.chosenLevel = G.chosenLevel;
     if (esc.reserve) G.reserve = Math.max(0, G.reserve - 1);
 
@@ -9083,17 +9677,59 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     inc.passive = pm;   /* v4.1 정예 특전 — 강태호 ETA · 오현우/송하늘 성공률 */
 
     var station = M.nearestStation(inc.node);
-    var path = M.shortestPath(station, inc.node);
+    var stationLen = M.shortestPath(station, inc.node).length;
+    /* v5.0 전진배치 — 대기 중인 거점 차량이 119센터보다 가까운 구역이면 출동 기점을 거점으로 */
+    var originNode = station, preposUsed = null, bestLen = stationLen - 0.5;
+    for (var ppi = 0; G.prepos && ppi < G.prepos.length; ppi++) {
+      var ppc = G.prepos[ppi];
+      if (ppc.state !== 'ready') continue;
+      var plen0 = M.shortestPath(ppc.node, inc.node).length;
+      if (plen0 < bestLen) { bestLen = plen0; preposUsed = ppc; }
+    }
+    if (preposUsed) originNode = preposUsed.node;
+    var path = M.shortestPath(originNode, inc.node);
     var avgMob = team.reduce(function (a, id) {
       var m = C.ROSTER_BY_ID[id], r = G.roster[id];
       return a + C.effStat(m.base.mobility, (r.bonus && r.bonus.mobility) || 0, r.fatigue);
     }, 0) / team.length;
-    inc.travelBase = C.travelDuration(path.length, avgMob);
-    inc.travel = Math.max(3.0, C.round1(inc.travelBase - (inc.etaBonus || 0) + (pm.eta || 0)));
+    /* 관할 119센터 출발 기준 ETA 와 거점 출발 기준 ETA — 거점이 더 가까우면 거점 출발 주행 시간을 쓴다 */
+    var stationTravel = C.travelDuration(stationLen, avgMob);
+    var rawSpeed = 1 - C.clamp(((avgMob || 60) - 55) / 250, -0.08, 0.18);
+    var preposTravel = preposUsed ? C.round1(C.clamp((path.length / 26 + 1.2) * rawSpeed, 3.0, stationTravel)) : stationTravel;
+    var preposDiscount = preposUsed ? C.round1(Math.max(0, stationTravel - preposTravel)) : 0;
+    inc.travelBase = preposTravel;
+    /* v5.0 기상 조건·테마 주행 배율 — 결빙·폭우 지연 / 맑음 가속 / 러시아워 대로 정체 */
+    var etaMul = ((G.shift.condition && G.shift.condition.etaMul) || 1) * ((G.shift.theme && G.shift.theme.etaMul) || 1);
+    var bldDef = C.BUILDINGS[inc.def.buildingId];
+    var roadish = bldDef && (bldDef.truthBase === 'road' || bldDef.truthBase === 'bridge');
+    if (G.shift.theme && G.shift.theme.roadEta && roadish) etaMul = Math.max(etaMul, G.shift.theme.roadEta);
+    inc.etaMul = Math.round(etaMul * 100) / 100;
+    inc.travel = Math.max(3.0, C.round1(clamp((inc.travelBase - (inc.etaBonus || 0) + (pm.eta || 0)) * inc.etaMul, 3.0, 18)));
     inc.travelLeft = inc.travel;
-    inc.station = station;
+    inc.station = station; inc.originNode = originNode;
     inc.team = team;
     inc.vehicles = recommendedVehicles(inc, inc.chosenLevel);
+
+    /* v5.0 차량 운용 — 출동 차량 배정(급수·정비 상태 반영 · 전진배치 차량 우선) */
+    if (preposUsed && preposUsed.vehId) { var pv = C.fleetVehicle(G.fleet, preposUsed.vehId); if (pv && pv.status === 'prepos') pv.status = 'idle'; }
+    var fp = C.fleetPlan(G.fleet, inc.vehicles, { level: inc.chosenLevel, preferId: preposUsed ? preposUsed.vehId : null });
+    var fd = C.fleetDispatch(G.fleet, fp.picks, inc.chosenLevel, inc.id);
+    inc.fleetPicks = fp.picks.slice();
+    inc.fleetInfo = { picks: fp.picks.slice(), missing: fp.missing.slice(), lowWater: fd.lowWater.slice(), lowCond: fd.lowCond.slice() };
+    inc.fleetMod = (fp.missing.length ? -5 * Math.min(2, fp.missing.length) : 0) + (fd.lowWater.length ? -4 : 0);
+    if (inc.fleetMod < 0) addLog('⚠ 차량 부족 — ' + (fp.missing.length ? '가용 차량 없음(' + fp.missing.join('·') + ') ' : '') + (fd.lowWater.length ? '급수 부족 ' : '') + '성공률 ' + inc.fleetMod + '%', 'warn');
+
+    /* v5.0 전진배치 소모 — 거점에서 출동하면 그 거점은 비워진다 */
+    if (preposUsed) {
+      var savedEta = preposDiscount;
+      inc.prepos = { id: preposUsed.id, name: preposUsed.name, node: preposUsed.node, kind: preposUsed.kind, etaSaved: savedEta };
+      inc.preposBonus = 3;
+      G.preposUses = (G.preposUses || 0) + 1; G.preposEtaSaved = C.round1((G.preposEtaSaved || 0) + savedEta);
+      G.prepos = G.prepos.filter(function (p) { return p.id !== preposUsed.id; });
+      map.releaseConvoy('prepos-' + preposUsed.id);
+      syncPreposMap();
+      addLog('📍 전진배치 출동 — ' + preposUsed.name + ' 거점 출동 · ETA −' + savedEta.toFixed(1) + '초 · 성공률 +' + inc.preposBonus + '%', 'ok');
+    }
     /* v3 현장 돌발 무전 — 시드로 정해진 3지선다 시나리오가 현장 도착 직후 activateRadio 로 뜬다.
        radioRoll 소비는 v2.4.1 이전 시드 결정성(rng 스트림 순서)을 그대로 유지하기 위한 것 */
     inc.radioDone = false;
@@ -9105,7 +9741,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     inc.phase = 'enroute';
     G.assigning = false; G.selected = [];
     if (map.viewAuto) map.resetView(260);   /* v3.6 위치 갱신 자동 확대 해제 */
-    map.addConvoy({ id: inc.id, from: station, to: inc.node, kinds: inc.vehicles, duration: inc.travel, stayAtEnd: true });
+    map.addConvoy({ id: inc.id, from: inc.originNode || inc.station, to: inc.node, kinds: inc.vehicles, duration: inc.travel, stayAtEnd: true });
     if (G.screen === 'game' && !map.userHeld(0)) startVehicleFollow(inc, { zoom: 2.4, sceneZoom: 2.0 });   /* v4.0 출동 확정 — 2.4x 자동 확대 추적 시작 */
     syncMapTools();
     /* v2.2 출동 손맛 — 지령음 → 출동 벨(짧게 이어서) · 대응 확대 시 사거리 사이렌 · 짧은 햅틱 + 1회 은은한 플래시 */
@@ -9247,6 +9883,240 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     if (G.activeId === inc.id) { toast('🤝 ' + ag.name + ' 도착 — ' + ag.title + ' (+' + ag.mod + '%)'); renderSide(); }
   }
 
+  /* ─────────── v5.0 확산 재난 — 초동 진압 지연 시 인접 위협으로 번져 대응단계 격상 ─────────── */
+  function maybeSpread(inc) {
+    if (inc.spread || !inc.def.spread) return;
+    if (inc.def.judge && inc.def.verdict !== 'real') return;
+    var deadline = inc.spreadAt || (inc.def.spread.atFrac * (inc.goldenTotal || inc.def.golden));
+    var elapsed = (inc.goldenTotal || inc.def.golden) - inc.goldenLeft;
+    if (elapsed >= deadline) activateSpread(inc);
+  }
+  function activateSpread(inc) {
+    var sp = inc.def.spread; if (!sp || inc.spread) return;
+    inc.spread = { stage: 1, at: G.clockMin, label: sp.label, kind: sp.kind, tip: sp.tip, fromLevel: inc.level,
+      toLevel: sp.toLevel, levelLabel: C.LEVEL_LABEL[sp.toLevel], delta: sp.delta };
+    inc.effLevel = Math.max(inc.effLevel || inc.level, sp.toLevel);
+    if (inc.req) for (var k in sp.delta) if (sp.delta.hasOwnProperty(k)) inc.req[k] = clamp((inc.req[k] || 0) + sp.delta[k], 10, 100);
+    G.spreadEvents = (G.spreadEvents || 0) + 1;
+    addLog('🚨 확산 경고 — ' + incLabel(inc) + ' · ' + sp.label + ' (' + sp.tip + ') → ' + C.LEVEL_LABEL[sp.toLevel] + ' 격상! 추가 자원 필요', 'bad');
+    toast('🚨 ' + sp.label + ' — ' + C.LEVEL_LABEL[sp.toLevel] + ' 격상! 추가 자원이 필요합니다');
+    playSfx('cross'); hapticPulse(30);
+    if (G.activeId === inc.id) renderSide();
+    syncMap();
+  }
+  function spreadAlertHtml(inc) {
+    if (!inc || !inc.spread) return '';
+    var s = inc.spread;
+    return '<div class="spread-alert" id="spreadAlert" role="alert">' +
+      '<b>🚨 확산 경고 — ' + esc(s.label) + '</b>' +
+      '<span>' + esc(s.tip) + ' · ' + esc(C.LEVEL_LABEL[s.fromLevel]) + ' → <b>' + esc(s.levelLabel) + ' 격상</b> — 추가 자원(대원·차량)을 투입하세요!</span></div>';
+  }
+
+  /* ─────────── v5.0 전진배치 (사전 배치) — 거점에 대기 차량을 미리 둔다 ─────────── */
+  function preposSiteById(id) { for (var i = 0; i < C.PREPOS_SITES.length; i++) if (C.PREPOS_SITES[i].id === id) return C.PREPOS_SITES[i]; return null; }
+  /* 전진배치 후보 — 대기 완료(ready)된 거점 중 관할 119센터보다 현장에 가까운 곳 */
+  function preposCandidate(inc) {
+    if (!inc || !inc.node || !G.prepos || !G.prepos.length) return null;
+    var station = M.nearestStation(inc.node);
+    var stationLen = M.shortestPath(station, inc.node).length;
+    var best = null, bl = stationLen - 0.5, bestLen = null;
+    for (var i = 0; i < G.prepos.length; i++) {
+      var p = G.prepos[i]; if (p.state !== 'ready') continue;
+      var l = M.shortestPath(p.node, inc.node).length;
+      if (l < bl) { bl = l; best = p; bestLen = l; }
+    }
+    return best ? { prepos: best, station: station, stationLen: stationLen, originLen: bestLen } : null;
+  }
+  /* 편성 미리보기 — 선택한 대원의 평균 기동력으로 거점 출발 ETA 단축 초 계산 (confirmDispatch 와 같은 식) */
+  function preposPreviewDiscount(inc, selected) {
+    var cand = preposCandidate(inc); if (!cand) return null;
+    var avgMob = 60;
+    if (selected && selected.length) {
+      avgMob = selected.reduce(function (a, id) { var m = C.ROSTER_BY_ID[id], r = G.roster[id]; return a + C.effStat(m.base.mobility, (r.bonus && r.bonus.mobility) || 0, r.fatigue); }, 0) / selected.length;
+    }
+    var sp = 1 - C.clamp(((avgMob || 60) - 55) / 250, -0.08, 0.18);
+    var stationTravel = C.travelDuration(cand.stationLen, avgMob);
+    var originTravel = Math.max(3.0, Math.min(stationTravel, Math.round(((cand.originLen / 26 + 1.2) * sp) * 10) / 10));
+    return { name: cand.prepos.name, discount: Math.round(Math.max(0, stationTravel - originTravel) * 10) / 10 };
+  }
+  function syncPreposMap() {
+    map.setPrepos((G.prepos || []).map(function (p) { return { id: p.id, node: p.node, name: p.name, state: p.state, left: p.left || 0, kind: p.kind }; }));
+  }
+  function tickPrepos(dt) {
+    if (!G.prepos || !G.prepos.length) return;
+    var changed = false, moving = false;
+    for (var i = 0; i < G.prepos.length; i++) {
+      var p = G.prepos[i];
+      if (p.state === 'moving') {
+        moving = true;
+        p.left -= dt;
+        if (p.left <= 0) {
+          p.left = 0; p.state = 'ready'; p.readyAt = G.clockMin; changed = true;
+          addLog('📍 전진배치 완료 — ' + p.kind + ' → ' + p.name + ' 거점 대기', 'ok');
+          toast('📍 전진배치 완료 — ' + p.name + ' 거점에 ' + p.kind + ' 대기 중');
+        }
+      }
+    }
+    if (moving) syncPreposMap();   /* 이동 중 남은 초 실시간 반영(지도 라벨) */
+    if (changed) { syncPreposMap(); if (G.screen === 'game' && !G.activeId) renderSide(); if (G.opsOpen) renderOpsModal(); }
+  }
+  function startPrepos(siteId, kind) {
+    var site = preposSiteById(siteId); if (!site) { toast('거점을 선택하세요'); return { ok: false }; }
+    if (!G.fleet) return { ok: false };
+    if ((G.prepos || []).length >= C.PREPOS_MAX) { toast('전진배치 거점은 최대 ' + C.PREPOS_MAX + '곳까지 운용할 수 있습니다'); return { ok: false }; }
+    if (G.prepos.some(function (p) { return p.siteId === siteId; })) { toast('이미 전진배치 중인 거점입니다'); return { ok: false }; }
+    var kinds = ['펌프차', '구급차', '물탱크차', '구조공작차', '화학차'];
+    if (kinds.indexOf(kind) < 0) kind = '펌프차';
+    var cands = G.fleet.vehicles.filter(function (v) { return v.kind === kind && v.status === 'idle'; });
+    if (!cands.length) { toast('대기 중인 ' + kind + '가 없습니다 — 다른 차종을 고르거나 복귀를 기다리세요'); return { ok: false }; }
+    cands.sort(function (a, b) { return ((b.water / (b.waterMax || 1)) + b.cond / 100) - ((a.water / (a.waterMax || 1)) + a.cond / 100); });
+    var veh = cands[0];
+    var stationNode = M.nearestStation(site.node);
+    var path = M.shortestPath(stationNode, site.node);
+    var dur = C.round1(clamp(C.travelDuration(path.length, 70), 2.5, 12));
+    veh.status = 'prepos'; veh.incId = null;
+    var id = 'pp' + (++G.preposSeq);
+    var rec = { id: id, siteId: site.id, node: site.node, name: site.name, kind: kind, vehId: veh.id, state: 'moving', left: dur, total: dur, theme: site.theme, tags: site.tags.slice() };
+    G.prepos.push(rec);
+    map.addConvoy({ id: 'prepos-' + id, from: stationNode, to: site.node, kinds: [kind], duration: dur, stayAtEnd: true });
+    syncPreposMap();
+    playSfx('ptt'); hapticPulse(14);
+    addLog('📍 전진배치 — ' + kind + '(' + veh.name + ') → ' + site.name + ' 거점 이동 (' + dur.toFixed(1) + '초)', 'ok');
+    toast('📍 전진배치 — ' + kind + ' → ' + site.name + ' 거점 이동 중');
+    if (G.opsOpen) renderOpsModal();
+    if (G.screen === 'game' && !G.activeId) renderSide();
+    return { ok: true, record: rec };
+  }
+  function cancelPrepos(id) {
+    var p = null; for (var i = 0; i < (G.prepos || []).length; i++) if (G.prepos[i].id === id) p = G.prepos[i];
+    if (!p) return false;
+    G.prepos = G.prepos.filter(function (x) { return x.id !== id; });
+    map.releaseConvoy('prepos-' + id);
+    var v = G.fleet ? C.fleetVehicle(G.fleet, p.vehId) : null; if (v && v.status === 'prepos') v.status = 'idle';
+    syncPreposMap();
+    addLog('📍 전진배치 해제 — ' + p.name + ' (' + p.kind + ' 복귀)', '');
+    if (G.opsOpen) renderOpsModal();
+    if (G.screen === 'game' && !G.activeId) renderSide();
+    return true;
+  }
+
+  /* ─────────── v5.0 차량 운용 — 급수 보충 · 예비차 교체 ─────────── */
+  function refillFleetVehicle(vid) {
+    if (!G.fleet) return { ok: false };
+    var r = C.fleetRefill(G.fleet, vid);
+    if (!r.ok) { toast('급수 보충 불가 — ' + r.why); return r; }
+    playSfx('done'); hapticPulse(10);
+    var v = C.fleetVehicle(G.fleet, vid);
+    addLog('💧 급수 보충 — ' + v.name + ' (' + r.before + '% → ' + r.after + '%)', 'ok');
+    toast('💧 급수 보충 — ' + v.name + ' 100%');
+    if (G.opsOpen) renderOpsModal();
+    renderSide();
+    return r;
+  }
+  function swapFleetVehicle(vid) {
+    if (!G.fleet) return { ok: false };
+    var r = C.fleetSwapSpare(G.fleet, vid);
+    if (!r.ok) { toast('예비차 교체 불가 — ' + r.why); return r; }
+    playSfx('done'); hapticPulse(12);
+    var v = C.fleetVehicle(G.fleet, vid);
+    addLog('🔧 예비차 투입 — ' + v.name + ' 교체 (상태 ' + r.oldCond + '% → ' + r.newCond + '%)', 'ok');
+    toast('🔧 예비차 투입 — ' + v.name + ' 정상 상태로 교체');
+    if (G.opsOpen) renderOpsModal();
+    renderSide();
+    return r;
+  }
+
+  /* ─────────── v5.0 운용 모달 (차량·급수 / 전진배치) ─────────── */
+  function openOps(tab) {
+    G.opsOpen = true; if (tab) G.opsTab = tab;
+    if (els.opsModal) els.opsModal.hidden = false;
+    renderOpsModal();
+  }
+  function closeOps() {
+    G.opsOpen = false;
+    if (els.opsModal) els.opsModal.hidden = true;
+  }
+  function renderOpsModal() {
+    if (!els.opsBody || !G.opsOpen) return;
+    if (els.opsTabFleet) { els.opsTabFleet.classList.toggle('on', G.opsTab === 'fleet'); els.opsTabFleet.setAttribute('aria-selected', G.opsTab === 'fleet' ? 'true' : 'false'); }
+    if (els.opsTabPrepos) { els.opsTabPrepos.classList.toggle('on', G.opsTab === 'prepos'); els.opsTabPrepos.setAttribute('aria-selected', G.opsTab === 'prepos' ? 'true' : 'false'); }
+    if (!G.fleet) { els.opsBody.innerHTML = '<p class="ops-empty">교대를 시작하면 차량 운용이 열립니다.</p>'; return; }
+    els.opsBody.innerHTML = G.opsTab === 'prepos' ? preposTabHtml() : fleetTabHtml();
+  }
+  function fleetTabHtml() {
+    var fs = C.fleetSummary(G.fleet);
+    var h = '<div class="ops-note">연속 출동으로 <b>급수(물탱크)</b>·<b>차량 상태</b>가 떨어집니다. 위험 단계 전에 <b>💧 급수 보충</b> · <b>🔧 예비차 교체</b>로 대비하세요.</div>';
+    if (fs.needWater.length || fs.needRepair.length) {
+      h += '<div class="ops-alert">⚠ ' + (fs.needWater.length ? '급수 필요 ' + fs.needWater.length + '대 ' : '') + (fs.needRepair.length ? '정비 필요 ' + fs.needRepair.length + '대' : '') + '</div>';
+    }
+    h += '<div class="fleet-list">';
+    G.fleet.vehicles.forEach(function (v) {
+      var wPct = v.waterMax ? Math.round(v.water / v.waterMax * 100) : null;
+      var stCls = v.status === 'dispatch' ? 'out' : (v.status === 'prepos' ? 'pre' : '');
+      var stTxt = v.status === 'dispatch' ? '출동 중' : (v.status === 'prepos' ? '전진배치' : '대기');
+      h += '<div class="fleet-row ' + stCls + '" data-vid="' + v.id + '">' +
+        '<div class="fr-top"><b>' + esc(v.name) + '</b><span class="fr-kind">' + esc(v.kind) + '</span><span class="fr-st">' + stTxt + '</span></div>' +
+        '<div class="fr-gauges">' +
+          (wPct !== null ? '<div class="gauge water' + (wPct <= 45 ? ' low' : '') + '"><span>💧 급수</span><div class="gb"><i style="width:' + wPct + '%"></i></div><b>' + v.water + '%</b></div>' : '<div class="gauge water na"><span>💧 급수</span><em>해당 없음</em></div>') +
+          '<div class="gauge cond' + (v.cond <= 40 ? ' low' : '') + '"><span>🔧 상태</span><div class="gb"><i style="width:' + v.cond + '%"></i></div><b>' + v.cond + '%</b></div>' +
+        '</div>' +
+        '<div class="fr-acts">' +
+          (wPct !== null ? '<button class="mini-btn" data-act="fleet-refill" data-vid="' + v.id + '"' + (v.status !== 'idle' || v.water >= v.waterMax ? ' disabled' : '') + '>💧 급수 보충</button>' : '') +
+          '<button class="mini-btn" data-act="fleet-swap" data-vid="' + v.id + '"' + (v.status !== 'idle' || fs.spares <= 0 ? ' disabled' : '') + '>🔧 예비차 교체(' + fs.spares + ')</button>' +
+        '</div></div>';
+    });
+    h += '</div>';
+    h += '<div class="fleet-spares">예비차 대기 ' + fs.spares + '대 · 정비 중 ' + fs.maint + '대' +
+      (G.fleet.maint.length ? ' (' + G.fleet.maint.map(function (m) { return esc(m.kind) + ' ' + Math.ceil(m.repairLeft) + '초'; }).join(' · ') + ')' : '') + '</div>';
+    return h;
+  }
+  function preposTabHtml() {
+    var h = '<div class="ops-note">대기 중인 차량 1대를 주요 거점으로 미리 보내 두세요. <b>그 거점이 관할 119센터보다 가까운 사건</b>은 출동 기점이 거점으로 바뀌어 <b>ETA 단축 · 성공률 +3%</b>. (최대 ' + C.PREPOS_MAX + '곳 · 출동하면 소모)</div>';
+    var theme = G.shift && G.shift.theme;
+    h += '<div class="prepos-cur">';
+    if (!G.prepos.length) h += '<span class="pf-empty">현재 전진배치 없음</span>';
+    G.prepos.forEach(function (p) {
+      h += '<span class="prepos-chip ' + (p.state === 'ready' ? 'ready' : 'moving') + '">📍 ' + esc(p.name) + ' · ' + esc(p.kind) + ' · ' + (p.state === 'ready' ? '대기' : '이동 ' + Math.ceil(p.left) + '초') +
+        ' <button class="pp-x" data-act="prepos-cancel" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 전진배치 해제">✕</button></span>';
+    });
+    h += '</div><div class="prepos-grid">';
+    C.PREPOS_SITES.forEach(function (s) {
+      var active = G.prepos.some(function (p) { return p.siteId === s.id; });
+      var hl = theme && s.theme === theme.id;
+      h += '<div class="prepos-card' + (hl ? ' hl' : '') + (active ? ' on' : '') + '" data-site="' + s.id + '">' +
+        '<div class="pc-top"><b>' + esc(s.name) + '</b>' + (hl ? '<span class="pc-hl">' + esc(theme.label) + ' 위험</span>' : '') + '</div>' +
+        '<div class="pc-sub">' + esc(s.area) + ' · ' + esc(s.tags.join(' · ')) + '</div><div class="pc-acts">';
+      if (active) h += '<span class="pc-on">배치됨</span>';
+      else ['펌프차', '구급차', '물탱크차'].forEach(function (k) {
+        h += '<button class="mini-btn" data-act="prepos-go" data-site="' + s.id + '" data-kind="' + k + '"' + (G.prepos.length >= C.PREPOS_MAX ? ' disabled' : '') + '>' + k.replace('차', '') + ' 배치</button>';
+      });
+      h += '</div></div>';
+    });
+    h += '</div>';
+    return h;
+  }
+  function opsCardHtml() {
+    if (!G.shift || !G.fleet) return '';
+    var cond = G.shift.condition, theme = G.shift.theme;
+    var fs = C.fleetSummary(G.fleet);
+    var warnN = fs.needWater.length + fs.needRepair.length;
+    return '<div class="card pad ops-card" id="opsCard">' +
+      '<div class="ops-card-head"><b>🚒 차량 운용 · 📍 전진배치</b><button class="mini-btn" data-act="ops-open" id="opsOpenBtn">운용 열기</button></div>' +
+      '<div class="ops-env"><span class="oe">' + cond.icon + ' ' + esc(cond.label) + ' — ' + esc(cond.etaNote) + '</span>' +
+      '<span class="oe theme">' + theme.icon + ' ' + esc(theme.label) + ' — ' + esc(theme.desc) + '</span></div>' +
+      '<div class="ops-badges">' +
+      '<span class="ob' + (warnN ? ' warn' : '') + '">💧 급수 필요 ' + fs.needWater.length + ' · 🔧 정비 필요 ' + fs.needRepair.length + ' · 예비차 ' + fs.spares + '</span>' +
+      '<span class="ob' + (G.prepos.length ? ' ok' : '') + '">📍 전진배치 ' + G.prepos.length + '/' + C.PREPOS_MAX + (G.prepos.length ? ' (' + esc(G.prepos.map(function (p) { return p.name; }).join(', ')) + ')' : '') + '</span>' +
+      '</div></div>';
+  }
+  function syncOpsButton() {
+    var b = $('mtOps'); if (!b || !G.fleet) return;
+    var fs = C.fleetSummary(G.fleet);
+    var warnN = fs.needWater.length + fs.needRepair.length;
+    b.classList.toggle('warn', warnN > 0);
+    b.setAttribute('aria-label', '차량 운용 · 전진배치' + (warnN ? ' — 급수·정비 필요 ' + warnN + '대' : ''));
+  }
+
   function missIncident(inc) {
     var wasActive = G.activeId === inc.id;
     /* v4.1 판별 신고 골든타임 초과 — 비긴급(장난·오인)이면 피해 없이 판별 실패 처리 */
@@ -9290,7 +10160,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     inc.phase = 'onscene';
     var respSec = (G.clockMin - inc.spawnedAt) * 60;
     G.responses.push(respSec);
-    inc.finalPct = clamp(inc.liveSuccess.total + inc.esc.mod + inc.radioMod + (inc.agencyMod || 0), 5, 97);
+    inc.finalPct = clamp(inc.liveSuccess.total + inc.esc.mod + inc.radioMod + (inc.agencyMod || 0) + (inc.fleetMod || 0) + (inc.preposBonus || 0), 5, 97);
     inc.procTotal = C.procDuration(inc.def, inc.finalPct);
     inc.procLeft = inc.procTotal;
     playSfx('bell');
@@ -9300,10 +10170,10 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
   }
 
   function resolveIncident(inc) {
-    var finalPct = clamp(inc.liveSuccess.total + inc.esc.mod + inc.radioMod + (inc.agencyMod || 0), 5, 97);
+    var finalPct = clamp(inc.liveSuccess.total + inc.esc.mod + inc.radioMod + (inc.agencyMod || 0) + (inc.fleetMod || 0) + (inc.preposBonus || 0), 5, 97);
     inc.finalPct = finalPct;
     var success = (inc.forcedOutcome !== null && inc.forcedOutcome !== undefined) ? !!inc.forcedOutcome : (G.rng.next() * 100 < finalPct);
-    var out = C.resolveOutcome({ level: inc.level, success: success, succPct: finalPct, chosenLevel: inc.chosenLevel, crewCount: inc.team.length });
+    var out = C.resolveOutcome({ level: inc.effLevel || inc.level, success: success, succPct: finalPct, chosenLevel: inc.chosenLevel, crewCount: inc.team.length });
     /* 수보 질문 효과 — 피해 위험 감소(실패 시) · 생존율/점수 보너스(성공 시) */
     if (!success && inc.dmgReduce) out.casualties = Math.max(0, out.casualties - inc.dmgReduce);
     if (!success && inc.dmgRisk) out.casualties += inc.dmgRisk;   /* v2.3 위험한 대응 지시 — 실패 시 피해 위험 +1 */
@@ -9331,6 +10201,10 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
 
     var notes = [];
     if (out.overDispatch > 0) notes.push('과잉 투입 — 인원 초과로 점수 -' + (50 * out.overDispatch) + ' · 피로 +' + (8 * out.overDispatch));
+    if (inc.spread) notes.push('🚨 ' + inc.spread.label + ' 발생 — ' + C.LEVEL_LABEL[inc.spread.fromLevel] + '→' + inc.spread.levelLabel + ' 격상 대응');
+    if (inc.prepos) notes.push('📍 전진배치 거점(' + inc.prepos.name + ') 출동 — ETA −' + inc.prepos.etaSaved.toFixed(1) + '초 · 성공률 +' + inc.preposBonus + '%');
+    if (inc.fleetMod) notes.push('차량 ' + (inc.fleetInfo && inc.fleetInfo.missing.length ? '부족 ' + inc.fleetInfo.missing.join('·') : '') + (inc.fleetInfo && inc.fleetInfo.lowWater.length ? ' 급수 부족' : '') + ' — 성공률 ' + inc.fleetMod + '%');
+    if (inc.etaMul && Math.abs(inc.etaMul - 1) >= 0.01) notes.push('기상·교대 환경 주행 ×' + inc.etaMul.toFixed(2));
     if (out.tone === 'warn') notes.push(inc.esc.verdict + ' — 불필요한 대응단계 발령');
     if (out.under > 0) notes.push(inc.esc.verdict + ' — 인명 피해 +' + out.under);
     if (inc.esc.tilt) notes.push('선제 대응 2단계 발령 — 인명 피해 최소화');
@@ -9369,7 +10243,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     addLog((success ? '처리 완료' : '처리 실패') + ' — ' + incLabel(inc) + ' (' + C.LEVEL_LABEL[inc.chosenLevel] + ' · ' + finalPct + '%)', success ? 'ok' : 'bad');
 
     map.releaseConvoy(inc.id);
-    map.addConvoy({ id: inc.id + '-r', from: inc.node, to: inc.station, kinds: inc.vehicles, duration: inc.returnLeft, mode: 'back' });
+    map.addConvoy({ id: inc.id + '-r', from: inc.node, to: inc.originNode || inc.station, kinds: inc.vehicles, duration: inc.returnLeft, mode: 'back' });
     playSfx(success ? 'done' : 'ptt');
     clearTilt();
     if (G.activeId === inc.id) { G.activeId = null; G.assigning = false; G.selected = []; }
@@ -9378,6 +10252,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
 
   function finishReturn(inc) {
     inc.phase = 'done';
+    /* v5.0 출동 차량 대기 복귀 */
+    if (G.fleet) C.fleetRelease(G.fleet, inc.id);
     inc.team.forEach(function (id) {
       var r = G.roster[id], p = inc.pending[id];
       var nr = C.afterRest(r, p.fatigueAfter, p.injured);
@@ -9454,6 +10330,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       if (inc.phase === 'call') {
         inc.goldenLeft -= dt;
         if (inc.goldenLeft <= 0) missIncident(inc);
+        else maybeSpread(inc);
       } else if (inc.phase === 'enroute') {
         inc.travelLeft -= dt;
         if (inc.travelLeft <= 0) arrive(inc);   /* v3: 돌발 무전은 현장 도착 직후(arrive)에 activateRadio 가 띄운다 */
@@ -9494,6 +10371,14 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       }
     }
     if (woke && !G.activeId) renderSide();
+
+    /* v5.0 전진배치 차량 이동 · 정비 중 차량 복귀 */
+    G.clockMinAcc = (G.clockMinAcc || 0);
+    tickPrepos(dt);
+    if (G.fleet && G.fleet.maint && G.fleet.maint.length) {
+      var mr = C.fleetTick(G.fleet, dt);
+      if (mr && mr.length) { addLog('🔧 정비 완료 — ' + mr.map(function (x) { return x.kind; }).join('·') + ' 예비차 복귀', 'ok'); if (G.opsOpen) renderOpsModal(); }
+    }
   }
 
   /* ─────────── 결산 ─────────── */
@@ -9514,6 +10399,9 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       } else if (inc.phase === 'enroute' || inc.phase === 'onscene' || inc.phase === 'returning') { inc.phase = 'done'; }
     });
     G.activeId = null; G.assigning = false;
+    closeOps();
+    if (G.fleet) G.fleet.vehicles.forEach(function (v) { if (v.status === 'dispatch' || v.status === 'prepos') { v.status = 'idle'; v.incId = null; } });
+    G.prepos = []; syncPreposMap();
     var stats = C.summaryStats({
       score: G.score, casualties: G.casualties, saved: G.saved, dispatched: G.dispatched, successes: G.successes,
       responses: G.responses, judgedCorrect: G.judgedCorrect, judgedWrong: G.judgedWrong, prankHeld: G.prankHeld, prankTotal: G.prankTotal, missed: G.missed,
@@ -9559,7 +10447,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     var succPct = Math.round(st.successRate * 100);
     var h = '<div class="settle" id="settle">';
     h += '<div class="settle-head"><div class="grade grade-' + st.grade + '" id="settleGrade">' + st.grade + '</div>' +
-      '<div><div class="settle-title">야간 교대 종료 · 22:00 – 04:00</div><div class="settle-sub">' + esc(G.shift.weather.name) + ' · 대응 2단계 대형 ' + G.shift.incidents.filter(function (d) { return d.level === 3; }).length + '건 포함</div></div></div>';
+      '<div><div class="settle-title">야간 교대 종료 · 22:00 – 04:00</div><div class="settle-sub">' + esc(G.shift.condition.icon + ' ' + G.shift.condition.label + ' · ' + G.shift.season.name + ' · ' + G.shift.theme.icon + ' ' + G.shift.theme.label) + ' · 대응 2단계 대형 ' + G.shift.incidents.filter(function (d) { return d.level === 3; }).length + '건 포함</div></div></div>';
     h += '<div class="stat-grid" id="settleStats">' +
       cell('총점', st.score, '점', 'amber') +
       cell('출동 성공률', succPct, '% (' + st.successes + '/' + st.dispatched + ')', succPct >= 70 ? 'ok' : (succPct < 45 ? 'bad' : '')) +
@@ -9980,6 +10868,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     var asked = askedCountOf(inc);
     var persona = C.PERSONAS[inc.def.personaId];
     var h = '';
+    /* v5.0 확산 경고 — 지도 라이브 바 최상단에 한 줄 표시 */
+    if (inc.spread) h += '<div class="lb-spread" id="lbSpread">🚨 ' + esc(inc.spread.label) + ' — ' + esc(inc.spread.levelLabel) + ' 격상! 추가 자원 필요</div>';
     /* v3.1 — 다매체·CCTV 단서 발견성: 라이브 바 상단에 단서 칩(탭 → 바로 단서 뷰) */
     var clueChip = '';
     if (inc.media) {
@@ -10086,7 +10976,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       if (!lb.hidden) { lb.hidden = true; lb.innerHTML = ''; lb.__key = ''; els.mapWrap.classList.remove('has-live'); map.uiObstacle = null; liveBarSide = ''; positionLegend(true); var mtR0 = $('mapTools'); if (mtR0) { mtR0.style.top = ''; mtR0.style.removeProperty('--mt-size'); } }
       return;
     }
-    var key = inc.id + '|' + inc.mapFx.ver + '|' + inc.stage + '|' + askedCountOf(inc) + '|' + dirsDoneOf(inc) + '|' + (inc.lastAsked) + '|' + (inc.closingReady ? 1 : 0) + '|' + (inc.unaskedApplied || 0) + '|' + (G.muted ? 1 : 0) + '|' + (inc.manual.amb ? inc.manual.amb.tension + inc.manual.amb.noise : '') + '|' + (inc.media ? inc.media.kind + (inc.mediaChecked ? 'c' : '') : '') + '|' + (inc.def.judge ? ('j' + (inc.trace ? 1 : 0) + 'p' + G.agencyPool) : '');
+    var key = inc.id + '|' + inc.mapFx.ver + '|' + inc.stage + '|' + askedCountOf(inc) + '|' + dirsDoneOf(inc) + '|' + (inc.lastAsked) + '|' + (inc.closingReady ? 1 : 0) + '|' + (inc.unaskedApplied || 0) + '|' + (G.muted ? 1 : 0) + '|' + (inc.manual.amb ? inc.manual.amb.tension + inc.manual.amb.noise : '') + '|' + (inc.media ? inc.media.kind + (inc.mediaChecked ? 'c' : '') : '') + '|' + (inc.def.judge ? ('j' + (inc.trace ? 1 : 0) + 'p' + G.agencyPool) : '') + '|' + (inc.spread ? 'sp' + inc.spread.toLevel : '');
     if (lb.__key !== key) { lb.innerHTML = liveBarHtml(inc); lb.__key = key; }
     if (lb.hidden) { lb.hidden = false; }
     els.mapWrap.classList.add('has-live');
@@ -11011,6 +11901,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     if (!t) {
       if (ev.target === els.sheet) closeSheet();
       if (ev.target === els.setModal) closeSettings();
+      if (ev.target === els.opsModal) closeOps();
       return;
     }
     var act = t.getAttribute('data-act');
@@ -11088,6 +11979,14 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       case 'judge': judgeChoose(t.getAttribute('data-v')); break;   /* v4.1 판별 — 정상 긴급 · 오인·비긴급 · 장난·허위 */
       case 'trace': requestTrace(inc); break;                        /* v4.1 112 발신자 조회 */
       case 'agency': requestAgency(t.getAttribute('data-id')); break;   /* v4.1 유관기관 공동대응 */
+      /* v5.0 차량 운용 · 전진배치 */
+      case 'ops-open': openOps(t.getAttribute('data-tab') || null); break;
+      case 'ops-close': closeOps(); break;
+      case 'ops-tab': G.opsTab = t.getAttribute('data-tab') === 'prepos' ? 'prepos' : 'fleet'; renderOpsModal(); break;
+      case 'prepos-go': startPrepos(t.getAttribute('data-site'), t.getAttribute('data-kind')); break;
+      case 'prepos-cancel': cancelPrepos(t.getAttribute('data-id')); break;
+      case 'fleet-refill': refillFleetVehicle(t.getAttribute('data-vid')); break;
+      case 'fleet-swap': swapFleetVehicle(t.getAttribute('data-vid')); break;
       case 'toggle-member': toggleMember(t.getAttribute('data-id')); break;
       case 'level': setLevel(+t.getAttribute('data-lv')); break;
       case 'confirm': confirmDispatch(); break;
@@ -11114,6 +12013,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') {
+      if (els.opsModal && !els.opsModal.hidden) { closeOps(); return; }
       if (els.setModal && !els.setModal.hidden) { closeSettings(); return; }
       if (!els.sheet.hidden && !els.sheet.classList.contains('settle-mode')) closeSheet();
     }
@@ -11257,7 +12157,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       map.draw(now);
       /* v2.4 시간대·날씨 분위기 레이어 — 지도와 분리된 독립 Canvas (reduced-motion 이면 정지) · v3.6 날씨 레이어 OFF 면 그리지 않는다 */
       if (G.shift && map.layers.weather) {
-        atmo.set(C.atmoInfo(G.shift.weatherId, G.clockMin));
+        atmo.set(C.atmoInfo((G.shift.condition && G.shift.condition.atmo) || G.shift.weatherId, G.clockMin));
         if (!atmo.reduce) atmo.draw(now);
       }
       positionLegend(false);
@@ -11358,7 +12258,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       atmo: function () {
         var i = atmo.info;
         return { band: i.band, bandLabel: i.bandLabel, weather: i.weather, weatherLabel: i.weatherLabel, label: i.label,
-          rain: i.rain, snow: i.snow, wind: i.wind, fog: i.fog, tint: i.tint.slice(), tintA: i.tintA,
+          rain: i.rain, snow: i.snow, wind: i.wind, fog: i.fog, heat: i.heat || 0, tint: i.tint.slice(), tintA: i.tintA,
           w: atmo.cssW, h: atmo.cssH, dpr: atmo.dpr, frames: atmo.frames, reduce: atmo.reduce, freezeT: atmo.freezeT, changed: atmo.changed,
           dataset: els.atmo ? { band: els.atmo.dataset.band || '', weather: els.atmo.dataset.weather || '', label: els.atmo.dataset.label || '' } : null };
       },
@@ -11370,7 +12270,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       },
       setClockMin: function (m) {
         G.clockMin = m;
-        var ai = G.shift ? C.atmoInfo(G.shift.weatherId, G.clockMin) : null;
+        var ai = G.shift ? C.atmoInfo((G.shift.condition && G.shift.condition.atmo) || G.shift.weatherId, G.clockMin) : null;
         if (ai) atmo.set(ai);
         updateHud();
         return ai;
@@ -11673,6 +12573,36 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       mapConvoys: function () { return map.convoys.map(function (c) { return { id: c.id, mode: c.mode, kinds: c.kinds.slice(), from: c.from, to: c.to, duration: c.duration, elapsed: Math.round(c.elapsed * 100) / 100, arrived: c.arrived }; }); },
       tutReplay: function () { return tutReplay(); },
       tutTopTap: function () { return tutTopTap(); },
+      /* v5.0 — 계절·기상 조건·테마 · 확산 · 차량 운용 · 전진배치 검증 훅 */
+      envInfo: function () {
+        var sh = G.shift || {};
+        return { conditionId: sh.conditionId || null, condition: sh.condition || null, seasonId: sh.seasonId || null, season: sh.season || null,
+          themeId: sh.themeId || null, theme: sh.theme || null, weatherId: sh.weatherId || null,
+          hudWeather: els.hudWeather ? els.hudWeather.textContent : '',
+          spreadEvents: G.spreadEvents || 0, preposUses: G.preposUses || 0, preposEtaSaved: G.preposEtaSaved || 0,
+          atmo: atmo.info || null };
+      },
+      opsInfo: function () {
+        return { open: !!G.opsOpen, tab: G.opsTab, modal: !!(els.opsModal && !els.opsModal.hidden), bodyHtml: els.opsBody ? els.opsBody.innerHTML.length : 0,
+          fleet: G.fleet ? JSON.parse(JSON.stringify(G.fleet)) : null, summary: G.fleet ? C.fleetSummary(G.fleet) : null,
+          prepos: JSON.parse(JSON.stringify(G.prepos || [])), sites: C.PREPOS_SITES, max: C.PREPOS_MAX };
+      },
+      opsOpen: function (tab) { openOps(tab); return !!G.opsOpen; },
+      opsClose: function () { closeOps(); return !!G.opsOpen; },
+      opsTab: function (tab) { G.opsTab = tab === 'prepos' ? 'prepos' : 'fleet'; renderOpsModal(); return G.opsTab; },
+      preposStart: function (siteId, kind) { return startPrepos(siteId, kind); },
+      preposCancel: function (id) { return cancelPrepos(id); },
+      fleetRefill: function (vid) { return refillFleetVehicle(vid); },
+      fleetSwap: function (vid) { return swapFleetVehicle(vid); },
+      spreadInfo: function (id) {
+        var i = id ? getInc(id) : activeInc(); if (!i) return null;
+        return { spread: i.spread || null, effLevel: i.effLevel || i.level, level: i.level, spreadAt: i.spreadAt || 0, goldenTotal: i.goldenTotal || i.def.golden,
+          goldenLeft: i.goldenLeft, req: i.req || null, fleetMod: i.fleetMod || 0, fleetInfo: i.fleetInfo || null, prepos: i.prepos || null, preposBonus: i.preposBonus || 0,
+          etaMul: i.etaMul || 1, travel: i.travel || 0, travelBase: i.travelBase || 0, originNode: i.originNode || null, station: i.station || null, phase: i.phase,
+          etaBonus: i.etaBonus || 0, passiveEta: (i.passive && i.passive.eta) || 0 };
+      },
+      forceSpread: function (id) { var i = id ? getInc(id) : activeInc(); if (i) activateSpread(i); return i ? !!i.spread : false; },
+      mapPrepos: function () { return { prepos: (map.prepos || []).slice(), convoys: map.convoys.filter(function (c) { return String(c.id).indexOf('prepos-') === 0; }).map(function (c) { return { id: c.id, kinds: c.kinds.slice(), elapsed: c.elapsed, duration: c.duration, arrived: c.arrived, stay: c.stay }; }) }; },
     },
   };
 })();

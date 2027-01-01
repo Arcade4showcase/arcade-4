@@ -18,7 +18,7 @@
   --hh: clamp(230px, 34vh, 380px);
   /* v3.1 중앙 대치 정렬: 적은 스테이지 가로 50%, 주인공은 좌하단 36%(PC 38% 뷰포트) 오버더숄더 */
   --hero-cx: 36%;
-  --hero-bottom: calc(150px + var(--safe-b));
+  --hero-bottom: calc(230px + var(--safe-b));   /* v13.1: 발밑 체력·가드 바 + 하단 자세 바 자리 */
 }
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;height:100%;background:#0b0a08;color:var(--hanji);
@@ -300,7 +300,9 @@ img{-webkit-user-drag:none;user-drag:none;}
 
 /* 적 — v3.1: 스프라이트 불투명 몸통 중심이 스테이지 가로 50%에 오도록 포즈별 앵커(--axt) 보정. 원본이 좌향(주인공 쪽)이라 반전 없음
    v10.2: 적 체격 비례 정규화 — 높이 = calc(var(--hh) * --esize) (주인공 키 기준 · 화면 크기와 무관하게 bbox 비율 일정) · 접지 그림자도 wrap 기준 %라 함께 축소 */
-.enemy-wrap{position:absolute;left:50%;bottom:26%;height:calc(var(--hh) * var(--esize, 1.26));width:calc(var(--hh) * var(--esize, 1.26) * var(--easpect, 1.1));
+/* v13.1.1: 대치 좌표(--enemy-cx·--enemy-bottom)와 원근 스케일(--epersp)은 combat.js layoutDuel 이 스테이지 안에서 실측 배치한다.
+   기본값은 예전과 같은 값이라 layoutDuel 이전(첫 페인트 순간)에도 튀지 않는다. */
+.enemy-wrap{position:absolute;left:var(--enemy-cx,50%);bottom:var(--enemy-bottom,26%);height:calc(var(--hh) * var(--esize, 1.26) * var(--epersp, 1));width:calc(var(--hh) * var(--esize, 1.26) * var(--epersp, 1) * var(--easpect, 1.1));
   transform:translateX(-50%);z-index:10;--easpect:1.1;--esize:1.26;}
 .enemy-shadow{position:absolute;left:50%;bottom:-3%;width:84%;height:11%;transform:translateX(-50%);pointer-events:none;z-index:-1;
   background:radial-gradient(ellipse at 50% 50%, var(--shadow-c, rgba(0,0,0,.62)) 0%, rgba(0,0,0,.36) 44%, rgba(0,0,0,0) 73%);}
@@ -383,16 +385,19 @@ img{-webkit-user-drag:none;user-drag:none;}
 .hero-wrap.slash-l{animation:hSlashL .34s cubic-bezier(.22,.8,.28,1) both;}
 .hero-wrap.slash-up{animation:hSlashUp .34s cubic-bezier(.22,.8,.28,1) both;}
 .hero-wrap.slash-down{animation:hSlashDn .34s cubic-bezier(.22,.8,.28,1) both;}
-@keyframes hParryR{0%{transform:translate(9px,3px) rotate(-3deg) scale(.985)} 24%{transform:translate(14px,-10px) rotate(4deg) scale(1.03)} 52%{transform:translate(8px,-8px) rotate(2.2deg) scale(1.015)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hParryL{0%{transform:translate(9px,3px) rotate(3deg) scale(.985)} 24%{transform:translate(-16px,-8px) rotate(-3.5deg) scale(1.03)} 52%{transform:translate(-10px,-6px) rotate(-2deg) scale(1.015)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hParryDR{0%{transform:translate(-4px,-3px) rotate(-2deg) scale(.99)} 24%{transform:translate(10px,6px) rotate(5deg) scale(1.03)} 52%{transform:translate(6px,4px) rotate(2.6deg) scale(1.015)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hParryDL{0%{transform:translate(4px,-3px) rotate(2deg) scale(.99)} 24%{transform:translate(-12px,6px) rotate(-5deg) scale(1.03)} 52%{transform:translate(-8px,4px) rotate(-2.6deg) scale(1.015)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hParryUp{0%{transform:translate(0,8px) rotate(0) scale(.98,.965)} 22%{transform:translate(-4px,-22px) rotate(-1.5deg) scale(1.045)} 50%{transform:translate(-3px,-15px) rotate(-.6deg) scale(1.025)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hSlashR{0%{transform:translate(12px,3px) rotate(-3.5deg) scale(.985)} 20%{transform:translate(-16px,-7px) rotate(4.5deg) scale(1.05)} 48%{transform:translate(-24px,-4px) rotate(2deg) scale(1.025)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hSlashL{0%{transform:translate(12px,3px) rotate(3.5deg) scale(.985)} 20%{transform:translate(-32px,-5px) rotate(-4.5deg) scale(1.05)} 48%{transform:translate(-40px,-3px) rotate(-2deg) scale(1.025)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hSlashUp{0%{transform:translate(2px,8px) rotate(2deg) scale(.98,.965)} 20%{transform:translate(-22px,-18px) rotate(-2.5deg) scale(1.05)} 48%{transform:translate(-14px,-10px) rotate(-1deg) scale(1.025)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hSlashDn{0%{transform:translate(2px,-6px) rotate(-1.5deg) scale(.985)} 20%{transform:translate(-26px,10px) rotate(2.8deg) scale(1.05)} 48%{transform:translate(-18px,4px) rotate(1deg) scale(1.025)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-/* v8: 무기별 모션 — 쌍단도(빠른 연격 리듬 · 경쾌한 흔들림 2박자) · 예도(깊은 예비동작 · 큰 호 · 묵직한 복귀) */
+/* v13.1.1: 대치 간합(좌하단 척준경 ↔ 우상단 적)이 생긴 만큼 베기·쳐내기·돌진·피격 모션은 적 쪽(+X)으로
+   짧게 전진했다가 기본 대치 위치로 부드럽게 복귀한다. 거리는 주인공 키(--hh)에 비례한다. */
+.hero-wrap{--lunge:calc(var(--hh, 287px) * 0.115);--lunge-far:calc(var(--hh, 287px) * 0.16);}
+@keyframes hParryR{0%{transform:translate(calc(var(--lunge)*.25),3px) rotate(-3deg) scale(.985)} 24%{transform:translate(calc(var(--lunge)*1.0),-10px) rotate(4deg) scale(1.03)} 52%{transform:translate(calc(var(--lunge)*.55),-8px) rotate(2.2deg) scale(1.015)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hParryL{0%{transform:translate(calc(var(--lunge)*.25),3px) rotate(3deg) scale(.985)} 24%{transform:translate(calc(var(--lunge)*1.15),-8px) rotate(-3.5deg) scale(1.03)} 52%{transform:translate(calc(var(--lunge)*.6),-6px) rotate(-2deg) scale(1.015)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hParryDR{0%{transform:translate(calc(var(--lunge)*.1),-3px) rotate(-2deg) scale(.99)} 24%{transform:translate(calc(var(--lunge)*.9),6px) rotate(5deg) scale(1.03)} 52%{transform:translate(calc(var(--lunge)*.5),4px) rotate(2.6deg) scale(1.015)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hParryDL{0%{transform:translate(calc(var(--lunge)*.2),-3px) rotate(2deg) scale(.99)} 24%{transform:translate(calc(var(--lunge)*1.1),6px) rotate(-5deg) scale(1.03)} 52%{transform:translate(calc(var(--lunge)*.6),4px) rotate(-2.6deg) scale(1.015)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hParryUp{0%{transform:translate(0,8px) rotate(0) scale(.98,.965)} 22%{transform:translate(calc(var(--lunge)*.5),-22px) rotate(-1.5deg) scale(1.045)} 50%{transform:translate(calc(var(--lunge)*.35),-15px) rotate(-.6deg) scale(1.025)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hSlashR{0%{transform:translate(calc(var(--lunge)*.15),3px) rotate(-3.5deg) scale(.985)} 20%{transform:translate(calc(var(--lunge)*1.0),-8px) rotate(4.5deg) scale(1.05)} 48%{transform:translate(calc(var(--lunge)*1.35),-4px) rotate(2deg) scale(1.025)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hSlashL{0%{transform:translate(calc(var(--lunge)*.15),3px) rotate(3.5deg) scale(.985)} 20%{transform:translate(calc(var(--lunge)*1.15),-6px) rotate(-4.5deg) scale(1.05)} 48%{transform:translate(calc(var(--lunge)*1.45),-3px) rotate(-2deg) scale(1.025)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hSlashUp{0%{transform:translate(calc(var(--lunge)*.05),8px) rotate(2deg) scale(.98,.965)} 20%{transform:translate(calc(var(--lunge)*.95),-18px) rotate(-2.5deg) scale(1.05)} 48%{transform:translate(calc(var(--lunge)*.65),-10px) rotate(-1deg) scale(1.025)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hSlashDn{0%{transform:translate(calc(var(--lunge)*.05),-6px) rotate(-1.5deg) scale(.985)} 20%{transform:translate(calc(var(--lunge)*1.05),10px) rotate(2.8deg) scale(1.05)} 48%{transform:translate(calc(var(--lunge)*.75),4px) rotate(1deg) scale(1.025)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+/* v8: 무기별 모션 — 쌍검(빠른 연격 리듬 · 경쾌한 흔들림 2박자) · 쌍수도(깊은 예비동작 · 큰 호 · 묵직한 복귀) */
 .hero-wrap.wp-ssangdando.slash-r{animation:hSlashR_ssang .26s cubic-bezier(.3,.9,.35,1) both;}
 .hero-wrap.wp-ssangdando.slash-l{animation:hSlashL_ssang .26s cubic-bezier(.3,.9,.35,1) both;}
 .hero-wrap.wp-ssangdando.slash-up{animation:hSlashUp_ssang .26s cubic-bezier(.3,.9,.35,1) both;}
@@ -405,26 +410,26 @@ img{-webkit-user-drag:none;user-drag:none;}
 .hero-wrap.wp-yedo.slash-down{animation:hSlashDn_yedo .46s cubic-bezier(.2,.7,.25,1) both;}
 .hero-wrap.wp-yedo.parry-r,.hero-wrap.wp-yedo.parry-l,.hero-wrap.wp-yedo.parry-dr,.hero-wrap.wp-yedo.parry-dl{animation-duration:.40s;}
 .hero-wrap.wp-yedo.parry-up{animation-duration:.42s;}
-@keyframes hSlashR_ssang{0%{transform:translate(10px,2px) rotate(-3deg) scale(.985)} 15%{transform:translate(-18px,-7px) rotate(4.6deg) scale(1.045)} 32%{transform:translate(-6px,-3px) rotate(-1.6deg) scale(.998)} 50%{transform:translate(-30px,-4px) rotate(4.2deg) scale(1.04)} 72%{transform:translate(-14px,-2px) rotate(.8deg) scale(1.012)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hSlashL_ssang{0%{transform:translate(10px,2px) rotate(3deg) scale(.985)} 15%{transform:translate(-24px,-6px) rotate(-4.8deg) scale(1.045)} 32%{transform:translate(-8px,-2px) rotate(1.8deg) scale(.998)} 50%{transform:translate(-38px,-4px) rotate(-4.4deg) scale(1.04)} 72%{transform:translate(-16px,-2px) rotate(-.8deg) scale(1.012)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hSlashUp_ssang{0%{transform:translate(2px,7px) rotate(2deg) scale(.98,.965)} 15%{transform:translate(-20px,-16px) rotate(-2.8deg) scale(1.045)} 32%{transform:translate(-10px,-7px) rotate(1.4deg) scale(1.0)} 50%{transform:translate(-27px,-14px) rotate(-2.2deg) scale(1.04)} 72%{transform:translate(-12px,-7px) rotate(-.6deg) scale(1.012)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hSlashDn_ssang{0%{transform:translate(2px,-5px) rotate(-1.5deg) scale(.985)} 15%{transform:translate(-24px,9px) rotate(3deg) scale(1.045)} 32%{transform:translate(-12px,4px) rotate(-1.4deg) scale(1.0)} 50%{transform:translate(-32px,8px) rotate(2.4deg) scale(1.04)} 72%{transform:translate(-15px,4px) rotate(.7deg) scale(1.012)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hSlashR_yedo{0%{transform:translate(12px,4px) rotate(-5deg) scale(.975)} 24%{transform:translate(16px,6px) rotate(-7deg) scale(.955)} 40%{transform:translate(-30px,-12px) rotate(5.5deg) scale(1.06)} 62%{transform:translate(-44px,-6px) rotate(3deg) scale(1.03)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hSlashL_yedo{0%{transform:translate(12px,4px) rotate(5deg) scale(.975)} 24%{transform:translate(16px,6px) rotate(7deg) scale(.955)} 40%{transform:translate(-40px,-12px) rotate(-5.5deg) scale(1.06)} 62%{transform:translate(-56px,-6px) rotate(-3deg) scale(1.03)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hSlashUp_yedo{0%{transform:translate(2px,9px) rotate(2deg) scale(.975,.955)} 24%{transform:translate(4px,12px) rotate(2.5deg) scale(.95,.94)} 40%{transform:translate(-28px,-24px) rotate(-3deg) scale(1.06)} 62%{transform:translate(-20px,-14px) rotate(-1.4deg) scale(1.03)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-@keyframes hSlashDn_yedo{0%{transform:translate(2px,-7px) rotate(-1.5deg) scale(.975)} 24%{transform:translate(4px,-10px) rotate(-2.2deg) scale(.955)} 40%{transform:translate(-32px,14px) rotate(3.4deg) scale(1.06)} 62%{transform:translate(-24px,7px) rotate(1.4deg) scale(1.03)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
-.hero-wrap.lunge{transform:translate(-40px,-6px) rotate(-4deg) scale(1.045);}
-.hero-wrap.dodge-l{transform:translate(-78px, 8px) rotate(-6deg);opacity:.9;}
-.hero-wrap.dodge-r{transform:translate(62px, 8px) rotate(5deg);opacity:.9;}
-.hero-wrap.block{transform:translate(-4px, 10px) scaleY(.965) rotate(-1.2deg);}
+@keyframes hSlashR_ssang{0%{transform:translate(calc(var(--lunge)*.1),2px) rotate(-3deg) scale(.985)} 15%{transform:translate(calc(var(--lunge)*.95),-7px) rotate(4.6deg) scale(1.045)} 32%{transform:translate(calc(var(--lunge)*.45),-3px) rotate(-1.6deg) scale(.998)} 50%{transform:translate(calc(var(--lunge)*1.25),-4px) rotate(4.2deg) scale(1.04)} 72%{transform:translate(calc(var(--lunge)*.7),-2px) rotate(.8deg) scale(1.012)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hSlashL_ssang{0%{transform:translate(calc(var(--lunge)*.1),2px) rotate(3deg) scale(.985)} 15%{transform:translate(calc(var(--lunge)*1.05),-6px) rotate(-4.8deg) scale(1.045)} 32%{transform:translate(calc(var(--lunge)*.5),-2px) rotate(1.8deg) scale(.998)} 50%{transform:translate(calc(var(--lunge)*1.4),-4px) rotate(-4.4deg) scale(1.04)} 72%{transform:translate(calc(var(--lunge)*.75),-2px) rotate(-.8deg) scale(1.012)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hSlashUp_ssang{0%{transform:translate(calc(var(--lunge)*.05),7px) rotate(2deg) scale(.98,.965)} 15%{transform:translate(calc(var(--lunge)*1.0),-16px) rotate(-2.8deg) scale(1.045)} 32%{transform:translate(calc(var(--lunge)*.5),-7px) rotate(1.4deg) scale(1.0)} 50%{transform:translate(calc(var(--lunge)*1.3),-14px) rotate(-2.2deg) scale(1.04)} 72%{transform:translate(calc(var(--lunge)*.6),-7px) rotate(-.6deg) scale(1.012)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hSlashDn_ssang{0%{transform:translate(calc(var(--lunge)*.05),-5px) rotate(-1.5deg) scale(.985)} 15%{transform:translate(calc(var(--lunge)*1.0),9px) rotate(3deg) scale(1.045)} 32%{transform:translate(calc(var(--lunge)*.55),4px) rotate(-1.4deg) scale(1.0)} 50%{transform:translate(calc(var(--lunge)*1.4),8px) rotate(2.4deg) scale(1.04)} 72%{transform:translate(calc(var(--lunge)*.7),4px) rotate(.7deg) scale(1.012)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hSlashR_yedo{0%{transform:translate(0,4px) rotate(-5deg) scale(.975)} 24%{transform:translate(calc(var(--lunge-far)*-.3),6px) rotate(-7deg) scale(.955)} 40%{transform:translate(calc(var(--lunge-far)*1.0),-12px) rotate(5.5deg) scale(1.06)} 62%{transform:translate(calc(var(--lunge-far)*1.28),-6px) rotate(3deg) scale(1.03)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hSlashL_yedo{0%{transform:translate(0,4px) rotate(5deg) scale(.975)} 24%{transform:translate(calc(var(--lunge-far)*-.3),6px) rotate(7deg) scale(.955)} 40%{transform:translate(calc(var(--lunge-far)*1.1),-12px) rotate(-5.5deg) scale(1.06)} 62%{transform:translate(calc(var(--lunge-far)*1.36),-6px) rotate(-3deg) scale(1.03)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hSlashUp_yedo{0%{transform:translate(0,9px) rotate(2deg) scale(.975,.955)} 24%{transform:translate(calc(var(--lunge-far)*-.25),12px) rotate(2.5deg) scale(.95,.94)} 40%{transform:translate(calc(var(--lunge-far)*.95),-24px) rotate(-3deg) scale(1.06)} 62%{transform:translate(calc(var(--lunge-far)*.7),-14px) rotate(-1.4deg) scale(1.03)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes hSlashDn_yedo{0%{transform:translate(0,-7px) rotate(-1.5deg) scale(.975)} 24%{transform:translate(calc(var(--lunge-far)*-.25),-10px) rotate(-2.2deg) scale(.955)} 40%{transform:translate(calc(var(--lunge-far)*1.0),14px) rotate(3.4deg) scale(1.06)} 62%{transform:translate(calc(var(--lunge-far)*.75),7px) rotate(1.4deg) scale(1.03)} 100%{transform:translate(0,0) rotate(0) scale(1)}}
+.hero-wrap.lunge{transform:translate(calc(var(--lunge)*1.1),-6px) rotate(-4deg) scale(1.045);}
+.hero-wrap.dodge-l{transform:translate(calc(var(--lunge)*-2.6), 8px) rotate(-6deg);opacity:.9;}
+.hero-wrap.dodge-r{transform:translate(calc(var(--lunge)*2.0), 8px) rotate(5deg);opacity:.9;}
+.hero-wrap.block{transform:translate(calc(var(--lunge)*.22), 10px) scaleY(.965) rotate(-1.2deg);}
 /* v10.2: 막기 해제 잔심 — 막기 자세에서 부드럽게 풀리는 짧은 여운(포즈는 .hold guard-release 동안 유지) */
 .hero-wrap.guard-release{animation:hGuardRelease .24s cubic-bezier(.25,.75,.35,1) both;}
-@keyframes hGuardRelease{0%{transform:translate(-4px,10px) scaleY(.965) rotate(-1.2deg)} 100%{transform:translate(0,0) scale(1) rotate(0)}}
-.hero-wrap.hurt{transform:translate(14px, 4px) rotate(3deg);}
-.hero-wrap.fallen{transform:translate(-26px, 70px) rotate(-74deg);opacity:.5;transition:transform .65s cubic-bezier(.4,.05,.7,.5), opacity .6s;}
-.hero-wrap.dash{transform:translate(-98px,-48px) scale(.96) rotate(-4deg);transition:transform .22s cubic-bezier(.2,.8,.2,1);}
+@keyframes hGuardRelease{0%{transform:translate(calc(var(--lunge)*.22),10px) scaleY(.965) rotate(-1.2deg)} 100%{transform:translate(0,0) scale(1) rotate(0)}}
+.hero-wrap.hurt{transform:translate(calc(var(--lunge)*-.55), 4px) rotate(3deg);}
+.hero-wrap.fallen{transform:translate(calc(var(--lunge)*-.9), 70px) rotate(-74deg);opacity:.5;transition:transform .65s cubic-bezier(.4,.05,.7,.5), opacity .6s;}
+.hero-wrap.dash{transform:translate(calc(var(--lunge-far)*2.4),-44px) scale(.96) rotate(-4deg);transition:transform .22s cubic-bezier(.2,.8,.2,1);}
 .hero-wrap.intro{animation:heroIntro .55s cubic-bezier(.2,.8,.25,1) both;}
-@keyframes heroIntro{0%{transform:translate(-110px, 14px);opacity:0} 100%{transform:translate(0,0);opacity:1}}
+@keyframes heroIntro{0%{transform:translate(calc(var(--lunge)*-2.2), 14px);opacity:0} 100%{transform:translate(0,0);opacity:1}}
 
 /* 수묵 잔상 */
 /* v11.1: 잔상 필터에서 blur(.4px) 제거 — 큰 이미지 레이어의 GPU 블러 부담만 덜고 수묵 실루엣(grayscale·저휘도·고대비)은 유지 */
@@ -463,7 +468,8 @@ img{-webkit-user-drag:none;user-drag:none;}
 @keyframes popUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)} 18%{opacity:1;transform:translate(-50%,-50%) scale(1.14)} 70%{opacity:1;transform:translate(-50%,-78%) scale(1)} 100%{opacity:0;transform:translate(-50%,-110%) scale(.94)}}
 
 /* 예고 표시 */
-.telegraph{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);z-index:35;
+/* v13.1.1: 예고 판 위치는 combat.js fitTelegraph 가 적 정보창과 적 캐릭터 사이 중앙 상단에 실측 배치(스타일 top/left px) */
+.telegraph{position:absolute;left:50%;top:27%;transform:translateX(-50%);z-index:35;
   display:none;flex-direction:column;align-items:center;gap:5px;pointer-events:none;}
 .telegraph.on{display:flex;}
 /* v12.5: 제8장 함경 눈보라 — 예고 판 뒤에 먹빛 번짐(수묵 바탕)을 깔아 눈보라 밤하늘·눈송이 위에서도 화살표·4점 대비 ≥4.5:1.
@@ -473,22 +479,27 @@ img{-webkit-user-drag:none;user-drag:none;}
   background:radial-gradient(ellipse at 50% 50%, rgba(6,5,4,.72) 0%, rgba(6,5,4,.66) 30%, rgba(6,5,4,.56) 50%, rgba(6,5,4,.42) 66%, rgba(6,5,4,.24) 80%, rgba(6,5,4,.09) 91%, rgba(6,5,4,0) 100%);}
 /* v10.3: 슬림·장신 창끝 화살표 — viewBox 176:60, 표시 길이 ×1.35 · 촉 머리 폭 -36%(실측)
    방향별 회전 후 세로로 뻗는 길이만큼 화살표 칸 높이를 미리 잡아(UP · 대각) 칩·라벨·HUD 와 겹침 0 유지 */
-.tg-arrow{--tgw:clamp(100px, 33.5vw, 190px);display:flex;align-items:center;justify-content:center;
+/* v13.1.1: 세로가 짧은 화면(가로 폴드 등)에서도 화살표가 정보창·캐릭터 사이에 들어가도록 높이(24vh·17vh) 상한을 함께 건다 */
+.tg-arrow{--tgw:clamp(100px, min(33.5vw, 24vh), 190px);display:flex;align-items:center;justify-content:center;
   animation:tgPop .16s cubic-bezier(.2,.9,.3,1.2) both;}
 .tg-arrow svg{width:var(--tgw);height:auto;display:block;overflow:visible;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.85)) drop-shadow(0 0 1.5px rgba(0,0,0,.9));}
 .telegraph[data-req="UP"] .tg-arrow{height:calc(var(--tgw) * 0.97);}
 .telegraph[data-req="DR"] .tg-arrow,.telegraph[data-req="DL"] .tg-arrow{height:calc(var(--tgw) * 0.82);}
 /* v10.1: 강타·가드 파괴도 방향 화살표를 역할 색(빨강·주홍)으로 표시 — 칩과 세로로 쌓되 컴팩트 크기 (v10.3: 같은 비율로 1.38배) */
-.telegraph.heavy .tg-arrow{--tgw:clamp(80px, 21.8vw, 132px);}
+.telegraph.heavy .tg-arrow{--tgw:clamp(80px, min(21.8vw, 17vh), 132px);}
 .telegraph.pulse .tg-arrow{animation:tgPop .16s cubic-bezier(.2,.9,.3,1.2) both, tgPulse .42s ease-in-out .16s infinite alternate;}
 @keyframes tgPop{0%{transform:scale(.45);opacity:0} 100%{transform:scale(1);opacity:1}}
 @keyframes tgPulse{0%{transform:scale(1)} 100%{transform:scale(1.08)}}
 .tg-label{font-family:var(--serif);font-weight:800;font-size:clamp(14px, 4vw, 18px);letter-spacing:.05em;
   color:#f8efdb;background:rgba(14,12,10,.72);border:1px solid rgba(193,155,92,.65);
   padding:2px 10px;border-radius:5px;text-shadow:0 1px 3px #000;white-space:nowrap;}
-.tg-bar{width:clamp(96px, 26vw, 140px);height:5px;border-radius:3px;background:rgba(238,229,209,.24);overflow:hidden;}
-.tg-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e9dcc0,#c19b5c);}
+/* v13.1.1: 예고 타이밍 바 시인성 — 두툼한 트랙·테두리 + 노랑→주황→빨강 임박 피드백(.warn/.danger) */
+.tg-bar{width:clamp(104px, 28vw, 156px);height:8px;border-radius:4px;background:rgba(18,15,11,.78);overflow:hidden;
+  border:1px solid rgba(238,229,209,.34);box-shadow:0 1px 4px rgba(0,0,0,.6);}
+.tg-bar i{display:block;height:100%;width:100%;border-radius:3px;background:linear-gradient(90deg,#ffe793,#ffc24a);}
+.tg-bar i.warn{background:linear-gradient(90deg,#ffb04a,#ff8a3c);}
+.tg-bar i.danger{background:linear-gradient(90deg,#ff6a4a,#e2331e);box-shadow:0 0 8px rgba(255,90,60,.85);}
 .tg-heavy{display:none;}
 .telegraph.heavy .tg-label{display:none;}
 .telegraph.heavy .tg-heavy{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:8px;
@@ -529,8 +540,8 @@ img{-webkit-user-drag:none;user-drag:none;}
 .tg-crush{display:none;}
 /* v10.1: 강타·가드 파괴 예고에 방향 화살표가 한 줄 늘어난 만큼 아래로 내려 좌상단 hudLeft(390px 폭)와의 겹침을 없앤다(실측 보정)
    v10.2: 화살표 rgb 폭 +5px(가독성) 늘어난 만큼 margin-top을 4px씩 줄여 tgHeavy와 markPips 접촉(3px²) 제거 */
-.telegraph.heavy{margin-top:16px;}
-.telegraph.crush{margin-top:30px;}
+.telegraph.heavy{margin-top:0;}
+.telegraph.crush{margin-top:0;}
 .telegraph.crush .tg-crush{display:flex;align-items:center;gap:6px;padding:3px 11px 3px 12px;border-radius:8px;
   background:linear-gradient(180deg, rgba(96,17,12,.95), rgba(44,10,8,.95));border:1.5px solid #ffd18c;
   box-shadow:0 0 16px rgba(217,84,58,.75);}
@@ -662,16 +673,7 @@ img{-webkit-user-drag:none;user-drag:none;}
 .hud-stage span{display:block;font-size:11px;color:#e2be82;font-weight:700;letter-spacing:.08em;}
 
 .hud-left{position:absolute;left:12px;top:calc(100px + var(--safe-t));z-index:52;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;}
-.qi-wrap{position:relative;width:54px;height:54px;display:flex;align-items:center;justify-content:center;}
-.qi-wrap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
-.qi-bg{fill:rgba(13,11,9,.78);stroke:rgba(238,229,209,.18);stroke-width:5;}
-.qi-fg{fill:none;stroke:#c19b5c;stroke-width:5;stroke-linecap:round;stroke-dasharray:157.08;stroke-dashoffset:157.08;transition:stroke-dashoffset .22s ease-out;}
-.qi-wrap b{position:relative;font-family:var(--serif);font-weight:800;font-size:15px;color:#f6eedb;text-shadow:0 1px 2px #000;}
-.qi-lb{position:absolute;bottom:-4px;right:-2px;font-family:var(--serif);font-weight:800;font-size:11px;color:#e2be82;
-  background:rgba(13,11,9,.85);border-radius:3px;padding:0 3px;border:1px solid rgba(193,155,92,.5);}
-.qi-wrap.full .qi-fg{stroke:#ffcf7a;filter:drop-shadow(0 0 5px rgba(255,200,110,.9));}
-.qi-wrap.full{animation:qiPulse .8s ease-in-out infinite alternate;}
-@keyframes qiPulse{0%{transform:scale(1)} 100%{transform:scale(1.07)}}
+/* v13.1: 좌상단 기(氣) 원형 위젯 삭제 — 일섬·파진 버튼 내부 게이지(.hissatsu-fill)로 통합 */
 .combo-badge{font-family:var(--serif);font-weight:800;font-size:16px;color:#ffe4a8;letter-spacing:.04em;
   background:rgba(13,11,9,.72);border:1px solid rgba(193,155,92,.55);border-radius:6px;padding:2px 8px;
   text-shadow:0 1px 3px #000;opacity:0;transform:translateY(-4px);transition:opacity .15s, transform .15s;white-space:nowrap;}
@@ -690,11 +692,11 @@ img{-webkit-user-drag:none;user-drag:none;}
 
 /* 하단 조작 (v3: 약탕 · 일섬·파진만 — 회피·막기는 전면 4분면 제스처) */
 /* v11.1: 하단 약탕·일섬 버튼 아래 여백 8px → 12px (battle-guide·battle-hint 와 겹침 0 유지: guide+ctl-row 가 함께 4px 상승, hint gap 19px) */
-.hud-bottom{position:absolute;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;
-  padding:10px 12px calc(12px + var(--safe-b));
-  background:linear-gradient(180deg, rgba(10,9,7,0) 0%, rgba(10,9,7,.72) 42%, rgba(10,9,7,.96) 100%);}
-.battle-guide{font-size:10.5px;color:#d9cfb6;letter-spacing:-0.01em;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center;
-  padding:2px 8px;border-radius:999px;background:rgba(14,12,10,.55);border:1px solid rgba(193,155,92,.35);max-width:100%;overflow:hidden;}
+.hud-bottom{position:absolute;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;
+  padding:6px 12px calc(10px + var(--safe-b));
+  background:linear-gradient(180deg, rgba(10,9,7,0) 0%, rgba(10,9,7,.72) 34%, rgba(10,9,7,.96) 100%);}
+/* v13.1: 하단 도움말 안내(.battle-guide) 제거 — 중앙 툴팁(#battleHint)으로 병합, 하단 흐름 안에 배치 */
+.battle-guide{display:none;}
 .ctl-row{display:flex;align-items:flex-end;justify-content:center;gap:20px;}
 .ctl{position:relative;width:64px;height:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   border:1.5px solid rgba(193,155,92,.58);background:linear-gradient(180deg,#2d271e,#181510);color:var(--hanji);
@@ -705,7 +707,7 @@ img{-webkit-user-drag:none;user-drag:none;}
 .ctl:active,.ctl.held{transform:translateY(2px);filter:brightness(1.3);}
 .ctl.hissatsu{width:78px;height:68px;border-color:rgba(193,155,92,.7);}
 .ctl.hissatsu.ready{border-color:#ffd591;background:linear-gradient(180deg,#8a2619,#3d130d);
-  box-shadow:0 0 18px rgba(240,170,90,.7), inset 0 1px 0 rgba(255,230,200,.2);animation:qiPulse .7s ease-in-out infinite alternate;}
+  box-shadow:0 0 18px rgba(240,170,90,.7), inset 0 1px 0 rgba(255,230,200,.2);animation:hissatsuPulse .7s ease-in-out infinite alternate;}
 .ctl.hissatsu.ready .ic{color:#ffe9bd;}
 .ctl.dim{opacity:.52;}
 .ctl .badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;
@@ -713,9 +715,14 @@ img{-webkit-user-drag:none;user-drag:none;}
   box-shadow:0 1px 4px rgba(0,0,0,.7);border:1px solid #f0c9a8;}
 .ctl .badge.zero{background:#4a4438;color:#b8b09c;border-color:#6a6252;}
 
-.battle-hint{position:absolute;left:0;right:0;bottom:calc(124px + var(--safe-b));z-index:50;text-align:center;pointer-events:none;
-  font-size:12px;color:#e9dfc7;text-shadow:0 1px 4px #000, 0 0 8px rgba(0,0,0,.8);letter-spacing:.02em;padding:0 12px;}
-.battle-hint b{color:#ffe0a6;}
+/* v13.1.1: 하단 안내 — 진흙 바닥 위에서도 선명하게 읽히도록 옅은 먹빛 알약(pill) 배경 + 또렷한 글자 대비.
+   야무진 2줄 힌트가 떠도 높이가 변하지 않게 min-height 고정 → 내 정보창(layoutDuel) 위치가 흔들리지 않는다. */
+.battle-hint{position:static;width:auto;max-width:calc(100% - 8px);text-align:center;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;height:44px;box-sizing:border-box;overflow:hidden;
+  font-size:11.5px;line-height:1.3;font-weight:600;color:#f6efe0;letter-spacing:.01em;padding:5px 14px;
+  background:rgba(12,10,8,.6);border:1px solid rgba(193,155,92,.34);border-radius:999px;
+  box-shadow:0 2px 8px rgba(0,0,0,.36);text-shadow:0 1px 2px rgba(0,0,0,.95);}
+.battle-hint b{color:#ffd98c;font-weight:800;}
 
 /* 일시정지 · 전투 결과 오버레이 */
 .overlay{position:absolute;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
@@ -744,7 +751,7 @@ img{-webkit-user-drag:none;user-drag:none;}
   .stage-col{max-width:700px;}
   :root{--eh: clamp(300px, 52vh, 480px); --hh: clamp(240px, 36vh, 380px); --hero-cx: calc(50% - min(154px, 12vw));}
   .hud-top{max-width:1080px;margin:0 auto;padding-left:18px;padding-right:18px;}
-  .hud-bottom{max-width:640px;margin:0 auto;background:none;padding-bottom:14px;}
+  .hud-bottom{max-width:640px;margin:0 auto;background:none;padding-bottom:12px;}
   .battle-hint{max-width:640px;margin:0 auto;}
   .hud-left{left:max(14px, calc(50vw - 358px));}
   .hud-util{right:max(14px, calc(50vw - 358px));}
@@ -933,16 +940,7 @@ img{-webkit-user-drag:none;user-drag:none;}
 .posture-bar.hot{border-color:rgba(255,170,120,.8);box-shadow:0 0 8px rgba(226,90,50,.7);}
 .posture-bar.hot i{background:linear-gradient(90deg,#ffb15e,#ff5a3c);}
 
-/* 적 옆 기운 낙인 점 3개 */
-.mark-pips{position:absolute;right:3%;top:39%;z-index:36;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;
-  padding:4px 6px;border-radius:8px;background:rgba(13,11,9,.34);border:1px solid rgba(193,155,92,.22);}
-.mark-pips .mp-dots{display:flex;gap:6px;}
-.mark-pips .mp-dots i{width:10px;height:10px;border-radius:50%;background:rgba(238,229,209,.08);border:1.5px solid rgba(238,229,209,.5);
-  transition:background .16s, box-shadow .16s, border-color .16s;}
-.mark-pips .mp-dots i.on{background:#d9543a;border-color:#ffe0c2;box-shadow:0 0 8px rgba(217,84,58,.85);}
-.mark-pips .mp-lb{font-size:9px;line-height:1;font-weight:700;letter-spacing:.06em;color:#e9dcc0;text-shadow:0 1px 2px #000;white-space:nowrap;}
-.mark-pips.bump .mp-dots i.on{animation:markPop .22s ease-out;}
-@keyframes markPop{0%{transform:scale(1.7)}100%{transform:scale(1)}}
+/* v13.1: 우측 '기운 낙인' 위젯 삭제 — 적 몸통 위 표식 3스택(.mark-stack)으로 이동 */
 
 /* 붉은 강타 배너 작은 파강 힌트 */
 .tg-pakang{display:none;}
@@ -966,8 +964,9 @@ img{-webkit-user-drag:none;user-drag:none;}
 .duel-cut{position:absolute;inset:0;z-index:60;display:none;pointer-events:none;overflow:hidden;background:rgba(6,5,4,.26);}
 .duel-cut.on{display:block;}
 #scr-battle.duelcut-on .hud-top,#scr-battle.duelcut-on .hud-left,#scr-battle.duelcut-on .hud-util,
-#scr-battle.duelcut-on .hud-bottom,#scr-battle.duelcut-on .battle-hint{opacity:0 !important;pointer-events:none !important;transition:opacity .22s ease;}
-#scr-battle.duelcut-on .mark-pips{opacity:0;}
+#scr-battle.duelcut-on .hud-bottom,#scr-battle.duelcut-on .battle-hint,
+#scr-battle.duelcut-on .enemy-card,#scr-battle.duelcut-on .hero-vitals{opacity:0 !important;pointer-events:none !important;transition:opacity .22s ease;}
+#scr-battle.duelcut-on .mark-stack{opacity:0;}
 .dc-bar{position:absolute;left:0;right:0;height:clamp(54px, 11vh, 104px);background:linear-gradient(180deg,#050403,#0b0907);z-index:2;box-shadow:0 0 24px rgba(0,0,0,.9);}
 .dc-bar-top{top:0;border-bottom:1px solid rgba(193,155,92,.38);}
 .dc-bar-bot{bottom:0;border-top:1px solid rgba(193,155,92,.38);}
@@ -1027,7 +1026,6 @@ img{-webkit-user-drag:none;user-drag:none;}
 #app.ink-mode .perk-bg{filter:grayscale(1) contrast(1.1) brightness(.44) blur(2px);}
 
 @media (min-width:760px){
-  .mark-pips{right:4%;top:37%;}
   .duel-cut .dc-sfx{font-size:32px;}
 }
 
@@ -1460,7 +1458,7 @@ img{-webkit-user-drag:none;user-drag:none;}
    충돌하지 않도록 力鬪(clash-on · clash-push) 순간에만 transition 을 건다 */
 .arena.clash-on .hero-wrap{transform:translateX(5%);transition:transform .18s ease-out;}
 .arena.clash-on .enemy-wrap{transform:translateX(-5%);transition:transform .18s ease-out;}
-.hero-wrap.clash-push{transform:translateX(-7%) !important;transition:transform .12s ease-out !important;}
+.hero-wrap.clash-push{transform:translateX(calc(var(--lunge)*.45)) !important;transition:transform .12s ease-out !important;}
 
 /* 보스 연전(두목 사냥) 버튼 · 지도 시트 기록 줄 · 결과 배지 */
 .btn.rush-btn{flex-direction:column;gap:1px;line-height:1.15;}
@@ -1769,13 +1767,12 @@ html[data-form="fold-cover"][data-orient="portrait"] .quad-guide .qh-arrow{botto
 html[data-form="fold-cover"][data-orient="landscape"]{
   --eh: clamp(150px, 38vh, 190px);
   --hh: clamp(128px, 33vh, 164px);
-  --hero-bottom: calc(92px + var(--safe-b));
+  --hero-bottom: calc(196px + var(--safe-b));
 }
 html[data-form="fold-cover"][data-orient="landscape"] .hud-top{padding-top:calc(8px + var(--safe-t));}
 html[data-form="fold-cover"][data-orient="landscape"] .hud-card{padding:4px 7px 5px;}
 html[data-form="fold-cover"][data-orient="landscape"] .hud-left{top:calc(88px + var(--safe-t));}
 html[data-form="fold-cover"][data-orient="landscape"] .hud-util{top:calc(88px + var(--safe-t));}
-html[data-form="fold-cover"][data-orient="landscape"] .stance-tip{font-size:9px;max-width:min(52vw, 210px);}
 html[data-form="fold-cover"][data-orient="landscape"] .hud-bottom{padding:6px 12px calc(8px + var(--safe-b));gap:3px;}
 html[data-form="fold-cover"][data-orient="landscape"] .ctl{width:60px;height:58px;}
 html[data-form="fold-cover"][data-orient="landscape"] .ctl.hissatsu{width:76px;height:62px;}
@@ -1801,7 +1798,8 @@ html[data-form="fold-inner"] .arena .vignette{background:
   linear-gradient(90deg, #0a0907 0%, rgba(10,9,7,0) 26%, rgba(10,9,7,0) 74%, #0a0907 100%);}
 html[data-form="fold-inner"] .stage-col{max-width:700px;}
 html[data-form="fold-inner"] .hud-top{max-width:1080px;margin:0 auto;padding-left:18px;padding-right:18px;}
-html[data-form="fold-inner"] .hud-bottom{max-width:640px;margin:0 auto;background:none;padding-bottom:14px;}
+html[data-form="fold-inner"] .hud-bottom{max-width:640px;margin:0 auto;background:none;padding-bottom:12px;}
+html[data-form="fold-inner"]{--hero-bottom: calc(234px + var(--safe-b));}
 html[data-form="fold-inner"] .battle-hint{max-width:640px;margin:0 auto;}
 html[data-form="fold-inner"] .hud-left{left:max(14px, calc(50vw - 358px));}
 html[data-form="fold-inner"] .hud-util{right:max(14px, calc(50vw - 358px));}
@@ -1818,45 +1816,12 @@ html[data-device="pc"] .battle-guide{letter-spacing:-0.01em;}
 html[data-device="pc"] .arena .bg{width:min(100vw,740px);box-shadow:0 0 90px rgba(0,0,0,.9);}
 
 /* ==========================================================================
-   v13: 무장 5종(관군 무관·고려 무장) · 적 무기 상성 & 자세 전환(수세·강공·신법) · 엔딩 복장
+   v13: 무장 5종(관군 무관·고려 무장) · 엔딩 복장 (v13.1: 자세·상성 삭제)
    ========================================================================== */
 /* 자세 바 — 좌측 hud-left 안, 4분면 제스처와 별개인 44px 탭 전환 버튼 3개 */
-.stance-bar{display:flex;gap:4px;pointer-events:auto;touch-action:manipulation;}
-.st-btn{width:44px;height:44px;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  padding:0;border-radius:9px;border:1px solid rgba(193,155,92,.46);background:linear-gradient(180deg, rgba(24,20,15,.88), rgba(12,10,8,.66));
-  color:#e9dcc0;box-shadow:0 2px 7px rgba(0,0,0,.5), inset 0 1px 0 rgba(238,229,209,.08);cursor:pointer;
-  transition:transform .07s ease, filter .1s ease, border-color .12s ease, background .12s ease;}
-.st-btn:active{transform:translateY(1px);filter:brightness(1.25);}
-.st-btn b{font-family:var(--serif);font-weight:800;font-size:15px;line-height:1;color:#f6eedb;text-shadow:0 1px 2px #000;}
-.st-btn span{font-size:9.5px;font-weight:700;line-height:1;margin-top:2px;color:#cfc5ad;letter-spacing:.02em;}
-.st-btn.on{border-color:#ffd591;background:linear-gradient(180deg,#8a2619,#3d130d);
-  box-shadow:0 0 0 1px rgba(255,213,145,.32), 0 0 12px rgba(240,170,90,.45), inset 0 1px 0 rgba(255,230,200,.2);}
-.st-btn.on b{color:#fff3df;}
-.st-btn.on span{color:#ffe9bd;}
-.stance-bar[data-stance="su"] .st-btn.on{border-color:#b7d3e8;background:linear-gradient(180deg,#22405a,#12212f);box-shadow:0 0 0 1px rgba(183,211,232,.34), 0 0 10px rgba(120,170,215,.35);}
-.stance-bar[data-stance="gang"] .st-btn.on{border-color:#ffcf9a;background:linear-gradient(180deg,#8a2619,#3d130d);}
-.stance-bar[data-stance="sin"] .st-btn.on{border-color:#d8e7b0;background:linear-gradient(180deg,#3d5526,#1d2c13);box-shadow:0 0 0 1px rgba(216,231,176,.32), 0 0 10px rgba(150,190,110,.32);}
-.stance-bar[data-stance="su"] .st-btn.on b,.stance-bar[data-stance="gang"] .st-btn.on b,.stance-bar[data-stance="sin"] .st-btn.on b{color:#fff6e6;}
-.stance-bar[data-stance="su"] .st-btn.on span,.stance-bar[data-stance="gang"] .st-btn.on span,.stance-bar[data-stance="sin"] .st-btn.on span{color:#ffeccc;}
-/* 자세 1줄 안내 — 현재 자세 효과 + 적 무기 계열 상성 */
-.stance-tip{max-width:min(60vw, 228px);padding:3px 7px;border-radius:6px;font-size:10px;line-height:1.34;font-weight:600;color:#e8dcc0;
-  text-shadow:0 1px 2px #000;background:rgba(12,10,8,.6);border:1px solid rgba(193,155,92,.3);pointer-events:none;}
-.stance-tip b{font-family:var(--serif);font-weight:800;font-size:10.5px;color:#ffe4a8;letter-spacing:.02em;margin-right:2px;}
-.stance-tip em{font-style:normal;font-weight:700;}
-.stance-tip .rel-adv{color:#a9e6b2;}
-.stance-tip .rel-dis{color:#ff9a80;}
-.stance-tip .rel-even{color:#e8dcc0;}
 
-/* 적 무기 계열 · 상성 배지 — hud-enemy 카드 안, 균형 바 아래 */
-.enemy-cls{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:3px;font-size:10px;font-weight:700;line-height:1.2;
-  color:#e8dcc0;white-space:nowrap;}
-.enemy-cls b{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:16px;padding:0 3px;border-radius:4px;
-  background:#332c21;border:1px solid rgba(193,155,92,.5);color:#ffe4a8;font-family:var(--serif);font-size:11px;line-height:1;}
-.enemy-cls span{color:#dcd0b5;letter-spacing:.01em;}
-.enemy-cls em{font-style:normal;padding:1px 5px;border-radius:4px;background:#332c21;border:1px solid rgba(193,155,92,.4);color:#f1e6cd;letter-spacing:.01em;}
-.enemy-cls em.rel-adv{background:#1f3a26;color:#c4f2cb;border-color:#6fbf80;}
-.enemy-cls em.rel-dis{background:#4a1c14;color:#ffc8b6;border-color:#d9543a;}
-.enemy-cls em.rel-even{background:#332c21;color:#f1e6cd;}
+
+
 
 /* 무장 변경 카드 — 무장 복식 한 줄 */
 .am-gear{font-size:10.5px;font-weight:700;line-height:1.25;color:#dccdaa;letter-spacing:.01em;}
@@ -1881,12 +1846,120 @@ html[data-device="pc"] .arena .bg{width:min(100vw,740px);box-shadow:0 0 90px rgb
   .am-gear{font-size:11.5px;}
 }
 @media (max-width:360px){
-  .stance-tip{max-width:56vw;}
   .ea-art{width:92px;}
   .ea-title{font-size:15px;}
 }
-/* v13: 짧은 가로 화면(폴더블 커버 가로 등) — 자세 1줄 안내를 자세 바 오른쪽에 절대 배치해 세로 침범 0 */
+/* v13.1: 짧은 가로 화면(폴더블 커버 가로 등) — 하단 자세 1줄은 한 줄 유지·최소 높이 */
 @media (max-height:480px) and (orientation:landscape){
-  .hud-left{gap:4px;}
-  .stance-tip{position:absolute;left:146px;top:104px;width:min(46vw,210px);max-width:none;}
+  .battle-hint{font-size:11px;}
 }
+
+/* ==========================================================================
+   v13.1: HUD 재배치(적 머리 위 정보창 · 내 발밑 체력/가드 · 하단 자세 바) ·
+          일섬 버튼 기 게이지 · 적 몸통 표식 3스택 · 일시정지 SVG/다이어트
+   ========================================================================== */
+/* 4) 일시정지 — 굵은 직사각형 작대기 2개 SVG (세리프 0) */
+.pause-btn{display:flex;align-items:center;justify-content:center;}
+.pause-btn .pause-ico{display:block;width:22px;height:22px;}
+.pause-btn svg rect{fill:currentColor;stroke:none;}
+
+/* 5) 일시정지 모달 다이어트 — 제목 + 버튼 4개만 세로 가운데 정렬 */
+#pauseOverlay .pause-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:100%;max-width:300px;}
+#pauseOverlay .pause-panel h3{margin:0;}
+#pauseOverlay .pause-btns{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;}
+#pauseOverlay .pause-btns .btn{width:100%;max-width:300px;}
+
+/* 1) 적 정보창 — 화면 상단 가로 중앙 (v13.1.1: 위치·폭은 combat.js layoutDuel 이 실측 배치) */
+.enemy-card{position:absolute;z-index:34;left:24px;top:76px;width:300px;box-sizing:border-box;pointer-events:none;
+  display:flex;flex-direction:column;gap:3px;padding:4px 8px 5px;border-radius:8px;
+  background:linear-gradient(180deg, rgba(13,11,9,.88), rgba(13,11,9,.64));
+  border:1px solid rgba(193,155,92,.46);box-shadow:0 3px 12px rgba(0,0,0,.5);}
+.enemy-card .ec-top{display:flex;align-items:center;gap:6px;min-width:0;}
+.enemy-card .ec-name{font-family:var(--serif);font-weight:800;font-size:13.5px;letter-spacing:.04em;color:#f6eedb;white-space:nowrap;line-height:1.1;}
+.enemy-card .ec-weapon{flex:1;min-width:0;font-size:9.5px;color:#c9bfa7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;text-align:left;}
+.enemy-card .ec-bars{display:flex;align-items:center;gap:7px;}
+.enemy-card .ehp-bar{flex:1.5;min-width:0;height:11px;}
+.enemy-card .posture-wrap{flex:1;min-width:0;margin-top:0;justify-content:flex-start;gap:5px;}
+/* v13.1.1: 적 균형 바 시인성 — 트랙·테두리 대비와 충전 색을 또렷하게 */
+.enemy-card .posture-lb{font-size:9.5px;font-weight:700;color:#ffe2ab;text-shadow:0 1px 2px #000;}
+.enemy-card .posture-bar{height:8px;border-radius:4px;background:#2c251b;border:1px solid rgba(226,190,130,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.7);}
+.enemy-card .posture-bar i{background:linear-gradient(90deg,#d9a24e,#ffe9b0);}
+.enemy-card .posture-bar.hot{border-color:#ffb98c;box-shadow:0 0 8px rgba(255,130,70,.8);}
+.enemy-card .posture-bar.hot i{background:linear-gradient(90deg,#ffb15e,#ff6a44);}
+.enemy-card .ehp-bar{height:12px;}
+
+/* 1) 내 체력·가드 — 내 캐릭터 발밑 (위치·폭은 combat.js layoutHudAnchors) */
+.hero-vitals{position:absolute;z-index:34;left:40px;top:620px;width:190px;box-sizing:border-box;pointer-events:none;
+  display:flex;flex-direction:column;gap:2px;padding:3px 7px 4px;border-radius:7px;
+  background:linear-gradient(180deg, rgba(13,11,9,.8), rgba(13,11,9,.52));
+  border:1px solid rgba(193,155,92,.4);box-shadow:0 2px 8px rgba(0,0,0,.42);}
+.hero-vitals .hv-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;}
+.hero-vitals .hv-top b{font-family:var(--serif);font-weight:800;font-size:11.5px;letter-spacing:.04em;color:#f6eedb;line-height:1.1;}
+.hero-vitals .hv-top span{font-size:9.5px;color:#c9bfa7;font-weight:700;line-height:1.1;}
+.hero-vitals .hp-bar{height:9px;}
+.hero-vitals .guard-bar{height:6px;margin-top:0;border:1px solid rgba(0,0,0,.55);}
+/* v13.1.1: 가드 라벨 + 보조 막대 한 줄 */
+.hero-vitals .hv-guard{display:flex;align-items:center;gap:5px;}
+.hero-vitals .hv-guard-lb{flex:0 0 auto;font-size:9px;line-height:1;font-weight:700;letter-spacing:.08em;color:#f0d9a6;text-shadow:0 1px 2px #000;}
+.hero-vitals .hv-guard .guard-bar{flex:1;min-width:0;}
+
+/* v13.1.1: 약탕 버튼 — 호리병 단선 아이콘 + '약탕' 1줄 */
+.ctl.yangtang .ic{display:flex;align-items:center;justify-content:center;height:26px;color:#f1e1bd;}
+.ctl.yangtang .ic svg{width:24px;height:24px;display:block;}
+
+/* 6) 일섬·파진 버튼 = 기(氣) 게이지 — 내부 아래→위 채움 + 숫자 % · 100% 금빛 테두리·박동 */
+.ctl.hissatsu{overflow:hidden;}
+.ctl.hissatsu .hissatsu-fill{position:absolute;left:0;right:0;bottom:0;height:0%;pointer-events:none;
+  background:linear-gradient(180deg, rgba(240,206,150,.78), rgba(150,96,44,.46));transition:height .2s ease-out;}
+.ctl.hissatsu .ic,.ctl.hissatsu .lb{position:relative;z-index:1;}
+.ctl.hissatsu.dim{opacity:.9;}
+.ctl.hissatsu:not(.ready) .ic{display:none;}
+.ctl.hissatsu:not(.ready) .lb{font-size:12px;font-weight:800;color:#f4e6c8;letter-spacing:.01em;}
+.ctl.hissatsu.ready .hissatsu-fill{height:100%;background:linear-gradient(180deg, rgba(255,214,145,.34), rgba(138,38,25,.08));}
+@keyframes hissatsuPulse{0%{box-shadow:0 0 10px rgba(240,170,90,.5), inset 0 1px 0 rgba(255,230,200,.2)}100%{box-shadow:0 0 22px rgba(255,200,110,.95), inset 0 1px 0 rgba(255,230,200,.35)}}
+
+/* 7) 적 몸통 위 표식 3스택 — 쳐내기 성공마다 붉은 수묵 낙인 1 → 2 → 3 · 3개면 처형 일섬 */
+.mark-stack{position:absolute;left:34%;top:31%;z-index:3;display:flex;align-items:center;gap:5px;pointer-events:none;
+  opacity:0;transform:scale(.96);transition:opacity .16s ease, transform .16s ease;}
+.mark-stack.on{opacity:1;transform:scale(1);}
+.mark-stack i{position:relative;display:block;width:clamp(17px,5.6vw,25px);aspect-ratio:1/1;border-radius:50%;
+  opacity:0;transform:scale(.4) rotate(-18deg);
+  background:radial-gradient(circle at 36% 32%, #ff7a5c 0%, #d33a22 42%, #7d150c 100%);
+  border:2px solid #ffd9c2;box-shadow:0 0 10px rgba(217,64,36,.85), inset 0 0 0 2px rgba(60,8,4,.55);}
+.mark-stack i::before{content:'';position:absolute;left:50%;top:48%;width:70%;height:16%;transform:translate(-50%,-50%) rotate(-38deg);border-radius:2px;background:rgba(255,238,214,.85);}
+.mark-stack i::after{content:'';position:absolute;left:50%;top:50%;width:52%;height:14%;transform:translate(-50%,-50%) rotate(42deg);border-radius:2px;background:rgba(255,238,214,.7);}
+.mark-stack i.on{opacity:1;transform:scale(1) rotate(var(--mr, -8deg));animation:markStamp .26s cubic-bezier(.2,.9,.3,1.3) both;}
+.mark-stack i.on:nth-child(2){--mr:7deg;}
+.mark-stack i.on:nth-child(3){--mr:-4deg;}
+.mark-stack.full i{border-color:#ffe6ae;box-shadow:0 0 12px rgba(255,180,90,.95), inset 0 0 0 2px rgba(60,8,4,.5);}
+.mark-stack.full{animation:markFullPulse .7s ease-in-out infinite alternate;}
+.mark-stack.burst i{animation:markBurst .5s ease-out both !important;}
+@keyframes markStamp{0%{opacity:0;transform:scale(1.9) rotate(-30deg)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1) rotate(var(--mr,-8deg))}}
+@keyframes markFullPulse{0%{transform:scale(1);filter:brightness(1)}100%{transform:scale(1.07);filter:brightness(1.18)}}
+@keyframes markBurst{0%{opacity:1;transform:scale(1);filter:brightness(1.5)}100%{opacity:0;transform:scale(2.6) rotate(24deg);filter:brightness(2)}}
+
+
+
+/* v13.1: 모션 최소화 설정 존중 */
+@media (prefers-reduced-motion: reduce){
+  .ctl.hissatsu.ready{animation:none;}
+  .mark-stack.full{animation:none;}
+  .mark-stack i.on{animation:none;}
+}
+
+/* v13.1: 하단 HUD 가 높아진 만큼 4분면 가이드 화살표를 위로 올린다 */
+.quad-guide .q-dl i,.quad-guide .q-dr i{bottom:176px;}
+.quad-guide .qh-arrow{bottom:190px;}
+@media (min-width:760px){
+  .quad-guide .q-dl i,.quad-guide .q-dr i{bottom:190px;}
+  .quad-guide .qh-arrow{bottom:204px;}
+}
+html[data-form="fold-inner"] .quad-guide .q-dl i,
+html[data-form="fold-inner"] .quad-guide .q-dr i{bottom:190px;}
+html[data-form="fold-inner"] .quad-guide .qh-arrow{bottom:204px;}
+html[data-form="fold-cover"][data-orient="landscape"] .quad-guide .q-dl i,
+html[data-form="fold-cover"][data-orient="landscape"] .quad-guide .q-dr i{bottom:150px;}
+html[data-form="fold-cover"][data-orient="landscape"] .quad-guide .qh-arrow{bottom:164px;}
+html[data-form="fold-cover"][data-orient="portrait"] .quad-guide .q-dl i,
+html[data-form="fold-cover"][data-orient="portrait"] .quad-guide .q-dr i{bottom:190px;}
+html[data-form="fold-cover"][data-orient="portrait"] .quad-guide .qh-arrow{bottom:204px;}

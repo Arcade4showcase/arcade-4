@@ -74,7 +74,7 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
         </div>
       </nav>
       <!-- v12.6.2: 현재 게임 버전 라벨 — 하단 왼쪽 모서리, 버튼·제목과 겹침 0 (값은 BK.V1262 한 군데에서 온다) -->
-      <div class="title-ver" id="titleVer" aria-label="게임 버전"><span class="tv-k">버전</span><b id="titleVerNum">v13.0</b></div>
+      <div class="title-ver" id="titleVer" aria-label="게임 버전"><span class="tv-k">버전</span><b id="titleVerNum">v13.1</b></div>
       <!-- v12.7.2: 제작자 표기 — 하단 오른쪽 모서리(버전 라벨 반대쪽 · 터치 안 막음 · 겹침 0) -->
       <div class="title-creator" id="titleCreator" aria-label="제작 지묘 (@gmyo)">제작 · 지묘 (@gmyo)</div>
     </div>
@@ -133,6 +133,8 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
           <div class="enemy-shadow" id="enemyShadow"></div>
           <div class="enemy-body" id="enemyBody">
             <div class="enemy-breath"><img class="enemy-img" id="enemyImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" draggable="false"></div>
+            <!-- v13.1: 표식 3스택 — 쳐내기 성공마다 적 몸통 위에 붉은 수묵 낙인 1 → 2 → 3 · 3개면 처형 일섬 -->
+            <div class="mark-stack" id="markStack" role="img" aria-label="표식 0 / 3"><i></i><i></i><i></i></div>
           </div>
         </div>
         <div class="hero-wrap" id="heroWrap">
@@ -145,9 +147,23 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
         <div class="hit-flash" id="hitFlash"></div>
         <div id="dmgLayer"></div>
 
-        <div class="mark-pips" id="markPips" role="img" aria-label="기운 낙인 0 / 3">
-          <div class="mp-dots"><i></i><i></i><i></i></div>
-          <span class="mp-lb">기운 낙인</span>
+        <!-- v13.1: 적 정보창 — 적 캐릭터 머리 바로 위 가로로 긴 정보창 (이름·신분/무기·HP·균형) -->
+        <div class="enemy-card" id="enemyCard" role="group" aria-label="적 정보">
+          <div class="ec-top">
+            <b class="ec-name" id="enemyName">돌쇠</b>
+            <span class="ec-weapon" id="enemyWeapon">산채 패거리 · 몽둥이</span>
+          </div>
+          <div class="ec-bars">
+            <div class="bar ehp-bar" id="ehpBar"><i id="ehpFill"></i><span id="ehpText"></span></div>
+            <div class="posture-wrap"><span class="posture-lb">균형</span><div class="bar posture-bar" id="postureBar" role="progressbar" aria-label="적 균형(자세) 게이지"><i id="postureFill"></i></div></div>
+          </div>
+        </div>
+        <!-- v13.1: 내 체력·가드 — 내 캐릭터 발밑 -->
+        <!-- v13.1.1: 내 체력·가드 — 화면 아래쪽 가로 중앙 (좌표는 combat.js layoutDuel) · 가드 라벨 표시 -->
+        <div class="hero-vitals" id="heroVitals" role="group" aria-label="내 체력과 가드">
+          <div class="hv-top"><b>척준경</b><span id="hpText">100 / 100</span></div>
+          <div class="bar hp-bar" id="hpBar"><i id="hpFill"></i></div>
+          <div class="hv-guard"><span class="hv-guard-lb">가드</span><div class="bar guard-bar" id="guardBar"><i id="guardFill"></i></div></div>
         </div>
 
         <div class="telegraph" id="telegraph">
@@ -254,69 +270,46 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
       <div class="sc-skip">탭하면 건너뛰기</div>
     </div>
 
-    <!-- HUD -->
+    <!-- HUD: 상단 중앙 챕터 표시만 (v13.1 — 적 정보창은 적 머리 위 · 내 체력은 내 발밑으로) -->
     <div class="hud-top">
-      <div class="hud-card hud-player" id="hudPlayer">
-        <div class="hud-name"><b>척준경</b><span id="hpText">100 / 100</span></div>
-        <div class="bar hp-bar" id="hpBar"><i id="hpFill"></i></div>
-        <div class="bar guard-bar" id="guardBar"><i id="guardFill"></i></div>
-      </div>
       <div class="hud-stage" id="hudStage"><b id="hudChap">제1장 경기</b><span id="hudStep">1 / 6</span></div>
-      <div class="hud-card hud-enemy" id="hudEnemy">
-        <div class="hud-name"><b id="enemyName">돌쇠</b><span id="enemyWeapon">산채 패거리 · 몽둥이</span></div>
-        <div class="bar ehp-bar" id="ehpBar"><i id="ehpFill"></i><span id="ehpText"></span></div>
-        <div class="posture-wrap">
-          <span class="posture-lb">균형(자세)</span>
-          <div class="bar posture-bar" id="postureBar" role="progressbar" aria-label="적 균형(자세) 게이지"><i id="postureFill"></i></div>
-        </div>
-        <!-- v13: 적 무기 계열 · 자세 상성 배지 -->
-        <div class="enemy-cls" id="enemyCls" role="status" aria-label="적 무기 계열과 자세 상성"><b id="enemyClsMark">刀</b><span id="enemyClsName">도검류</span><em id="enemyRel">평범</em></div>
-      </div>
     </div>
 
     <div class="hud-left">
-      <div class="qi-wrap" id="qiWrap">
-        <svg viewBox="0 0 60 60" aria-hidden="true">
-          <circle class="qi-bg" cx="30" cy="30" r="25"/>
-          <circle class="qi-fg" id="qiArc" cx="30" cy="30" r="25"/>
-        </svg>
-        <b id="qiText">0</b><span class="qi-lb">기(氣)</span>
-      </div>
+      <!-- v13.1: 기(氣) 원형 위젯 삭제 → 하단 일섬·파진 버튼 게이지로 통합 -->
       <div class="combo-badge" id="comboBadge">연격 ×0</div>
       <div class="chain-badge" id="chainBadge">쳐내기 연쇄 ×2</div>
-      <!-- v13: 자세 전환(수세·강공·신법) — 4분면 제스처와 별개인 좌측 소형 자세 바 · 적 무기 계열 상성 1줄 -->
-      <div class="stance-bar" id="stanceBar" role="group" aria-label="자세 전환 — 수세·강공·신법">
-        <button class="st-btn" type="button" data-stance="su" aria-pressed="false" aria-label="수세(守勢) — 가드 소모 −25% · 쳐내기 균형 +15% · 베기 −8%" title="수세(守勢) — 1"><b>守</b><span>수세</span></button>
-        <button class="st-btn" type="button" data-stance="gang" aria-pressed="false" aria-label="강공(強攻) — 베기 +12% · 가드 소모 +15% · 쳐내기 기 +3" title="강공(強攻) — 2"><b>攻</b><span>강공</span></button>
-        <button class="st-btn" type="button" data-stance="sin" aria-pressed="false" aria-label="신법(身法) — 회피 기 +4 · 간발 회피 +60ms · 베기 −5%" title="신법(身法) — 3"><b>身</b><span>신법</span></button>
-      </div>
-      <div class="stance-tip" id="stanceTip" role="status" aria-live="polite">자세 — 수세(守勢)</div>
     </div>
 
     <div class="hud-util">
       <button class="icon-btn ink-btn" id="btnInk2" aria-label="수묵화 시네마 모드 켜기/끄기" title="수묵 필터" aria-pressed="false"><span class="ib-kr">수묵</span></button>
       <button class="icon-btn settings-btn" id="btnSettings2" aria-label="설정" title="설정" aria-haspopup="dialog"><svg class="gear-ico" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.15"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-      <button class="icon-btn" id="btnPause" aria-label="일시정지">Ⅱ</button>
+      <!-- v13.1: 일시정지 — 로마 숫자 글꼴 대신 굵은 직사각형 작대기 2개 SVG (단선 rect 2개 · 세리프 0) -->
+      <button class="icon-btn pause-btn" id="btnPause" type="button" aria-label="일시정지"><svg class="pause-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="5.6" y="4" width="4.6" height="16" rx="1.1" fill="currentColor"/><rect x="13.8" y="4" width="4.6" height="16" rx="1.1" fill="currentColor"/></svg></button>
     </div>
 
-    <div class="battle-hint" id="battleHint">적의 예고를 기다려라 — 예고 반대 방향 <b>스와이프</b>로 쳐내기</div>
-
     <div class="hud-bottom">
-      <div class="battle-guide" id="battleGuide">예고 반대 스와이프 = 쳐내기 · 4분면 짧게 = 회피 · 길게 = 막기</div>
+      <!-- v13.1: 중앙 툴팁(하단 도움말 병합) · 약탕·일섬 버튼 두 개만 (자세 바 삭제로 하단이 시원해짐) -->
+      <div class="battle-hint" id="battleHint">화살표 방향으로 <b>스와이프</b> = 쳐내기 · 짧게 탭 = 회피 · 길게 = 막기</div>
       <div class="ctl-row">
-        <button class="ctl" id="btnYangtang"><span class="ic">약</span><span class="lb">약탕</span><em class="badge" id="ytCount">2</em></button>
-        <button class="ctl hissatsu dim" id="btnHissatsu"><span class="ic">一</span><span class="lb">일섬·파진</span></button>
+        <!-- v13.1.1: 약탕 버튼 — '약'+'약탕' 이중 표기 제거 · 호리병 단선 SVG + '약탕' 1줄 + 빨간 개수 배지 -->
+        <button class="ctl yangtang" id="btnYangtang" type="button" aria-label="약탕"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M10.2 2.6h3.6"/><path d="M10.9 2.8v2.4c0 .7-.3 1.3-.8 1.8L8.3 8.8c-.7.7-1.1 1.6-1.1 2.6v7.2c0 1.5 1.2 2.6 2.6 2.6h4.4c1.4 0 2.6-1.1 2.6-2.6v-7.2c0-1-0.4-1.9-1.1-2.6l-1.8-1.8c-.5-.5-.8-1.1-.8-1.8V2.8"/><path d="M7.6 13.4c1.4-.9 2.9-.9 4.4 0s3 .9 4.4 0"/><circle cx="10.4" cy="16.6" r=".8" fill="currentColor" stroke="none"/><circle cx="13.8" cy="17.6" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="lb">약탕</span><em class="badge" id="ytCount">2</em></button>
+        <!-- v13.1: 일섬·파진 버튼이 기(氣) 게이지 — 내부 채움 + '기 45%' · 100%면 금빛 테두리·박동 -->
+        <button class="ctl hissatsu dim" id="btnHissatsu" type="button" aria-label="일섬·파진 — 기 0%"><i class="hissatsu-fill" id="hissatsuFill" aria-hidden="true"></i><span class="ic" id="hissatsuIc">一</span><span class="lb" id="hissatsuLb">기 0%</span></button>
       </div>
     </div>
 
-    <div class="overlay" id="pauseOverlay">
-      <h3>일시정지</h3>
-      <p>숨을 고르는 중 — 검을 놓지 말 것</p>
-      <p class="pause-guide">4분면 스와이프 = 쳐내기 / 베기 · 짧은 탭 = 회피 · 길게 누르기 = 막기<br>붉은 강타: 길게 누르다 타이밍에 떼기 = 파강(破剛)<br>자세(수세·강공·신법): 적 무기 계열에 유리한 자세로 — 좌측 자세 바 또는 1·2·3 키<br>제2장 충청: 예고가 멈칫하는 엇박자 페이크 — 멈칫 뒤에 온다<br>제3장 전라: 등패를 들면 베면 튕긴다 — 기다려 기습 반격 쳐내기 · 일섬·처형 일섬으로 뚫기<br>제4장 경상: 4연타 맹공 — 1~3타를 쳐내도 경직되지 않는다 · 네 번 연달아 쳐내면 맹공 돌파<br>제5장 강원: 가드 파괴 강타 — 막기로 버티면 가드 붕괴·기 손실 · 간발 회피(큰 반격 창)나 파강으로 흘려라<br>제6장 황해: 등패 수비 반격 — 방패를 든 자는 기다려 기습 반격을 쳐내라 · 보스 2페이즈 진입 시 力鬪(역투 · 힘겨루기) 연타<br>제7장 평안: 긴 리치 · 큰 원호 베기 — 마상월도의 원호 강타·가드 파괴는 막지 말고 회피·파강<br>제8장 함경: 전 방향 4연타 맹공 — 상·하·좌·우를 가리지 않는 맹공 · 최종 보스 서진혁은 3페이즈(力鬪 2회)</p>
-      <button class="btn quiet" id="btnInkPause">수묵 필터 — 끔</button>
-      <button class="btn quiet" id="btnPauseSettings">설정 · 데이터 관리</button>
-      <button class="btn primary" id="btnResume">계속하기</button>
-      <button class="btn" id="btnPauseQuit">지역 선택으로</button>
+    <!-- v13.1: 일시정지 다이어트 — 제목과 버튼 4개만 세로 가운데 정렬 (설명·안내 문구 전부 삭제) -->
+    <div class="overlay" id="pauseOverlay" role="dialog" aria-modal="true" aria-label="일시정지">
+      <div class="pause-panel">
+        <h3>일시정지</h3>
+        <div class="pause-btns">
+          <button class="btn quiet" id="btnInkPause">수묵 필터 — 끔</button>
+          <button class="btn quiet" id="btnPauseSettings">설정 · 데이터 관리</button>
+          <button class="btn primary" id="btnResume">계속하기</button>
+          <button class="btn" id="btnPauseQuit">지역 선택으로</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -510,7 +503,7 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
           </div>
         </section>
 
-        <p class="sm-ver" id="setVersion">척준경: 백인 v13.0</p>
+        <p class="sm-ver" id="setVersion">척준경: 백인 v13.1</p>
       </div>
     </div>
   </div>

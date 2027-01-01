@@ -418,7 +418,7 @@
       add(document.querySelector('.hud-top'), 2);
       add(document.querySelector('.hud-left'), 2);
       add(document.querySelector('.hud-util'), 2);
-      add(el('markPips'), 2);
+      add(el('enemyCard'), 2); add(el('heroVitals'), 2);
       add(el('battleHint'), 2);
       add(document.querySelector('.hud-bottom'), 2);
       add(el('clashUi'), 2);
@@ -528,7 +528,7 @@
       if (!tutShown(n)) return;
       var r = tutBox(n); if (r) res.push({ l: r.l - 2, t: r.t - 2, r: r.r + 2, b: r.b + 2 });
     });
-    [document.querySelector('.hud-top'), document.querySelector('.hud-left'), document.querySelector('.hud-util'), el('markPips'), document.querySelector('.hud-bottom'), el('titleBlock')].forEach(function (n) {
+    [document.querySelector('.hud-top'), document.querySelector('.hud-left'), document.querySelector('.hud-util'), el('enemyCard'), el('heroVitals'), el('markStack'), document.querySelector('.hud-bottom'), el('titleBlock')].forEach(function (n) {
       if (!tutShown(n)) return;
       var r = tutBox(n); if (r) res.push(r);
     });
@@ -1031,7 +1031,7 @@
   function verPct(v) { var n = Number(v); return isFinite(n) ? Math.round(Math.min(1, Math.max(0, n)) * 100) : 100; }
 
   function versionUI() {
-    var v = BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || BK.V1263 || BK.V1262 || BK.V1261 || BK.V126 || 'v13.0';
+    var v = BK.V1311 || BK.V131 || BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || BK.V1263 || BK.V1262 || BK.V1261 || BK.V126 || 'v13.1.1';
     if (el('titleVerNum')) el('titleVerNum').textContent = v;
     if (el('titleVer')) el('titleVer').setAttribute('aria-label', '게임 버전 ' + v);
     if (el('setVersion')) el('setVersion').textContent = '척준경: 백인 ' + v;
@@ -1508,7 +1508,14 @@
     if (!BK.weaponUnlockState(id, rec).unlocked) { if (!Sfx.isMuted()) Sfx.tap(); return; }
     var changed = S.save.weapon !== id;
     S.save.weapon = id;
-    if (S.save.run) S.save.run.weapon = id;
+    if (S.save.run) {
+      S.save.run.weapon = id;
+      /* v13.1: 무장별 최대 체력·가드(고려 무장 +20) 를 즉시 반영 */
+      S.save.run.maxHp = BK.maxHpOf(S.save.run);
+      S.save.run.guardMax = BK.guardMaxOf(S.save.run);
+      if (S.save.run.hp > S.save.run.maxHp) S.save.run.hp = S.save.run.maxHp;
+      if (S.save.run.guard > S.save.run.guardMax) S.save.run.guard = S.save.run.guardMax;
+    }
     persist();
     buildArmory();
     refreshArmoryLabels();
@@ -1543,7 +1550,6 @@
     Sfx.unlock();
     var run = BK.newRun(BK.enemyChapter(bp.pool[0]));
     run.weapon = currentBlade().id;
-    BK.ensureStance(run);   /* v13: 자세 기본 수세 */
     run.rush = BK.newBossRush(bp.pool, bp.trial);
     run.chapter = BK.enemyChapter(bp.pool[0]);
     run.stage = BK.STAGES_PER_CHAPTER;
@@ -1567,7 +1573,6 @@
     var chn = [1, 2, 3, 4, 5, 6, 7, 8].indexOf(Number(chapter)) >= 0 ? Number(chapter) : 1;
     S.save.run = BK.newRun(chn);
     S.save.run.weapon = currentBlade().id;
-    BK.ensureStance(S.save.run);   /* v13: 자세 기본 수세 */
     records().plays = (records().plays || 0) + 1;
     persist();
     /* v11.5: 스테이지 입장 전 첫 초식 선택 — 장마다 6장(1/6 입장 전 + 1~5 처단 뒤)을 고르므로
@@ -1580,7 +1585,6 @@
     if (S.save.run && !BK.BLADE_BY_ID[S.save.run.weapon]) S.save.run.weapon = currentBlade().id;
     var st = BK.sanitizeRun(S.save.run);
     S.save.run = st;
-    BK.ensureStance(S.save.run);   /* v13: 예전 세이브(자세 없음)는 수세로 */
     /* v11.5: 입장 전 첫 초식 화면에서 앱을 닫은 세이브(1/6 · 초식 0장)는 이어 하기에서도 첫 초식 선택부터 */
     if (st.stage <= 1 && (!st.perks || Object.keys(st.perks).length === 0)) { openPerk(null, true); return; }
     enterBattle(st.stage);
@@ -2093,9 +2097,7 @@
       : '없음';
     var foot = '최고 연쇄 <b>×' + rep.maxChain + '</b><span class="rf-sep">·</span>최고 연격 <b>×' + rep.maxCombo + '</b>' +
       (rep.clashWins > 0 ? '<span class="rf-sep">·</span>역투(力鬪) 승리 <b>' + rep.clashWins + '회</b>' : '') +
-      '<br>비기(秘技) — <b>' + synTxt + '</b>' +
-      /* v13: 자세·상성 요약 — 자세 전환·상성 우위 타격이 있을 때만 */
-      ((rep.stanceSwitches > 0 || rep.advHits > 0) ? '<br>자세 전환 <b>' + (rep.stanceSwitches || 0) + '회</b><span class="rf-sep">·</span>상성 우위 <b>' + (rep.advHits || 0) + '회</b>' + ((rep.disHits || 0) > 0 ? '<span class="rf-sep">·</span>불리 <b>' + rep.disHits + '회</b>' : '') : '');
+      '<br>비기(秘技) — <b>' + synTxt + '</b>';
     return '<div class="rf-head"><b>이번 판 화력 리포트</b><span>가한 피해<b>' + rep.total + '</b></span></div>' +
       '<div class="rf-bars">' + rows + '</div>' +
       '<div class="rf-foot">' + foot + '</div>';
@@ -2428,11 +2430,8 @@
           }
           var cd = BK.CODEX[e.id];
           var pat = BK.codexPatterns(e.id);
-          var cs = BK.codexStanceLine ? BK.codexStanceLine(e.id) : null;
           var rows = '';
           rows += '<div class="cx-row"><em>무기</em><span>' + (e.boss ? '★ ' : '') + e.weapon + ' · ' + e.title + '</span></div>';
-          /* v13: 무기 계열과 자세 상성(유리·불리) — 1회 처단 시 공개 */
-          if (cs) rows += '<div class="cx-row cx-stance" data-cls="' + cs.cls + '"><em>계열 상성</em><span>' + cs.line + '</span></div>';
           rows += '<div class="cx-row"><em>복식 고증</em><span>' + BK.codexCloth(e.id) + '</span></div>';
           rows += '<div class="cx-row"><em>주의 패턴</em><span>' + cd.caution + '</span></div>';
           if (tier >= 2) {
@@ -2600,7 +2599,7 @@
     bgm: function () { return Bgm.state(); },
     sfx: function () { return Sfx.state ? Sfx.state() : null; },   /* v5.1: SFX v5 6종 디코드·게인·재생 기록 스냅샷 */
     /* v12.6: 설정 창·데이터 관리 검수 훅 */
-    version: function () { return BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || ''; },
+    version: function () { return BK.V1311 || BK.V131 || BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || ''; },
     /* v12.7: 고정 패턴 8단계 수련전 검수 훅 */
     practice: function () {
       var R = function (n) { if (!n) return null; var r = n.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };
@@ -2611,7 +2610,7 @@
       return {
         on: PR.on, step: PR.step, key: PR.key, lastEvent: PR.lastEvent, mode: PR.mode, pending: PR.pending,
         state: JSON.parse(JSON.stringify(PR.state)), stored: raw,
-        run: PR.run ? { hp: PR.run.hp, maxHp: PR.run.maxHp, qi: PR.run.qi, yangtang: PR.run.yangtang, weapon: PR.run.weapon, stance: PR.run.stance || null, practice: !!PR.run.practice } : null,
+        run: PR.run ? { hp: PR.run.hp, maxHp: PR.run.maxHp, qi: PR.run.qi, yangtang: PR.run.yangtang, weapon: PR.run.weapon, practice: !!PR.run.practice } : null,
         skip: { visible: vis(sk), text: sk ? sk.textContent.trim() : '', rect: R(sk), compact: !!(sk && sk.classList.contains('compact')) },
         spot: { on: !!(spot && spot.classList.contains('on') && vis(spot)), rect: R(spot), pad: TUT.spotPad, custom: !!TUT.spotRect,
           target: TUT.spotTarget ? (TUT.spotTarget.id || TUT.spotTarget.className || '') : (TUT.spotRect ? 'union' : '') },
