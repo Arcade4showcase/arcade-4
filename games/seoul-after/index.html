@@ -5150,6 +5150,107 @@ html, body { height: 100dvh; }
   .sumfold-btn:active { transform: none; }
 }
 
+/* =====================================================================
+   v36.4.4 — 실기기(Z Fold7 가로 전체화면) 마감 패치
+   ① 유닛 정보창(#selBar) 슬림형 — 좌 64px 정사각 썸네일 · 이름/배지/스탯(한 줄)/역추적 칩 · 우 [판매]·[조합 길잡이]
+      (기존 세로 129px 일러스트 + 5행 카드 153px → 약 90~100px · 아래 소환/선택 부적 버튼이 넓게 보인다)
+   ② 좌측 기둥 제한시간 — '제한시간' 줄 아래 '40 s'가 한 줄로 붙게( s 가 아래 줄로 떨어지지 않음)
+   ③ 소환 문구 줄바꿈 — '편의점 묘령'이 단어 중간에서 끊기지 않게 keep-all
+   ④ 좌측 DPS TOP 3 — 3줄 고정 노출 · 얇은 스크롤바 제거(기둥 안에서 찌그러지지 않게 flex 고정)
+   · 새 hex 0 (5색 파생 rgba/var만) · engine.js 불변 · 저장 키 19 그대로 · 앞선 규칙은 덮어쓰기만 한다
+   ===================================================================== */
+
+/* ---- ① 유닛 정보창 슬림형 ---- */
+.selbar {
+  --sfBtnH: 24px; --sfBtnFs: 9.5px; --sfBtnPad: 4px; --sfGuidePad: 4px; --sfGuideMin: 0px;
+  height: auto; min-height: 0; padding: 4px 5px 4px 4px;
+  grid-template-columns: 64px minmax(0, 1fr) 92px; align-items: start; column-gap: 7px;
+  border-radius: 14px;
+}
+.selbar .sel-art, .selbar .sel-art.art-thumb {
+  width: 64px; height: 64px; aspect-ratio: 1 / 1; align-self: center;
+  border-radius: 10px; border: 1px solid rgba(232, 214, 178, .34); box-shadow: none;
+  object-fit: cover; object-position: 50% 24%; background: rgba(10, 13, 21, 1); margin: 0;
+}
+.selbar .sel-txt {
+  padding: 0; height: auto; overflow: visible; min-width: 0;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 1px;
+}
+.selbar .sel-txt > .sel-stats { order: 3; }
+.selbar .sel-txt > .sel-rev { order: 4; }
+.selbar .sel-head { width: 100%; gap: 3px; align-items: center; min-height: 0; flex: none; }
+.selbar .sel-name { flex: 1 1 auto; font-size: 13px; line-height: 1.2; letter-spacing: -.2px; }
+.selbar .sel-badges { gap: 2px; min-height: 0; flex-wrap: nowrap; overflow: hidden; flex: none; }
+.selbar .sel-badges .tier, .selbar .sel-badges .dtag { padding: 0 4px; font-size: 8.5px; line-height: 1.4; border-radius: 5px; }
+.selbar .sel-stars { padding: 0 3px 1px; font-size: 11px; border-width: 1px; gap: 0; }
+.selbar .sbtn.jup { height: 16px; font-size: 8.5px; padding: 0 4px; border-radius: 5px; }
+.selbar .sel-stats {
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 4px; row-gap: 0;
+  flex: none; min-width: 0; line-height: 1.2;
+}
+.selbar .sel-stats .st-base {
+  display: inline; font-size: 11px; line-height: 1.25; font-weight: 700; white-space: nowrap; letter-spacing: 0;
+  text-shadow: 0 1px 0 rgba(20, 13, 5, .9), 0 0 7px rgba(243, 210, 122, .2);
+}
+.selbar .sel-stats:has(.st-tags) .st-base::after { content: "·"; margin-left: 4px; color: rgba(200, 164, 92, 1); font-weight: 800; }
+.selbar .sel-stats .st-tags { display: inline-flex; flex-wrap: wrap; column-gap: 3px; row-gap: 0; font-size: 10px; line-height: 1.3; font-weight: 600; color: rgba(233, 223, 198, 1); }
+.selbar .sel-stats .st-tag { display: inline; white-space: nowrap; }
+.selbar .sel-stats .st-tag:not(:last-child)::after { content: "·"; margin-left: 3px; color: rgba(200, 164, 92, 1); font-weight: 800; }
+.selbar .sel-rev { gap: 2px 2px; flex-wrap: wrap; }
+.selbar .sel-rev .rev-lead { font-size: 8.5px; }
+.selbar .rev-chip { height: 17px; padding: 0 5px; font-size: 9px; }
+.selbar .rev-chip .rv-a { font-size: 8px; }
+.selbar .sel-foot {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px;
+  flex: none; width: 92px; min-width: 0; height: auto;
+}
+.selbar .sel-foot .sbtn.sell, .selbar .sel-foot .sbtn.sellall {
+  width: 100%; height: 19px; min-height: 0; padding: 0 4px; border-radius: 7px;
+  font-size: 9px; letter-spacing: -.2px; overflow: hidden; text-overflow: ellipsis;
+}
+.selbar .sel-foot .sbtn.sell { font-size: 9px; }
+.selbar .sel-foot .sbtn.sell::after { content: none; }
+.selbar .sel-foot .sbtn.guide, .selbar .sel-foot .sbtn.reroll {
+  width: 100%; flex: 0 0 auto; min-width: 0; min-height: 0; height: 24px; padding: 0 4px; border-radius: 8px;
+  font-size: 9.5px; gap: 3px; letter-spacing: -.3px;
+}
+.selbar .sel-foot .sbtn.reroll { height: 22px; font-size: 9px; }
+.selbar .sel-foot .sbtn.reroll::before { font-size: 10px; }
+@media (max-width: 480px) {
+  .selbar { grid-template-columns: 60px minmax(0, 1fr) 86px; column-gap: 6px; padding: 4px; }
+  .selbar .sel-art, .selbar .sel-art.art-thumb { width: 60px; height: 60px; }
+  .selbar .sel-name { font-size: 12.5px; }
+  .selbar .sel-foot { width: 86px; }
+}
+@media (max-width: 359px) {
+  .selbar { grid-template-columns: 60px minmax(0, 1fr) 82px; }
+  .selbar .sel-art, .selbar .sel-art.art-thumb { width: 60px; height: 60px; }
+  .selbar .sel-name { font-size: 11.5px; }
+  .selbar .sel-foot { width: 82px; }
+  .selbar .sel-foot .sbtn.guide { font-size: 8.5px; }
+}
+
+/* ---- ② 좌측 기둥 제한시간 — '제한시간' 아래 '40 s' 한 줄 고정 ---- */
+#stage.pillar-x #dockLeft .roundtimer { grid-template-columns: auto auto; column-gap: 3px; row-gap: 1px; }
+#stage.pillar-x #dockLeft .roundtimer .rt-ico { grid-column: 1; grid-row: 1; justify-self: end; }
+#stage.pillar-x #dockLeft .roundtimer .rt-lbl { grid-column: 2; grid-row: 1; justify-self: start; white-space: nowrap; }
+#stage.pillar-x #dockLeft .roundtimer b { grid-column: 1; grid-row: 2; justify-self: end; white-space: nowrap; }
+#stage.pillar-x #dockLeft .roundtimer em { grid-column: 2; grid-row: 2; justify-self: start; margin-left: 0; white-space: nowrap; }
+
+/* ---- ③ 소환 문구 줄바꿈 — 단어 중간('편/의점')에서 끊기지 않게 ---- */
+.act-sub, #summonSub { word-break: keep-all; overflow-wrap: break-word; }
+
+/* ---- ④ 좌측 기둥 DPS TOP 3 — 3줄 고정 노출 · 스크롤바 숨김/정리 ---- */
+#stage.pillar-x #dockLeft > * { flex: 0 0 auto; }
+#stage.pillar-x #dockLeft .dmgmeter,
+#stage.pillar-x #dockLeft .dmgmeter .dmm-btn,
+#stage.pillar-x #dockLeft .dmgmeter .dmm-mini { overflow: visible; max-height: none; }
+#stage.pillar-x #dockLeft .dmgmeter .dmm-btn { scrollbar-width: none; -ms-overflow-style: none; }
+#stage.pillar-x #dockLeft .dmgmeter .dmm-btn::-webkit-scrollbar,
+#stage.pillar-x #dockLeft .dmgmeter .dmm-mini::-webkit-scrollbar { display: none; width: 0; height: 0; }
+#stage.pillar-x #dockLeft .dmgmeter .dmm-mini { flex: 0 0 auto; }
+#stage.pillar-x #dockLeft .dmgmeter .dmm-m { flex: none; }
+
 </style>
 
 <link rel="manifest" href="manifest.webmanifest">
@@ -5497,14 +5598,13 @@ html, body { height: 100dvh; }
 
       <!-- v21: 보호 재료 판매 2탭 확인 — 한 줄 인라인 경고(선택 정보창 바로 위) -->
       <div id="sellWarn" class="sellwarn hide" role="alert"></div>
+      <!-- v36.4.4: 유닛 정보창 슬림형 — 좌측 정사각 썸네일(64px) · 가운데 이름/배지/스탯/역추적 칩 3~4줄 · 우측 [판매]·[조합 길잡이] 2버튼 -->
       <div id="selBar" class="selbar hide" role="group" aria-label="선택한 유닛 정보">
         <img class="sel-art art-thumb" id="selArt" src="art-wd.jpg" alt="">
         <span id="selStack" class="sel-stack hide" aria-live="polite">보유 ×1</span>
         <div class="sel-txt">
           <div class="sel-head">
             <b class="sel-name" id="selName">-</b>
-            <button class="sbtn sell" id="btnSell" title="선택한 유닛 1기 판매">판매</button>
-            <button class="sbtn sellall" id="btnSellAll" style="display:none" title="스택 전량 판매">전량</button>
           </div>
           <div class="sel-badges">
             <span class="tier t-common" id="selTier">일반</span>
@@ -5516,10 +5616,12 @@ html, body { height: 100dvh; }
           <div class="sel-stats" id="selStats">-</div>
           <!-- v35: 역추적 칩 — 이 유닛이 재료로 쓰이는 상위·신 유닛 (탭 → 그 유닛 조합 길잡이로 바로 이동 · 히든은 공개 전 ??? 마스킹) -->
           <div class="sel-rev hide" id="selRev" role="group" aria-label="이 유닛이 재료로 쓰이는 상위 유닛"></div>
-          <div class="sel-foot">
-            <button class="sbtn guide" id="btnSelGuide" type="button" title="조합 길잡이 — 하위 재료 → 현재 → 상위·비전 조합">🧭 조합 길잡이</button>
-            <button class="sbtn reroll" id="btnSelReroll" style="display:none">희귀 리롤 (2/2)</button>
-          </div>
+        </div>
+        <div class="sel-foot">
+          <button class="sbtn sell" id="btnSell" title="선택한 유닛 1기 판매">판매</button>
+          <button class="sbtn sellall" id="btnSellAll" style="display:none" title="스택 전량 판매">전량</button>
+          <button class="sbtn guide" id="btnSelGuide" type="button" title="조합 길잡이 — 하위 재료 → 현재 → 상위·비전 조합">🧭 조합 길잡이</button>
+          <button class="sbtn reroll" id="btnSelReroll" style="display:none">희귀 리롤 (2/2)</button>
         </div>
       </div>
     </div>
@@ -5594,7 +5696,7 @@ html, body { height: 100dvh; }
       </div>
     </div>
     <!-- v36.1: 타이틀 버전 표기 — 하단 오른쪽 모서리(터치 안 막음) · 문구는 ui.js GAME_VER 한 곳에서만 관리 -->
-    <span id="lobbyVer" class="lobby-ver" aria-label="게임 버전">v36.4.3</span>
+    <span id="lobbyVer" class="lobby-ver" aria-label="게임 버전">v36.4.4</span>
     <!-- v36.4.3: 제작자 표기 — 하단 왼쪽 모서리(버전 라벨 반대쪽 · 터치 안 막음 · 겹침 0) -->
     <span id="lobbyCreator" class="lobby-creator" aria-label="제작 지묘 (@gmyo)">제작 · 지묘 (@gmyo)</span>
     <div id="lobbyToast" class="lobby-toast" role="status" aria-live="polite"></div>
@@ -5859,7 +5961,7 @@ html, body { height: 100dvh; }
             <input id="importFile" class="ds-file" type="file" accept=".json,application/json" aria-hidden="true" tabindex="-1">
           </div>
           <label class="ds-lbl" for="backupCode">백업 코드 — 붙여넣고 [복원]</label>
-          <textarea id="backupCode" class="ds-code" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="SA36.4.3:… 백업 코드를 붙여넣으세요" aria-label="백업 코드"></textarea>
+          <textarea id="backupCode" class="ds-code" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="SA36.4.4:… 백업 코드를 붙여넣으세요" aria-label="백업 코드"></textarea>
           <div class="ds-btns">
             <button id="btnBackupApply" type="button" class="dbtn">복원</button>
             <button id="btnReset" type="button" class="dbtn danger">데이터 초기화</button>
@@ -5867,7 +5969,7 @@ html, body { height: 100dvh; }
           <div id="dataMsg" class="ds-msg" role="status" aria-live="polite"></div>
         </section>
       </div>
-      <div class="set-foot"><span>밤의 서울 <b id="setVer">v36.4.3</b></span><em>저장은 이 기기 브라우저에만 남습니다</em></div>
+      <div class="set-foot"><span>밤의 서울 <b id="setVer">v36.4.4</b></span><em>저장은 이 기기 브라우저에만 남습니다</em></div>
     </div>
   </div>
 
@@ -15379,18 +15481,23 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     }
   }
 
-  /* ---------------- v13 필드 중앙 몹 수 칩 (0/50 → 50/50) ----------------
-     결계 문양 정중앙에 반투명 다크 칩으로 직접 표시 — 40/50 이상 위험 구간은 붉은색 + 맥동 경고 */
+  /* ---------------- v13 필드 몹 수 칩 (0/50 → 50/50) ----------------
+     v36.4.4: 보드 문양 정중앙(선택 유닛 얼굴·이름표를 가리던 자리) → 보드 테두리 밖 우하단 모서리로 이동.
+     반투명 다크 칩 + 40/50 이상 위험 구간은 붉은색 + 맥동 경고 */
   function drawLineChip(time) {
     if (!game.started) return;
     var n = SA.lineCount(game), max = SA.LINE_LIMIT;
     var danger = n >= 40, crit = n >= 47;
-    var bx = SA.BARRIER_POS.x, by = SA.BARRIER_POS.y;
+    var chipW = 72, chipH = 52;
+    /* 보드(5×4 타일 격자)의 우하단 모서리 바깥 — 위험 맥동(1.075배)·경고 링(+6)까지 보드 안쪽을 침범하지 않게 16 만큼 띄운다 */
+    var boardR = SA.GRID_X + 5 * SA.TILE + 4 * SA.GAP;
+    var boardB = SA.GRID_Y + 4 * SA.TILE + 3 * SA.GAP;
+    var bx = boardR + 16 + chipW / 2, by = boardB + 16 + chipH / 2;
     var pulse = 0.5 + 0.5 * Math.sin(time * (crit ? 16 : 9));
     ctx.save();
     ctx.translate(bx, by);
     if (danger) ctx.scale(1 + 0.075 * pulse, 1 + 0.075 * pulse);
-    var w = 72, h = 52;
+    var w = chipW, h = chipH;
     if (danger) {
       /* v27: 40/50↑ 위험 강조 — 칩 바깥 주홍 경고 링 1겹 더 (깔끔 모드는 얇고 은은하게) */
       ctx.save();
@@ -17404,7 +17511,21 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     for (i = idx + 1; i < cards.length; i++) {
       if (cards[i].r.height > room + 1) continue;
       var d = cards[i].r.top - stripTop;
-      if (d > 0) $tabBody.scrollTop += d;
+      if (d > 0) {
+        /* v36.4.4: 정보창이 슬림해져 띠가 넓어진 뒤로는 카드를 띠 맨 위에 붙이면 안내 카드(≈118px)가 설 자리가 없다
+           → 안내 카드가 카드 위·아래 중 한쪽에 온전히 들어오도록 카드 위치를 띠 안에서 조금 내려 맞춘다 */
+        var tutCh = ($tutCard && $tutCard.offsetHeight) ? $tutCard.offsetHeight : 0;
+        var need = tutCh + 14;
+        var panelR2 = ttRectOf('panel'), tabsR2 = ttRectOf('tabs'), hudR2 = ttRectOf('hud');
+        var vw2 = (typeof window !== 'undefined' && window.innerWidth > 0) ? window.innerWidth : 390;
+        var wide22 = !!(panelR2 && panelR2.l > vw2 * 0.25 && panelR2.w < vw2 - 40);
+        var areaT2 = wide22 ? ((tabsR2 ? tabsR2.b : panelR2.t) + 6) : ((hudR2 ? hudR2.b : 0) + 4);
+        if (need > 0 && (stripBot - (stripTop + cards[i].r.height)) < need && (areaT2 + need + cards[i].r.height) <= stripBot + 0.5) {
+          var want = Math.max(stripTop, areaT2 + need);
+          d = cards[i].r.top - want;
+        }
+        if (d > 0) $tabBody.scrollTop += d;
+      }
       return;
     }
     /* 마지막 카드가 부분만 보이면 그대로 둔다 */
@@ -18783,7 +18904,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
      · 전투 중에 열면 자동 일시정지(길잡이와 같은 규칙) — 열 때 일시정지가 아니었다면 닫을 때 재개
      · 데이터 관리는 seoulAfter.* 19개 키만 다룬다(허용 키 화이트리스트 · 다른 앱 키는 건드리지 않음)
      ===================================================================== */
-  var GAME_VER = 'v36.4.3';   /* ★ 버전 표기는 이 한 곳만 고치면 타이틀(#lobbyVer)·설정 바닥글(#setVer)이 함께 바뀐다 */
+  var GAME_VER = 'v36.4.4';   /* ★ 버전 표기는 이 한 곳만 고치면 타이틀(#lobbyVer)·설정 바닥글(#setVer)이 함께 바뀐다 */
   var $btnSettings = $('btnSettings'), $lobbyVer = $('lobbyVer'), $setVer = $('setVer'), $setBody = $('setBody');
   var $dataStore = $('dataStore'), $dataSummary = $('dataSummary'), $backupCode = $('backupCode');
   var $btnBackupCopy = $('btnBackupCopy'), $btnBackupApply = $('btnBackupApply'), $btnExport = $('btnExport'), $btnImport = $('btnImport');

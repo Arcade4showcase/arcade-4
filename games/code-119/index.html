@@ -1921,6 +1921,28 @@ html[data-form="fold-cover"][data-orient="landscape"] .map-tools{left:8px; top:8
 html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px; padding:4px 8px; gap:6px;}
 /* 일반 폰 — 기존 레이아웃 그대로 (여기서는 아무것도 바꾸지 않는다) */
 
+/* =====================================================================
+   v4.0.1 — 실기기(One UI·안드로이드 크롬) 마감 패치
+   ① 일시정지 버튼: U+FE0E를 무시하고 컬러 이모지(⏸️)로 덮이던 글리프 제거 → ⚙·1x 와 같은 단선 SVG 두 줄(|| · currentColor)
+      · playing 상태는 ⚙·1x 와 100% 동일한 다크 글래스 · paused 일 때만 호박색 재생(▶) 단선 SVG
+   ② 질문 카드 문구: -webkit-line-clamp 말줄임(...) 제거 — 자연 줄바꿈으로 끝까지 표시
+   ④ 119센터명 라벨 오프셋은 map.js(dy 25 화면 px)에서 처리
+   · 앞선 규칙의 문자열은 그대로 두고 이 블록에서 덮어쓰기만 한다
+   ===================================================================== */
+
+/* ---- ① 일시정지 버튼 — 단선 SVG 아이콘 ---- */
+.hud-btn.pause{font-size:0; line-height:1; padding:0; color:#cfdcec; background:rgba(12,23,38,.94); border-color:rgba(124,164,204,.30);}
+.hud-btn.pause .hp-ic{display:block; width:20px; height:20px; flex:none;}
+.hud-btn.pause .hp-play{display:none;}
+.hud-btn.pause.paused .hp-pause{display:none;}
+.hud-btn.pause.paused .hp-play{display:block;}
+
+/* ---- ② 질문 카드 문구 — 말줄임 제거(자연 줄바꿈) ---- */
+.qc-q, #sideInner.call-mode .qc-q{display:block; -webkit-line-clamp:unset; line-clamp:unset; overflow:visible;}
+/* paused 강조 — 앞선 .hud-btn.paused 규칙을 그대로 되살린다(후속 .hud-btn.pause 덮어쓰기 보정) */
+.hud-btn.pause.paused{color:#ffe2b4; background:linear-gradient(180deg,rgba(46,36,18,.96),rgba(24,18,10,.96)); border-color:rgba(255,190,110,.62);
+  box-shadow:0 0 0 1px rgba(255,200,130,.26) inset, 0 0 12px rgba(255,170,70,.30);}
+
 </style>
 
 <link rel="manifest" href="manifest.webmanifest">
@@ -1959,7 +1981,7 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
     </div>
     <div class="title-base">
       <p class="title-foot">실제 119 용어·대응단계 고증 · 무전 음성 100% 한글 자막 병기</p>
-      <div class="title-metarow"><span class="title-credit" id="titleCredit">제작 · 지묘 (@gmyo)</span><span class="title-ver" id="titleVer" aria-label="게임 버전">v4.0</span></div>
+      <div class="title-metarow"><span class="title-credit" id="titleCredit">제작 · 지묘 (@gmyo)</span><span class="title-ver" id="titleVer" aria-label="게임 버전">v4.0.1</span></div>
     </div>
   </section>
 
@@ -1975,8 +1997,8 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
         <div class="hud-ctrls">
           <!-- v3.2 음소거·자동 일시정지는 설정 창 안으로 이동 — HUD에는 설정(⚙)만 남긴다 -->
           <button class="hud-btn gear" data-act="settings" id="hudSettings" aria-label="설정 · 옵션">⚙</button>
-          <!-- v3.8.1 일시정지 버튼 — ⚙·1x 와 같은 다크 글래스(.hud-btn pause) · U+FE0E 로 크롬에서도 컬러 이모지 대신 단색 글리프 -->
-          <button class="hud-btn pause" data-act="pause" id="hudPause" aria-label="일시정지">⏸&#xFE0E;</button>
+          <!-- v4.0.1 일시정지 버튼 — One UI·안드로이드 크롬이 U+FE0E를 무시하고 컬러 이모지(⏸️)로 덮었던 문제 해결: ⚙·1x 와 같은 단선 SVG(|| · currentColor) -->
+          <button class="hud-btn pause" data-act="pause" id="hudPause" aria-label="일시정지"><svg class="hp-ic hp-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><line x1="9" y1="5.5" x2="9" y2="18.5"/><line x1="15" y1="5.5" x2="15" y2="18.5"/></svg><svg class="hp-ic hp-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.6 5.7v12.6a.8.8 0 0 0 1.22.68l9.6-6.3a.8.8 0 0 0 0-1.36l-9.6-6.3A.8.8 0 0 0 8.6 5.7Z"/></svg></button>
           <button class="hud-btn speed" data-act="speed" id="hudSpeed" aria-label="배속">1x</button>
         </div>
       </div>
@@ -2117,7 +2139,7 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
           <div id="setData" class="set-data"></div>
         </section>
         <p class="set-credit" id="setCredit">지도 데이터 © OpenStreetMap contributors (ODbL 1.0) · 실측 서울 GIS 스냅샷 2027-01-01<br>제작 · 지묘 (@gmyo)</p>
-        <p class="set-ver" id="setVer">코드 119 : 골든타임 v4.0</p>
+        <p class="set-ver" id="setVer">코드 119 : 골든타임 v4.0.1</p>
       </div>
     </div>
   </div>
@@ -3021,6 +3043,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
   /* 배경 소음 종류 — WebAudio 절차적 레이어(app.js)의 키와 1:1 */
   var NOISE = {
     fire:   { key: 'fire',   label: '화재 소음' },
+    gas:    { key: 'gas',    label: '가스·배관 소음' },
     breath: { key: 'breath', label: '거친 호흡' },
     siren:  { key: 'siren',  label: '사이렌·경적' },
     wind:   { key: 'wind',   label: '바람 소리' },
@@ -3029,7 +3052,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     indoor: { key: 'indoor', label: '실내 소음' },
   };
   var CAUSE_NOISE = {
-    wiring: 'fire', evbattery: 'fire', gas: 'fire', cardiac: 'breath', assault: 'breath',
+    wiring: 'fire', evbattery: 'fire', gas: 'gas', cardiac: 'breath', assault: 'breath',
     pileup: 'siren', jumper: 'wind', flood: 'water', elevator: 'echo', fall: 'echo', prank: 'indoor',
   };
   function tensionOf(variantId, level) {
@@ -5539,7 +5562,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     t.textContent = text;
     t.style.display = 'none';
     var L = { el: t, text: text, wx: wx, wy: wy, size: size, weight: weight, align: o.align || 'center', tw: tw,
-      tier: o.tier || 0, kind: o.kind || 'place', prio: o.prio || 10, rot: o.rot || 0, px: 0, py: 0, shown: false, _ft: '' };
+      tier: o.tier || 0, kind: o.kind || 'place', prio: o.prio || 10, rot: o.rot || 0, px: 0, py: 0, shown: false, _ft: '',
+      dy: o.dy || 0 };   /* v4.0.1: dy = 화면 px 고정 수직 오프셋(119센터명이 확대·축소와 무관하게 배지 아래에 고정) */
     this.labels.push(L);
     return L;
   };
@@ -5547,10 +5571,10 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
   MapView.prototype._buildGisLabels = function () {
     var self = this, D = this.gis; if (!D) return;
     var i, p;
-    /* 119안전센터 이름 (항상 노출 · 최우선) */
+    /* 119안전센터 이름 (항상 노출 · 최우선) — v4.0.1: 월드좌표 +27(확대하면 배지와 겹침) 대신 화면 px 고정 dy 25로 마커·119 칩 아래에 둔다 */
     Object.keys(STATIONS).forEach(function (k) {
       var st = STATIONS[k];
-      self._addLabel(st.name, st.x, st.y + 27, { size: 10, weight: 800, align: 'center', tier: 0, kind: 'station', prio: 100, color: 'rgba(140,224,255,0.96)', halo: 3 });
+      self._addLabel(st.name, st.x, st.y, { size: 10, weight: 800, align: 'center', tier: 0, kind: 'station', prio: 100, color: 'rgba(140,224,255,0.96)', halo: 3, dy: 25 });
     });
     /* 자치구 */
     (D.places.districts || []).forEach(function (d) {
@@ -5631,8 +5655,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
         if (!L.shown) continue;
         if (L.tier > rank) { L.shown = false; L.el.style.display = 'none'; continue; }
         p = this.proj(L.wx, L.wy);
-        L.px = p.x; L.py = p.y;
-        var tf = 'translate(' + r2(p.x) + ' ' + r2(p.y) + ')' + (L.rot ? ' rotate(' + r2(L.rot) + ')' : '');
+        L.px = p.x; L.py = p.y + (L.dy || 0);
+        var tf = 'translate(' + r2(L.px) + ' ' + r2(L.py) + ')' + (L.rot ? ' rotate(' + r2(L.rot) + ')' : '');
         if (L._ft !== tf) { L._ft = tf; L.el.setAttribute('transform', tf); }
       }
       return;
@@ -5643,11 +5667,11 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       L = order[i];
       if (L.tier > rank) { L.shown = false; L.el.style.display = 'none'; continue; }
       p = this.proj(L.wx, L.wy);
-      L.px = p.x; L.py = p.y;
-      if (p.x < -90 || p.x > w + 90 || p.y < -24 || p.y > h + 24) { L.shown = false; L.el.style.display = 'none'; continue; }
+      L.px = p.x; L.py = p.y + (L.dy || 0);
+      if (L.px < -90 || L.px > w + 90 || L.py < -24 || L.py > h + 24) { L.shown = false; L.el.style.display = 'none'; continue; }
       var rw = L.tw + 2, rh = L.size * 1.16;
-      var x0 = L.align === 'center' ? p.x - rw / 2 : (L.align === 'right' ? p.x - rw : p.x - 1);
-      var y0 = p.y - rh / 2;
+      var x0 = L.align === 'center' ? L.px - rw / 2 : (L.align === 'right' ? L.px - rw : L.px - 1);
+      var y0 = L.py - rh / 2;
       var box = { x: x0, y: y0, w: rw, h: rh };
       if (L.kind !== 'station') {
         var hit = false;
@@ -5655,10 +5679,10 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
         if (hit) { L.shown = false; L.el.style.display = 'none'; continue; }
       }
       placed.push({ x: box.x - margin, y: box.y - margin, w: box.w + margin * 2, h: box.h + margin * 2 });
-      var tf2 = 'translate(' + r2(p.x) + ' ' + r2(p.y) + ')' + (L.rot ? ' rotate(' + r2(L.rot) + ')' : '');
+      var tf2 = 'translate(' + r2(L.px) + ' ' + r2(L.py) + ')' + (L.rot ? ' rotate(' + r2(L.rot) + ')' : '');
       if (L._ft !== tf2) { L._ft = tf2; L.el.setAttribute('transform', tf2); }
       if (!L.shown) { L.shown = true; L.el.style.display = ''; }
-      if (p.x + rw > 1 && p.x - rw < w - 1 && p.y > 1 && p.y < h - 1) rects.push({ text: L.text, x: x0, y: y0, w: rw, h: rh, kind: L.kind });
+      if (L.px + rw > 1 && L.px - rw < w - 1 && L.py > 1 && L.py < h - 1) rects.push({ text: L.text, x: x0, y: y0, w: rw, h: rh, kind: L.kind });
     }
     this.staticRects = rects;
   };
@@ -6709,7 +6733,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
   var WEATHER_ICON = { calm: '🌙 평온한 야간', rain: '🌧 폭우', wind: '💨 강풍·건조', ice: '❄️ 영하 빙판', crowd: '👥 금요일 밤 인파' };
   var SAVE_BEST = 'c119_v1_best', SAVE_GROWTH = 'c119_v1_growth', SAVE_AUTOPAUSE = 'c119_v21_autopause';
   /* v3.2 — 버전·백업 스키마 (버전은 이 상수 한 곳만 고치면 타이틀·설정 창·백업 코드에 함께 반영) */
-  var APP_VER = '4.0', APP_ID = 'c119-golden-time', BACKUP_TAG = 'C119GT1';
+  var APP_VER = '4.0.1', APP_ID = 'c119-golden-time', BACKUP_TAG = 'C119GT1';
   var SAVE_AUDIO = 'c119_v32_audio';                      /* {bgm:0|1, sfx:0|1, vol:0~100} */
   /* v3.4~v3.5 — 첫 체험 튜토리얼 완료 플래그 · 상황 1줄 팁 기록 (백업·초기화 키 SAVE_KEYS 와 분리해 기존 저장 구조를 건드리지 않는다)
      v3.6: 완료 키를 새로 열어(c119_v36_tutorial) 이전 단계를 마쳤던 플레이어도 신고자 내용·질문 동시 노출과 가로 2단에 맞춘 5단계를 한 번은 자동으로 본다 */
@@ -7219,6 +7243,12 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       var w1 = chain(noise('white', 0.25), bq('bandpass', 820, 1.3), gn(0.42), master);
       startLfo(2.3, 0.24, w1.gain);
       chain(noise('brown', 0.55), bq('lowpass', 320, 0.6), gn(0.45), master);
+    } else if (type === 'gas') {
+      /* v4.0.1 가스·배관 소음 — 높은 대역의 '쉿—' 새는 소리 + 낮은 배관 웅웅 */
+      var gs1 = chain(noise('white', 0.22), bq('bandpass', 2300, 2.2), gn(0.22), master);
+      startLfo(0.6, 0.08, gs1.gain);
+      var gs2 = chain(noise('brown', 0.45), bq('lowpass', 240, 0.7), gn(0.4), master);
+      startLfo(0.17, 0.1, gs2.gain);
     } else if (type === 'echo') {
       /* 좁은 실내 잔향 — 낮은 잡음 + 흐린 금속 울림 */
       var e1 = chain(noise('brown', 0.15), bq('lowpass', 330, 0.5), gn(0.55), master);
@@ -8126,8 +8156,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     if (r) r.textContent = G.reserve + '/2';
     els.hudSpeed.textContent = G.speed + 'x';
     els.hudSpeed.classList.toggle('fast', G.speed === 2);
-    /* v3.8.1 — 글리프 문자 선택자(U+FE0E)로 안드로이드 크롬에서도 컬러 이모지가 아닌 글자(단색)로 표시 */
-    els.hudPause.textContent = G.paused ? '\u25B6\uFE0E' : '\u23F8\uFE0E';
+    /* v4.0.1 — 일시정지 버튼은 단선 SVG 두 줄(||) · paused 일 때만 재생(▶) SVG 로 바꿔 보여준다(컬러 이모지 차단) */
     els.hudPause.classList.toggle('paused', G.paused);
     els.pauseVeil.hidden = !G.paused;
     /* v3.6 상단 상태 요약 — 집행(출동·현장) · 대기(신고) · 가용(대기 대원) */
