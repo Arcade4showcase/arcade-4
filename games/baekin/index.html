@@ -74,7 +74,7 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
         </div>
       </nav>
       <!-- v12.6.2: 현재 게임 버전 라벨 — 하단 왼쪽 모서리, 버튼·제목과 겹침 0 (값은 BK.V1262 한 군데에서 온다) -->
-      <div class="title-ver" id="titleVer" aria-label="게임 버전"><span class="tv-k">버전</span><b id="titleVerNum">v12.7.2</b></div>
+      <div class="title-ver" id="titleVer" aria-label="게임 버전"><span class="tv-k">버전</span><b id="titleVerNum">v13.0</b></div>
       <!-- v12.7.2: 제작자 표기 — 하단 오른쪽 모서리(버전 라벨 반대쪽 · 터치 안 막음 · 겹침 0) -->
       <div class="title-creator" id="titleCreator" aria-label="제작 지묘 (@gmyo)">제작 · 지묘 (@gmyo)</div>
     </div>
@@ -103,7 +103,7 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
         </div>
         <div class="sheet-lines" id="sheetLines"></div>
         <div class="sheet-rush-note" id="sheetRushNote"></div>
-        <button class="armory-strip" id="btnMapArmory" type="button"><span class="as-k">名劍</span><b id="mapArmoryName">조선 환도(環刀)</b><span class="as-arrow">무장 변경 ›</span></button>
+        <button class="armory-strip" id="btnMapArmory" type="button"><span class="as-k">무장</span><b id="mapArmoryName">조선 환도(環刀)</b><span class="as-arrow">무장 변경 ›</span></button>
         <div class="chips" id="chapterChips"></div>
         <div class="sheet-actions">
           <button class="btn primary" id="btnMapPlay">제1장 경기 입장</button>
@@ -269,6 +269,8 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
           <span class="posture-lb">균형(자세)</span>
           <div class="bar posture-bar" id="postureBar" role="progressbar" aria-label="적 균형(자세) 게이지"><i id="postureFill"></i></div>
         </div>
+        <!-- v13: 적 무기 계열 · 자세 상성 배지 -->
+        <div class="enemy-cls" id="enemyCls" role="status" aria-label="적 무기 계열과 자세 상성"><b id="enemyClsMark">刀</b><span id="enemyClsName">도검류</span><em id="enemyRel">평범</em></div>
       </div>
     </div>
 
@@ -282,6 +284,13 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
       </div>
       <div class="combo-badge" id="comboBadge">연격 ×0</div>
       <div class="chain-badge" id="chainBadge">쳐내기 연쇄 ×2</div>
+      <!-- v13: 자세 전환(수세·강공·신법) — 4분면 제스처와 별개인 좌측 소형 자세 바 · 적 무기 계열 상성 1줄 -->
+      <div class="stance-bar" id="stanceBar" role="group" aria-label="자세 전환 — 수세·강공·신법">
+        <button class="st-btn" type="button" data-stance="su" aria-pressed="false" aria-label="수세(守勢) — 가드 소모 −25% · 쳐내기 균형 +15% · 베기 −8%" title="수세(守勢) — 1"><b>守</b><span>수세</span></button>
+        <button class="st-btn" type="button" data-stance="gang" aria-pressed="false" aria-label="강공(強攻) — 베기 +12% · 가드 소모 +15% · 쳐내기 기 +3" title="강공(強攻) — 2"><b>攻</b><span>강공</span></button>
+        <button class="st-btn" type="button" data-stance="sin" aria-pressed="false" aria-label="신법(身法) — 회피 기 +4 · 간발 회피 +60ms · 베기 −5%" title="신법(身法) — 3"><b>身</b><span>신법</span></button>
+      </div>
+      <div class="stance-tip" id="stanceTip" role="status" aria-live="polite">자세 — 수세(守勢)</div>
     </div>
 
     <div class="hud-util">
@@ -303,7 +312,7 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
     <div class="overlay" id="pauseOverlay">
       <h3>일시정지</h3>
       <p>숨을 고르는 중 — 검을 놓지 말 것</p>
-      <p class="pause-guide">4분면 스와이프 = 쳐내기 / 베기 · 짧은 탭 = 회피 · 길게 누르기 = 막기<br>붉은 강타: 길게 누르다 타이밍에 떼기 = 파강(破剛)<br>제2장 충청: 예고가 멈칫하는 엇박자 페이크 — 멈칫 뒤에 온다<br>제3장 전라: 등패를 들면 베면 튕긴다 — 기다려 기습 반격 쳐내기 · 일섬·처형 일섬으로 뚫기<br>제4장 경상: 4연타 맹공 — 1~3타를 쳐내도 경직되지 않는다 · 네 번 연달아 쳐내면 맹공 돌파<br>제5장 강원: 가드 파괴 강타 — 막기로 버티면 가드 붕괴·기 손실 · 간발 회피(큰 반격 창)나 파강으로 흘려라<br>제6장 황해: 등패 수비 반격 — 방패를 든 자는 기다려 기습 반격을 쳐내라 · 보스 2페이즈 진입 시 力鬪(역투 · 힘겨루기) 연타<br>제7장 평안: 긴 리치 · 큰 원호 베기 — 마상월도의 원호 강타·가드 파괴는 막지 말고 회피·파강<br>제8장 함경: 전 방향 4연타 맹공 — 상·하·좌·우를 가리지 않는 맹공 · 최종 보스 서진혁은 3페이즈(力鬪 2회)</p>
+      <p class="pause-guide">4분면 스와이프 = 쳐내기 / 베기 · 짧은 탭 = 회피 · 길게 누르기 = 막기<br>붉은 강타: 길게 누르다 타이밍에 떼기 = 파강(破剛)<br>자세(수세·강공·신법): 적 무기 계열에 유리한 자세로 — 좌측 자세 바 또는 1·2·3 키<br>제2장 충청: 예고가 멈칫하는 엇박자 페이크 — 멈칫 뒤에 온다<br>제3장 전라: 등패를 들면 베면 튕긴다 — 기다려 기습 반격 쳐내기 · 일섬·처형 일섬으로 뚫기<br>제4장 경상: 4연타 맹공 — 1~3타를 쳐내도 경직되지 않는다 · 네 번 연달아 쳐내면 맹공 돌파<br>제5장 강원: 가드 파괴 강타 — 막기로 버티면 가드 붕괴·기 손실 · 간발 회피(큰 반격 창)나 파강으로 흘려라<br>제6장 황해: 등패 수비 반격 — 방패를 든 자는 기다려 기습 반격을 쳐내라 · 보스 2페이즈 진입 시 力鬪(역투 · 힘겨루기) 연타<br>제7장 평안: 긴 리치 · 큰 원호 베기 — 마상월도의 원호 강타·가드 파괴는 막지 말고 회피·파강<br>제8장 함경: 전 방향 4연타 맹공 — 상·하·좌·우를 가리지 않는 맹공 · 최종 보스 서진혁은 3페이즈(力鬪 2회)</p>
       <button class="btn quiet" id="btnInkPause">수묵 필터 — 끔</button>
       <button class="btn quiet" id="btnPauseSettings">설정 · 데이터 관리</button>
       <button class="btn primary" id="btnResume">계속하기</button>
@@ -353,6 +362,16 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
       </div>
       <div class="end-lines" id="endLines"></div>
       <div class="end-seal" id="endSeal" aria-label="백인 — 흰 칼날"><b>白刃</b><small>백인 · 흰 칼날</small></div>
+      <!-- v13: 엔딩 복장 — 고려 무장 갑옷(두정갑·간주형 투구)과 본국검 -->
+      <div class="end-armor" id="endArmor">
+        <img class="ea-art" id="endArmorArt" alt="고려 무장 갑옷 — 두정갑과 간주형 투구, 본국검" draggable="false">
+        <div class="ea-txt">
+          <span class="ea-kicker" id="endArmorKicker">고려 무장 · 高麗武裝</span>
+          <b class="ea-title" id="endArmorTitle">갑옷을 되찾다</b>
+          <span class="ea-cap" id="endArmorCaption">두정갑(頭釘甲) · 간주형 투구 · 본국검(本國劍)</span>
+          <p class="ea-line" id="endArmorLine"></p>
+        </div>
+      </div>
       <div class="end-sum" id="endSum"></div>
       <div class="end-stats" id="endStats"></div>
       <div class="end-btns" id="endBtns">
@@ -491,7 +510,7 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
           </div>
         </section>
 
-        <p class="sm-ver" id="setVersion">척준경: 백인 v12.7.2</p>
+        <p class="sm-ver" id="setVersion">척준경: 백인 v13.0</p>
       </div>
     </div>
   </div>
@@ -502,14 +521,14 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
     <div class="am-sheet" id="armorySheet">
       <div class="am-head">
         <div class="am-head-l">
-          <span class="am-kicker">武藝圖譜通志 · 名劍</span>
-          <h2 id="armoryTitle">무장 변경 — 명검(名劍)</h2>
+          <span class="am-kicker">武藝圖譜通志 · 무장(武裝) 5종</span>
+          <h2 id="armoryTitle">무장 변경 — 무장(武裝) 5종</h2>
         </div>
         <button class="icon-btn" id="btnArmoryClose" aria-label="무장 변경 닫기">✕</button>
       </div>
-      <p class="am-sub">출전 전 명검을 고르시오 — 검 모양·검결·소리까지 세 자루가 모두 다르다</p>
+      <p class="am-sub">출전 전 무장을 고르시오 — 복식·무기·능력치·고유 초식이 모두 다르다 (평정·두목 사냥으로 새 무장이 열린다)</p>
       <div class="am-list" id="armoryList"></div>
-      <div class="am-foot">고른 명검은 즉시 저장된다 · 고유 초식과 수치는 전투에 그대로 적용된다</div>
+      <div class="am-foot">고른 무장은 즉시 저장된다 · 능력치·패시브·고유 초식이 전투에 그대로 적용된다 · 갑옷 무장은 팔도 완결 또는 두목 사냥으로 열린다</div>
     </div>
   </div>
 
@@ -533,6 +552,7 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
 <script src="sprite-data-6.js"></script>
 <script src="sprite-data-7.js"></script>
 <script src="sprite-data-8.js"></script>
+<script src="sprite-data-9.js"></script>
 <script src="logic.js"></script>
 <script src="sfx-data.js"></script>
 <script src="combat.js"></script>

@@ -12,8 +12,11 @@
  * · v4 (2027-01-02): 쇼케이스 런타임(app.js·styles.css·data.js)도 cache:'no-store' 로 받아
  *   5:5 상세 패널·트레일러 자동재생 개편(v2.6)이 배포 즉시 적용되게 합니다.
  *   CACHE 이름을 arcade4-runtime-v4 로 올려 예전 캐시 항목은 activate 에서 지웁니다.
+ * · v5 (2027-01-02): 4종 메이저 업데이트(척준경: 백인 v13.0 · 마이쿠아 v23.0 · 밤의 서울 v37.0 · 코드 119 v4.1)
+ *   동기화 — 게임 HTML·쇼케이스 데이터가 배포 즉시 새 버전으로 열리도록 CACHE 이름을
+ *   arcade4-runtime-v5 로 올리고, 예전 캐시 항목은 activate 에서 지웁니다.
  */
-var CACHE = 'arcade4-runtime-v4';
+var CACHE = 'arcade4-runtime-v5';
 var MAX_CACHE_BYTES = 6 * 1024 * 1024;
 
 self.addEventListener('install', function () {

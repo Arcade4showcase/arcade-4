@@ -570,8 +570,12 @@
     bg: document.querySelector('#arena .bg'), bgFx: el('bgFx'),
     sheathCut: el('sheathCut'), scGlint: el('scGlint'),
     /* v11: 보스 칼날 대치 力鬪(역투 · 힘겨루기) UI · 주홍 破(파) 낱인 */
-    clashUi: el('clashUi'), clashFill: el('clashFill'), clashCount: el('clashCount'), clashHint: el('clashHint'), clashSeal: el('clashSeal')
+    clashUi: el('clashUi'), clashFill: el('clashFill'), clashCount: el('clashCount'), clashHint: el('clashHint'), clashSeal: el('clashSeal'),
+    /* v13: 자세 전환 바(수세·강공·신법) · 상성 1줄 · 적 무기 계열 배지 */
+    stanceBar: el('stanceBar'), stanceTip: el('stanceTip'), enemyCls: el('enemyCls'), enemyClsMark: el('enemyClsMark'), enemyClsName: el('enemyClsName'), enemyRel: el('enemyRel')
   };
+  var STANCE_EL = {};
+  if (D.stanceBar) Array.prototype.forEach.call(D.stanceBar.querySelectorAll('.st-btn'), function (b) { STANCE_EL[b.dataset.stance] = b; });
   var QUAD_EL = {};
   BK.QUADS.forEach(function (q) { QUAD_EL[q] = D.quadGuide ? D.quadGuide.querySelector('.q[data-q="' + q + '"]') : null; });
   var ctx = D.fx.getContext('2d');
@@ -2779,9 +2783,41 @@
   /* ---------------------------------------------------------------------
      HUD 갱신
      --------------------------------------------------------------------- */
+  /* v13: 자세·상성 HUD — 자세 버튼 3개(수세·강공·신법) · 적 무기 계열 · 상성 1줄 안내 */
+  function refreshStanceUi() {
+    if (!C.run) return;
+    var stanceId = BK.ensureStance(C.run);
+    var se = BK.stanceEffects(C.run, C.enemy);
+    var s = BK.STANCE_BY_ID[stanceId];
+    var cls = se.cls ? BK.weaponClassInfo(se.cls) : null;
+    var sig = stanceId + '|' + se.relation + '|' + (cls ? cls.id : '') + '|' + (C.enemy ? C.enemy.id : '');
+    if (sig === C.stanceSig) return;
+    C.stanceSig = sig;
+    BK.STANCE_IDS.forEach(function (id) {
+      var b = STANCE_EL[id]; if (!b) return;
+      var on = id === stanceId;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (D.stanceBar) D.stanceBar.setAttribute('data-stance', stanceId);
+    if (D.enemyCls) { D.enemyCls.dataset.cls = se.cls || ''; D.enemyCls.dataset.rel = se.relation; }
+    if (D.enemyClsMark) D.enemyClsMark.textContent = cls ? cls.mark : '';
+    if (D.enemyClsName) D.enemyClsName.textContent = cls ? cls.name : '';
+    if (D.enemyRel) {
+      D.enemyRel.textContent = se.relationMark + ' ' + se.relationName;
+      D.enemyRel.className = 'rel-' + se.relation;
+    }
+    if (D.stanceTip) {
+      D.stanceTip.innerHTML = '<b>' + s.mark + ' ' + s.name + '(' + s.hanja + ')</b> ' + s.short +
+        (cls ? ' <em class="st-vs rel-' + se.relation + '">· 적 ' + cls.mark + ' ' + cls.name + ' — ' + se.relationMark + ' ' + se.relationName + '</em>' : '');
+      D.stanceTip.dataset.stance = stanceId; D.stanceTip.dataset.rel = se.relation;
+    }
+  }
+
   function updateHud() {
     var st = C.run, e = C.enemy, m = C.mods;
     if (!st || !e) return;
+    refreshStanceUi();
     var hpPct = clamp(st.hp / st.maxHp * 100, 0, 100);
     D.hpFill.style.width = hpPct + '%';
     D.hpText.textContent = st.hp + ' / ' + st.maxHp;
@@ -3126,7 +3162,7 @@
     var evs = hit.events, swipes = [], dodges = [], releases = [], i;
     for (i = 0; i < evs.length; i++) {
       if (evs[i].kind === 'swipe') swipes.push(evs[i]);
-      else if (evs[i].kind === 'dodge') dodges.push({ dir: evs[i].dir, t: evs[i].t, timed: (hit.resolveAt - evs[i].t) <= BK.dodgeTimingOf(C.mods) });
+      else if (evs[i].kind === 'dodge') dodges.push({ dir: evs[i].dir, t: evs[i].t, timed: (hit.resolveAt - evs[i].t) <= BK.timedDodgeWindow(C.run, C.mods, C.enemy) });
       else if (evs[i].kind === 'release') releases.push(evs[i]);
     }
     var input = { kind: 'none', dir: null, timed: false };
@@ -3148,8 +3184,8 @@
       else if (C.blocking) input = { kind: 'block', dir: null };
       else if (swipes.length) { var ls = swipes[swipes.length - 1]; input = { kind: 'parry', dir: ls.dir, dx: ls.dx, dy: ls.dy }; }
     }
-    var atk = { dir: hit.dir, heavy: hit.heavy, crush: !!hit.crush, damage: hit.damage };
-    var res = BK.resolveIncoming(atk, input, C.run, C.mods, C.enemy.staggerMs);
+    var atk = { dir: hit.dir, heavy: hit.heavy, crush: !!hit.crush, damage: hit.damage, cls: BK.weaponClassOf(C.enemy) };
+    var res = BK.resolveIncoming(atk, input, C.run, C.mods, C.enemy.staggerMs, C.enemy);
     BK.applyDefense(C.run, res);
     C.lastOutcome = res;
     /* v12.7: 수련전 — 고정 패턴 8단계는 별도 흐름으로 받아낸다(본전 resolveHit 로직 무변) */
@@ -4830,6 +4866,9 @@
     }
     if (e.code === 'Escape' || e.code === 'KeyP') { if (C.paused) Combat.resume(); else Combat.pause(); e.preventDefault(); return; }
     if (C.paused) return;
+    /* v13: 자세 전환 — 1 수세 · 2 강공 · 3 신법 (숫자패드 포함) */
+    var stKey = { Digit1: 'su', Digit2: 'gang', Digit3: 'sin', Numpad1: 'su', Numpad2: 'gang', Numpad3: 'sin' }[e.code];
+    if (stKey) { if (!e.repeat) Combat.setStance(stKey); e.preventDefault(); return; }
     if (KEY_SWIPE[e.code]) { if (!e.repeat) onSwipe(KEY_SWIPE[e.code]); e.preventDefault(); return; }
     if (e.code === 'KeyA') { if (!e.repeat) onDodge('L'); e.preventDefault(); return; }
     if (e.code === 'KeyD') { if (!e.repeat) onDodge('R'); e.preventDefault(); return; }
@@ -4949,11 +4988,12 @@
     qiNow: function () { return C.run ? C.run.qi : 0; },
     start: function (run, stage, callbacks) {
       C.token++;
-      C.run = run; C.mods = BK.mods(run); C.stage = stage; C.callbacks = callbacks || {};
+      C.run = run; BK.ensureStance(run); C.mods = BK.mods(run); C.stage = stage; C.callbacks = callbacks || {};
       /* v11: 진행 중인 run 의 챕터(1 경기 · 2 충청 · 3 전라 · 4 경상 · 5 강원 · 6 황해) — 적·배경·배너·BGM 이 챕터를 따른다 */
       C.chapter = [1, 2, 3, 4, 5, 6, 7, 8].indexOf(Number(run && run.chapter)) >= 0 ? Number(run.chapter) : 1;
       BK.startStage(run);
       C.enemy = BK.makeEnemy(stage, C.chapter);
+      C.stanceSig = '';   /* v13: 전투마다 자세 HUD 새로 그림 */
       C.phase = 'intro'; C.gt = 0; C.lastTs = 0; C.freezeUntil = 0; C.blocking = false; C.paused = false;
       C.pattern = null; C.hit = null; C.lastPattern = null; C.forcedPattern = null; C.hitSeq = 0;
       C.lastSlashAt = -9999; C.lastGuardHit = -1e9; C.lastOutcome = null; C.pointer = null;
@@ -5515,6 +5555,31 @@
           sfx: (BK.WEAPON_SFX && BK.WEAPON_SFX[currentWeaponId()]) ? JSON.parse(JSON.stringify(BK.WEAPON_SFX[currentWeaponId()])) : null,
           art: (BK.WEAPON_ART ? Object.keys(BK.WEAPON_ART).map(function (k) { var f = BK.weaponArtFile(k); return { id: k, file: f, bundled: !!(window.BK_SPRITE_DATA && window.BK_SPRITE_DATA[f]) }; }) : [])
         },
+        /* v13: 자세·상성 스냅샷 */
+        v13: {
+          stance: (function () {
+            if (!C.run) return null;
+            var se = BK.stanceEffects(C.run, C.enemy);
+            return { id: se.stance, mark: se.mark, name: se.name, cls: se.cls, relation: se.relation, relationMark: se.relationMark, relationName: se.relationName,
+              slashMult: se.slashMult, postureMult: se.postureMult, guardCostMult: se.guardCostMult, dmgTakenMult: se.dmgTakenMult,
+              timedDodgeBonusMs: se.timedDodgeBonusMs, dodgeQiFlat: se.dodgeQiFlat, parryQiFlat: se.parryQiFlat,
+              switches: (C.run.fp && C.run.fp.stanceSwitches) || 0, advHits: (C.run.fp && C.run.fp.advHits) || 0, disHits: (C.run.fp && C.run.fp.disHits) || 0,
+              last: C.lastStance ? Object.assign({}, C.lastStance) : null };
+          })(),
+          buttons: (function () {
+            var o = {};
+            BK.STANCE_IDS.forEach(function (id) {
+              var b = STANCE_EL[id];
+              o[id] = b ? { on: b.classList.contains('on'), pressed: b.getAttribute('aria-pressed'), rect: (function () { var r = b.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; })() } : null;
+            });
+            return o;
+          })(),
+          tip: D.stanceTip ? D.stanceTip.textContent : '',
+          tipRect: D.stanceTip ? (function () { var r = D.stanceTip.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; })() : null,
+          enemyCls: D.enemyCls ? { mark: D.enemyClsMark ? D.enemyClsMark.textContent : '', name: D.enemyClsName ? D.enemyClsName.textContent : '', rel: D.enemyRel ? D.enemyRel.textContent : '', cls: D.enemyCls.dataset.cls || '', relation: D.enemyCls.dataset.rel || '' } : null,
+          barRect: D.stanceBar ? (function () { var r = D.stanceBar.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; })() : null,
+          version: BK.V13 || ''
+        },
         trails: C.trails.length, parts: C.parts.length,
         /* v12.6.3: 첫 체험 튜토리얼 — 공격 기회·기(氣) 100% 스냅샷 */
         v1263: {
@@ -5551,6 +5616,23 @@
     },
     /* 테스트 훅: 다음 공격 패턴을 지정 (id 또는 name) */
     debugForcePattern: function (idOrName) { C.forcedPattern = idOrName; },
+    /* v13: 자세 전환 — UI 버튼·키(1·2·3)에서 호출. 전투 중이 아니면 막힌다 */
+    setStance: function (id) {
+      if (!C.active || !C.run || !BK.STANCE_BY_ID[id]) return { ok: false, changed: false, stance: C.run ? C.run.stance : null };
+      if (C.paused) return { ok: false, changed: false, stance: C.run.stance };
+      var r = BK.setStance(C.run, id);
+      if (r.changed) {
+        var s = BK.STANCE_BY_ID[id];
+        Sfx.tap(); vibrate(12);
+        if (C.active && C.enemy) fbPopup('자세 — ' + s.mark + ' ' + s.name + '(' + s.hanja + ')', 'gold small');
+        C.lastStance = { stance: id, prev: r.prev, at: Math.round(C.gt) };
+        C.stanceSwitches = (C.stanceSwitches || 0) + 1;
+        if (C.phase === 'idle') defaultHint();
+      }
+      refreshStanceUi();
+      return r;
+    },
+    debugSetStance: function (id) { return Combat.setStance(id); },
     /* v12.6.2: 건너뛰기 직후 체험 예고 슬로우 즉시 해제 */
     tutRelease: function () { C.tutSlow = false; },
     debugSetQi: function (v) { if (C.run) { C.run.qi = clamp(v, 0, 100); updateHud(); } },
@@ -5645,6 +5727,13 @@
   D.btnYangtang.addEventListener('pointerdown', function (e) { e.preventDefault(); tryYangtang(); });
   D.btnExec.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); tryExecution(); });
   D.btnExec.addEventListener('click', function (e) { e.preventDefault(); tryExecution(); });
+  /* v13: 자세 바 버튼(수세·강공·신법) — 탭으로 즉시 전환 */
+  if (D.stanceBar) D.stanceBar.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.st-btn') : null;
+    if (!b) return;
+    e.preventDefault();
+    Combat.setStance(b.dataset.stance);
+  });
 
   window.addEventListener('resize', function () {
     if (!C.active) return;

@@ -1031,7 +1031,7 @@
   function verPct(v) { var n = Number(v); return isFinite(n) ? Math.round(Math.min(1, Math.max(0, n)) * 100) : 100; }
 
   function versionUI() {
-    var v = BK.V1272 || BK.V1271 || BK.V127 || BK.V1263 || BK.V1262 || BK.V1261 || BK.V126 || 'v12.7.2';
+    var v = BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || BK.V1263 || BK.V1262 || BK.V1261 || BK.V126 || 'v13.0';
     if (el('titleVerNum')) el('titleVerNum').textContent = v;
     if (el('titleVer')) el('titleVer').setAttribute('aria-label', '게임 버전 ' + v);
     if (el('setVersion')) el('setVersion').textContent = '척준경: 백인 ' + v;
@@ -1061,7 +1061,7 @@
     return '<div class="sm-sum-box"><span>팔도 평정</span><b>' + s.cleared + ' / ' + s.totalChapters + '도</b></div>' +
       '<div class="sm-sum-box"><span>악인 약점 도감</span><b>' + s.codex + ' / ' + s.codexTotal + '</b></div>' +
       '<div class="sm-sum-box"><span>악인 처단 누계</span><b>' + s.kills + '인</b></div>' +
-      '<div class="sm-sum-box"><span>명검</span><b>' + s.weapons + ' / ' + s.weaponsTotal + '</b></div>' +
+      '<div class="sm-sum-box"><span>무장</span><b>' + (s.warriors == null ? s.weapons : s.warriors) + ' / ' + (s.warriorsTotal == null ? s.weaponsTotal : s.warriorsTotal) + '</b></div>' +
       '<div class="sm-sum-box"><span>출전 / 평정</span><b>' + s.plays + ' / ' + s.clears + '판</b></div>' +
       '<div class="sm-sum-box"><span>' + (s.hasRun ? '이어 할 여정' : '진행 중인 여정') + '</span><b>' +
         (s.hasRun ? ('제' + s.runChapter + '장 ' + s.runStage + '/6') : '없음') + '</b></div>';
@@ -1430,7 +1430,7 @@
     ids.forEach(function (id, n) {
       var w = BK.bladeById(id);
       setTimeout(function () {
-        showToast('<span class="t-seal">' + w.mark + '</span><span><b>새 명검 해금!</b> ' + w.name + '(' + w.hanja + ') — 무장 변경에서 장착할 수 있다</span>');
+        showToast('<span class="t-seal">' + w.mark + '</span><span><b>새 무장 해금!</b> ' + w.name + '(' + w.hanja + ') — 무장 변경에서 장착할 수 있다</span>');
       }, n * 350);
     });
   }
@@ -1444,7 +1444,9 @@
     var wrap = el('armoryList');
     if (!wrap) return;
     wrap.innerHTML = '';
-    BK.BLADES.forEach(function (w) {
+    /* v13: 무장 5종 — 기존 명검 3종(유랑 선비) + 관군 무관(제독검) + 고려 무장(두정갑·본국검) */
+    var LIST = BK.WARRIORS || BK.BLADES;
+    LIST.forEach(function (w) {
       var st = BK.weaponUnlockState(w.id, rec);
       var equipped = cur === w.id;
       var card = document.createElement('button');
@@ -1469,14 +1471,16 @@
       var base = BK.bladeById(cur);
       var cmp = (!equipped && base && BK.bladeCompare) ? BK.bladeCompare(w.id, base.id) : null;
       var cmpHtml = (cmp && cmp.summary) ? '<span class="am-compare"><em>vs ' + base.name + '</em> ' + cmp.summary + '</span>' : '';
+      var gear = w.outfitShort || '유랑 선비';
       card.innerHTML =
         '<span class="am-visual">' +
-          '<img class="am-art" src="' + BK.weaponArtURL(w.id) + '" alt="' + w.name + ' 일러스트" draggable="false">' +
+          '<img class="am-art" src="' + BK.weaponArtURL(w.id) + '" alt="' + w.name + (w.outfitShort ? ' 초상' : ' 일러스트') + '" draggable="false">' +
           '<span class="am-mark">' + w.mark + '</span>' +
           (equipped ? '<span class="am-now">현재 장착</span>' : '') +
         '</span>' +
         '<span class="am-info">' +
           '<span class="am-head-row"><span class="am-name">' + w.name + ' <em>' + w.hanja + '</em></span><span class="am-role">' + w.role + '</span></span>' +
+          '<span class="am-gear">' + gear + '</span>' +
           '<span class="am-chips">' + w.chips.map(chipHtml).join('') + '</span>' +
           cmpHtml +
           '<span class="am-unique"><b>고유 초식 · <em>' + w.unique.name + '</em></b><span>' + w.unique.desc + '</span></span>' +
@@ -1539,6 +1543,7 @@
     Sfx.unlock();
     var run = BK.newRun(BK.enemyChapter(bp.pool[0]));
     run.weapon = currentBlade().id;
+    BK.ensureStance(run);   /* v13: 자세 기본 수세 */
     run.rush = BK.newBossRush(bp.pool, bp.trial);
     run.chapter = BK.enemyChapter(bp.pool[0]);
     run.stage = BK.STAGES_PER_CHAPTER;
@@ -1562,6 +1567,7 @@
     var chn = [1, 2, 3, 4, 5, 6, 7, 8].indexOf(Number(chapter)) >= 0 ? Number(chapter) : 1;
     S.save.run = BK.newRun(chn);
     S.save.run.weapon = currentBlade().id;
+    BK.ensureStance(S.save.run);   /* v13: 자세 기본 수세 */
     records().plays = (records().plays || 0) + 1;
     persist();
     /* v11.5: 스테이지 입장 전 첫 초식 선택 — 장마다 6장(1/6 입장 전 + 1~5 처단 뒤)을 고르므로
@@ -1574,6 +1580,7 @@
     if (S.save.run && !BK.BLADE_BY_ID[S.save.run.weapon]) S.save.run.weapon = currentBlade().id;
     var st = BK.sanitizeRun(S.save.run);
     S.save.run = st;
+    BK.ensureStance(S.save.run);   /* v13: 예전 세이브(자세 없음)는 수세로 */
     /* v11.5: 입장 전 첫 초식 화면에서 앱을 닫은 세이브(1/6 · 초식 0장)는 이어 하기에서도 첫 초식 선택부터 */
     if (st.stage <= 1 && (!st.perks || Object.keys(st.perks).length === 0)) { openPerk(null, true); return; }
     enterBattle(st.stage);
@@ -1775,7 +1782,9 @@
     /* v11.5: 6 / 6 보스 처단 — 초식은 입장 전에 여섯 장을 모두 골랐으므로 선택 없이 바로 평정 결과로 */
     if (S.save.run && S.save.run.stage >= BK.STAGES_PER_CHAPTER) {
       finishRunChapter(BK.finishStage(S.save.run, BK.mods(S.save.run)));
-      showUnlockToasts(newly);
+      /* v13: 팔도 완결 엔딩에서는 복장 컷('갑옷을 되찾다')이 고려 무장 해금을 대신 알린다 — 해금 토스트가 엔딩을 가리지 않게 */
+      if (S.screen === 'ending') { S.lastUnlocks = []; return; }
+      showUnlockToasts(S.lastUnlocks && S.lastUnlocks.length ? S.lastUnlocks : newly);
       return;
     }
     openPerk(stats);
@@ -1803,6 +1812,9 @@
       return;
     }
     var res = BK.bossRushComplete(rec, rush);
+    /* v13: 두목 사냥 완주 기록으로 열리는 무장(고려 무장)은 완주 처리 뒤에 다시 확인한다 */
+    var nw2 = BK.syncWeaponUnlocks(rec);
+    if (nw2.length) { newly = newly.concat(nw2); S.lastUnlocks = newly.slice(); }
     var pool = rush.pool.slice();
     var trial = !!rush.trial;
     var rfp = run.fp, ract = BK.activeSynergies(run);
@@ -2001,7 +2013,7 @@
       '<div class="pb-st"><span>기(氣)</span><b>' + Math.round(run.qi) + '%</b></div>' +
       '</div>';
     box.innerHTML =
-      '<button class="armory-strip" id="btnPerkArmory" type="button"><span class="as-k">名劍</span><b>' + wp.name + '(' + wp.hanja + ') · ' + wp.unique.name + '(' + wp.unique.hanja + ')</b><span class="as-arrow">무장 변경 ›</span></button>' +
+      '<button class="armory-strip" id="btnPerkArmory" type="button"><span class="as-k">무장</span><b>' + (wp.outfitShort ? wp.outfitShort + ' · ' : '') + wp.name + '(' + wp.hanja + ') · ' + wp.unique.name + '(' + wp.unique.hanja + ')</b><span class="as-arrow">무장 변경 ›</span></button>' +
       synergyBoardHtml(run) +
       '<div class="pb-title">현재 보유 초식 <small>' + owned.length + ' / ' + BK.PERKS.length + '</small></div>' +
       '<div class="pb-chips" id="perkOwned">' + chips + '</div>' + stat;
@@ -2018,6 +2030,9 @@
     var ch = BK.chapter(run.chapter || 1) || BK.chapter(1);
     rec.chapterClear[ch.n] = true;
     rec.chapterClear[ch.id] = true;
+    /* v13: 평정으로 열리는 무장(제독검·고려 무장)을 평정 기록 직후에 확인한다 */
+    var newW = BK.syncWeaponUnlocks(rec);
+    if (newW.length) S.lastUnlocks = (S.lastUnlocks || []).concat(newW);
     /* v12: 팔도 완결 엔딩 — 제8장 함경 최종 보스 처단 + 팔도 8도 전 평정이면 수묵 스크롤 엔딩 컷 */
     if (ch.n === BK.CHAPTERS.length && BK.endingUnlocked(rec)) {
       BK.recordEnding(rec);
@@ -2078,7 +2093,9 @@
       : '없음';
     var foot = '최고 연쇄 <b>×' + rep.maxChain + '</b><span class="rf-sep">·</span>최고 연격 <b>×' + rep.maxCombo + '</b>' +
       (rep.clashWins > 0 ? '<span class="rf-sep">·</span>역투(力鬪) 승리 <b>' + rep.clashWins + '회</b>' : '') +
-      '<br>비기(秘技) — <b>' + synTxt + '</b>';
+      '<br>비기(秘技) — <b>' + synTxt + '</b>' +
+      /* v13: 자세·상성 요약 — 자세 전환·상성 우위 타격이 있을 때만 */
+      ((rep.stanceSwitches > 0 || rep.advHits > 0) ? '<br>자세 전환 <b>' + (rep.stanceSwitches || 0) + '회</b><span class="rf-sep">·</span>상성 우위 <b>' + (rep.advHits || 0) + '회</b>' + ((rep.disHits || 0) > 0 ? '<span class="rf-sep">·</span>불리 <b>' + rep.disHits + '회</b>' : '') : '');
     return '<div class="rf-head"><b>이번 판 화력 리포트</b><span>가한 피해<b>' + rep.total + '</b></span></div>' +
       '<div class="rf-bars">' + rows + '</div>' +
       '<div class="rf-foot">' + foot + '</div>';
@@ -2166,6 +2183,16 @@
       return '<div class="es-box" data-k="' + r.key + '"><span>' + r.label + '</span><b>' + r.value + '</b></div>';
     }).join('');
     el('endNote').textContent = E.NEXT_NOTE;
+    /* v13: 팔도 완결 엔딩 복장 — 고려 무장 갑옷(두정갑·간주형 투구)과 본국검 */
+    var EA = BK.ENDING_ARMOR || null;
+    if (EA && el('endArmor')) {
+      var eaArt = el('endArmorArt');
+      if (eaArt) { eaArt.setAttribute('src', BK.weaponArtURL('goryeo')); eaArt.alt = '고려 무장 갑옷 — 두정갑(頭釘甲)과 간주형 투구, 본국검(本國劍)'; }
+      if (el('endArmorKicker')) el('endArmorKicker').textContent = EA.KICKER;
+      if (el('endArmorTitle')) el('endArmorTitle').textContent = EA.TITLE;
+      if (el('endArmorCaption')) el('endArmorCaption').textContent = EA.CAPTION;
+      if (el('endArmorLine')) el('endArmorLine').textContent = EA.LINE;
+    }
     S.lastEnding = { at: Date.now(), summary: sum };
     var sc = el('endScroll');
     if (sc) { sc.classList.remove('play'); void sc.offsetWidth; sc.classList.add('play'); }
@@ -2401,8 +2428,11 @@
           }
           var cd = BK.CODEX[e.id];
           var pat = BK.codexPatterns(e.id);
+          var cs = BK.codexStanceLine ? BK.codexStanceLine(e.id) : null;
           var rows = '';
           rows += '<div class="cx-row"><em>무기</em><span>' + (e.boss ? '★ ' : '') + e.weapon + ' · ' + e.title + '</span></div>';
+          /* v13: 무기 계열과 자세 상성(유리·불리) — 1회 처단 시 공개 */
+          if (cs) rows += '<div class="cx-row cx-stance" data-cls="' + cs.cls + '"><em>계열 상성</em><span>' + cs.line + '</span></div>';
           rows += '<div class="cx-row"><em>복식 고증</em><span>' + BK.codexCloth(e.id) + '</span></div>';
           rows += '<div class="cx-row"><em>주의 패턴</em><span>' + cd.caution + '</span></div>';
           if (tier >= 2) {
@@ -2570,7 +2600,7 @@
     bgm: function () { return Bgm.state(); },
     sfx: function () { return Sfx.state ? Sfx.state() : null; },   /* v5.1: SFX v5 6종 디코드·게인·재생 기록 스냅샷 */
     /* v12.6: 설정 창·데이터 관리 검수 훅 */
-    version: function () { return BK.V1272 || BK.V1271 || BK.V127 || ''; },
+    version: function () { return BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || ''; },
     /* v12.7: 고정 패턴 8단계 수련전 검수 훅 */
     practice: function () {
       var R = function (n) { if (!n) return null; var r = n.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };
@@ -2581,7 +2611,7 @@
       return {
         on: PR.on, step: PR.step, key: PR.key, lastEvent: PR.lastEvent, mode: PR.mode, pending: PR.pending,
         state: JSON.parse(JSON.stringify(PR.state)), stored: raw,
-        run: PR.run ? { hp: PR.run.hp, maxHp: PR.run.maxHp, qi: PR.run.qi, yangtang: PR.run.yangtang, weapon: PR.run.weapon, practice: !!PR.run.practice } : null,
+        run: PR.run ? { hp: PR.run.hp, maxHp: PR.run.maxHp, qi: PR.run.qi, yangtang: PR.run.yangtang, weapon: PR.run.weapon, stance: PR.run.stance || null, practice: !!PR.run.practice } : null,
         skip: { visible: vis(sk), text: sk ? sk.textContent.trim() : '', rect: R(sk), compact: !!(sk && sk.classList.contains('compact')) },
         spot: { on: !!(spot && spot.classList.contains('on') && vis(spot)), rect: R(spot), pad: TUT.spotPad, custom: !!TUT.spotRect,
           target: TUT.spotTarget ? (TUT.spotTarget.id || TUT.spotTarget.className || '') : (TUT.spotRect ? 'union' : '') },
@@ -2664,6 +2694,17 @@
         offers: S.offers.slice(),
         /* v5 */
         armoryOpen: !!(el('armoryModal') && el('armoryModal').classList.contains('on')),
+        /* v13: 무장 5종 카드 스냅샷(무장 변경 모달) */
+        armory: el('armoryList') ? Array.prototype.map.call(el('armoryList').querySelectorAll('.am-card'), function (c) {
+          return { id: c.dataset.weapon, unlocked: c.dataset.unlocked === '1', equipped: c.classList.contains('equipped'), disabled: !!c.disabled,
+            name: c.querySelector('.am-name') ? c.querySelector('.am-name').textContent.trim() : '', role: c.querySelector('.am-role') ? c.querySelector('.am-role').textContent : '',
+            gear: c.querySelector('.am-gear') ? c.querySelector('.am-gear').textContent : '', chips: Array.prototype.map.call(c.querySelectorAll('.am-chips i'), function (i) { return i.textContent.replace(/\s+/g, ' ').trim(); }),
+            unique: c.querySelector('.am-unique') ? c.querySelector('.am-unique').textContent.replace(/\s+/g, ' ').trim() : '',
+            prog: c.querySelector('.am-prog') ? c.querySelector('.am-prog').textContent : '', state: c.querySelector('.am-cta') ? c.querySelector('.am-cta').textContent : '',
+            artOk: !!(c.querySelector('.am-art') && c.querySelector('.am-art').complete && c.querySelector('.am-art').naturalWidth > 0), artW: c.querySelector('.am-art') ? c.querySelector('.am-art').naturalWidth : 0 };
+        }) : [],
+        titleWeapon: el('titleWeapon') ? { id: el('titleWeapon').dataset.weapon || '', name: el('titleWeaponName') ? el('titleWeaponName').textContent : '', role: el('titleWeaponRole') ? el('titleWeaponRole').textContent : '', artOk: !!(el('titleWeaponArt') && el('titleWeaponArt').complete && el('titleWeaponArt').naturalWidth > 0) } : null,
+        mapArmoryName: el('mapArmoryName') ? el('mapArmoryName').textContent : '',
         titleRun: { mode: titleRunMode, label: el('runContinueInfo') ? el('runContinueInfo').textContent : '' },
         recTab: S.recTab,
         recOpen: { main: S.recOpen.main, codex: S.recOpen.codex },
@@ -2712,6 +2753,8 @@
           hanja: el('endHanja') ? el('endHanja').textContent : '',
           seal: el('endSeal') ? el('endSeal').textContent : '',
           lines: el('endLines') ? Array.prototype.map.call(el('endLines').children, function (p) { return p.textContent; }) : [],
+          /* v13: 엔딩 복장 — 고려 무장 갑옷 */
+          armor: el('endArmor') ? { shown: getComputedStyle(el('endArmor')).display !== 'none', kicker: el('endArmorKicker') ? el('endArmorKicker').textContent : '', title: el('endArmorTitle') ? el('endArmorTitle').textContent : '', caption: el('endArmorCaption') ? el('endArmorCaption').textContent : '', line: el('endArmorLine') ? el('endArmorLine').textContent : '', artOk: !!(el('endArmorArt') && el('endArmorArt').complete && el('endArmorArt').naturalWidth > 0) } : null,
           sum: el('endSum') ? el('endSum').textContent : '',
           boxes: el('endStats') ? Array.prototype.map.call(el('endStats').children, function (b) { return { k: b.getAttribute('data-k'), label: b.children[0].textContent, value: b.children[1].textContent }; }) : [],
           btns: el('endBtns') ? Array.prototype.map.call(el('endBtns').children, function (b) { return b.textContent; }) : [],
