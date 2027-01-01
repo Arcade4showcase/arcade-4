@@ -2,7 +2,13 @@
    ARCADE 4 SHOWCASE — 인게임 전체화면 런처 (GitHub Pages 전용)
    플레이 버튼 → 같은 주소 위에 #game-stage(전체 화면 오버레이) + iframe 실행
    · 동일 출처라 localStorage는 games/<slug>/ 직접 접속과 그대로 공유됩니다.
-   · 전체화면 API가 막힌 브라우저(iOS Safari·카톡 인앱)에서도 100dvh로 꽉 찹니다.
+   · 플레이 중 화면에 상시 남는 컨트롤 칩·손잡이·버튼이 없습니다(가림 0px²).
+     복귀는 브라우저 뒤로가기(popstate) · Esc. 열릴 때만 하단 중앙에 1회성 안내
+     토스트를 1.6초 보여 주고 완전히 숨깁니다(pointer-events:none).
+   · 초장신 세로 화면(orientation: portrait & 높이/너비 > 2.25 — Z Fold7 커버 ~22:9 등)에서만
+     iframe을 19.8:9로 상하 가운데 정렬해 위아래 HUD가 끝으로 벌어지지 않게 보정합니다.
+     일반 폰(390×844 · 360×800 · 412×915), 펼친 폴더블(728×656), 가로 모드, PC는
+     100vw × 100dvh 그대로 꽉 찬 전체화면입니다.
    ========================================================================== */
 
 html.stage-open,
@@ -16,16 +22,26 @@ html.stage-open body {
   inset: 0;
   z-index: 9999;
   display: none;
+  align-items: center;
+  justify-content: center;
   width: 100vw;
   height: 100vh;
   height: 100dvh;
-  background: #000;
+  overflow: hidden;
+  background: #090b10;
   overscroll-behavior: contain;
   isolation: isolate;
 }
 
 .game-stage.is-open {
-  display: block;
+  display: flex;
+}
+
+.stage-shell {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 100%;
 }
 
 .game-frame {
@@ -37,146 +53,87 @@ html.stage-open body {
   touch-action: manipulation;
 }
 
-/* ---- 우상단 컨트롤 칩: 전체화면 토글 + 닫기 ---- */
+/* ---- 초장신 세로 화면 비율 자동 보정 (Z Fold7 커버 ~22:9 등) ----------------
+   stage.js 가 orientation:portrait & 높이/너비 > 2.25 일 때만 .is-tall 을 붙인다.
+   --stage-ratio = 1.98 (≈ 19.8:9, stage.js 의 BALANCED_RATIO 와 같은 값). */
 
-.stage-chip {
-  position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 6px);
-  right: calc(env(safe-area-inset-right, 0px) + 6px);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 13px;
-  border: 1px solid rgba(233, 220, 192, 0.22);
-  background: rgba(10, 12, 18, 0.62);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-  opacity: 0.94;
-  transform-origin: top right;
-  transition: opacity 0.45s ease, transform 0.45s ease;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+.game-stage.is-tall .stage-shell {
+  height: min(100vh, calc(100vw * 1.98));
+  height: min(100dvh, calc(100vw * var(--stage-ratio, 1.98)));
+  box-shadow:
+    0 -28px 36px -10px rgba(9, 11, 16, 0.92),
+    0 28px 36px -10px rgba(9, 11, 16, 0.92);
 }
 
-/* 3.2초 뒤에는 칩이 접혀서 오른쪽 먼지의 작은 손잡이만 남는다(게임 HUD를 가리지 않게) */
-.game-stage.is-min .stage-chip {
+/* 상하 레터박스: #090b10 바탕 위에 게임별 은은한 틴트를 얹은 부드러운 다크 비네트 */
+.game-stage.is-tall {
+  background:
+    radial-gradient(125% 46% at 50% 0%, var(--stage-tint-top, rgba(216, 180, 106, 0.1)), rgba(9, 11, 16, 0) 72%),
+    radial-gradient(125% 46% at 50% 100%, var(--stage-tint-bottom, rgba(216, 180, 106, 0.08)), rgba(9, 11, 16, 0) 72%),
+    #090b10;
+}
+
+.game-stage[data-game="baekin"] {
+  --stage-tint-top: rgba(214, 168, 92, 0.16);
+  --stage-tint-bottom: rgba(126, 86, 44, 0.18);
+}
+
+.game-stage[data-game="myqua"] {
+  --stage-tint-top: rgba(64, 142, 152, 0.15);
+  --stage-tint-bottom: rgba(28, 78, 92, 0.2);
+}
+
+.game-stage[data-game="seoul"] {
+  --stage-tint-top: rgba(96, 92, 178, 0.15);
+  --stage-tint-bottom: rgba(56, 44, 104, 0.2);
+}
+
+.game-stage[data-game="119"] {
+  --stage-tint-top: rgba(74, 112, 168, 0.14);
+  --stage-tint-bottom: rgba(150, 60, 54, 0.16);
+}
+
+/* ---- 1회성 안내 토스트: 런처가 열릴 때만 1.6초, 화면 터치를 막지 않음 ---- */
+
+.stage-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  z-index: 2;
+  display: none;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 5px 13px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(233, 220, 192, 0.16);
+  border-radius: 999px;
+  background: rgba(9, 11, 16, 0.58);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  color: rgba(244, 238, 226, 0.86);
+  font: 500 12px/1.35 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+    "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
   opacity: 0;
-  pointer-events: none;
-  transform: scale(0.88);
+  transition: opacity 0.24s ease;
 }
 
-.stage-handle {
-  position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
-  right: 0;
-  z-index: 2;
-  display: none;
-  place-items: center;
-  width: 24px;
-  height: 48px;
-  margin: 0;
-  padding: 0;
-  border: 1px solid rgba(233, 220, 192, 0.22);
-  border-right: 0;
-  border-radius: 12px 0 0 12px;
-  background: rgba(10, 12, 18, 0.55);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  color: #f1e9d8;
-  opacity: 0.55;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.2s ease, background 0.2s ease;
+.stage-toast.is-show {
+  opacity: 1;
 }
 
-.game-stage.is-min .stage-handle {
-  display: grid;
+.stage-toast.is-hide {
+  opacity: 0;
 }
 
-.stage-handle:active,
-.stage-handle:hover {
-  opacity: 0.95;
-  background: rgba(10, 12, 18, 0.8);
-}
-
-.stage-handle:focus-visible {
-  outline: 2px solid #d8b46a;
-  outline-offset: -2px;
-}
-
-.stage-handle svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.stage-btn {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: #f1e9d8;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition: background 0.18s ease;
-}
-
-.stage-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.stage-btn:active {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.stage-btn:focus-visible {
-  outline: 2px solid #d8b46a;
-  outline-offset: -2px;
-}
-
-.stage-btn svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.stage-btn .ic-fs-exit {
-  display: none;
-}
-
-.game-stage.is-fs .stage-btn .ic-fs-enter {
-  display: none;
-}
-
-.game-stage.is-fs .stage-btn .ic-fs-exit {
-  display: block;
-}
-
-/* 전체화면 API가 없는 브라우저(iOS Safari 등)에서는 전체화면 버튼을 숨긴다 */
-.game-stage.no-fs #stage-fs {
-  display: none;
-}
-
-.stage-btn-close {
-  color: #f3dcc8;
+@media (prefers-reduced-motion: reduce) {
+  .stage-toast {
+    transition: none;
+  }
 }

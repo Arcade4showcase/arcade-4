@@ -4,7 +4,14 @@
  * 열고 게임을 <iframe src="games/<slug>/">로 실행합니다.
  *  - 버튼의 href 는 그대로 두므로 우클릭·새 탭·길게 누르기·직접 주소(games/<slug>/)는 원래대로 동작합니다.
  *  - 오버레이와 게임이 같은 출처라 localStorage는 직접 접속과 100% 공유됩니다.
- *  - stage.requestFullscreen()을 사용자 제스처 안에서 시도하고, 막히면(iOS Safari·카톡 인앱)
+ *  - 플레이 중 화면에 남는 컨트롤 칩·손잡이·버튼은 없습니다(가림 0px²).
+ *      복귀 = 브라우저 뒤로가기(popstate) · Esc(게임 iframe 밖, 런처 포커스일 때).
+ *      열릴 때만 하단 중앙에 "뒤로가기로 쇼케이스 복귀" 토스트를 1.6초 보여 주고 완전히 숨깁니다.
+ *      (게임 안쪽의 Esc 는 게임 자체 기능 — 설정 닫기·일시정지 — 을 그대로 둡니다.)
+ *  - 초장신 세로 화면(orientation:portrait & 높이/너비 > 2.25 — Z Fold7 커버 ~22:9 등)에서만
+ *    iframe 을 19.8:9로 상하 가운데 정렬해 보정합니다. 일반 폰·펼친 폴더블·가로·PC 는
+ *    100vw × 100dvh 꽉 찬 전체화면 그대로입니다.
+ *  - stage.requestFullscreen()은 사용자 제스처 안에서 시도하고, 막히면(iOS Safari·카톡 인앱)
  *    오류 없이 100dvh 오버레이로 그대로 띄웁니다.
  *  - history.pushState(?play=<id>) → 뒤로가기(popstate)로 게임을 닫고 쇼케이스로 복귀합니다.
  */
@@ -24,7 +31,12 @@
     '119': '코드 119 : 골든타임'
   };
   var PARAM = 'play';
-  var DIM_MS = 3200;
+
+  var TALL_RATIO = 2.25;      /* 세로 화면 높이/너비가 이보다 크면 비율 보정 (Z Fold7 커버 2.33~2.35, 390×900 2.31) */
+  var BALANCED_RATIO = 1.98;  /* 보정 시 iframe 높이/너비 (≈ 19.8:9 — 412×968: 412×1.98 = 815.8px) */
+  var TOAST_TEXT = '뒤로가기로 쇼케이스 복귀';
+  var TOAST_MS = 1600;        /* 보여 주는 시간 */
+  var TOAST_FADE_MS = 260;    /* 사라지는 페이드 뒤 display:none 까지 */
 
   var canFs = false;
   try {
@@ -34,21 +46,14 @@
   }
 
   var stage = null;
+  var shell = null;
   var frame = null;
-  var chip = null;
-  var btnFs = null;
-  var btnClose = null;
-  var dimTimer = null;
+  var toast = null;
+  var toastTimer = null;
+  var toastHideTimer = null;
   var currentId = null;
   var lastFocus = null;
-
-  var ICON_FS =
-    '<svg class="ic-fs-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' +
-    '<svg class="ic-fs-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
-  var ICON_X =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  var ICON_LEFT =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>';
+  var closing = false;
 
   function gameName(id) {
     var list = (window.ARCADE_DATA && window.ARCADE_DATA.games) || [];
@@ -84,13 +89,63 @@
     } catch (e) {}
   }
 
-  function wakeChip() {
-    if (!stage || !chip) return;
-    stage.classList.remove('is-min');
-    if (dimTimer) clearTimeout(dimTimer);
-    dimTimer = setTimeout(function () {
-      if (isOpen() && stage) stage.classList.add('is-min');
-    }, DIM_MS);
+  /* ---- 초장신 세로 화면 판정: orientation:portrait & 높이/너비 > 2.25 ---- */
+
+  function isPortrait(w, h) {
+    try {
+      return window.matchMedia('(orientation: portrait)').matches;
+    } catch (e) {
+      return h >= w;
+    }
+  }
+
+  function applyFit() {
+    if (!stage) return;
+    var w = window.innerWidth || document.documentElement.clientWidth || 0;
+    var h = window.innerHeight || document.documentElement.clientHeight || 0;
+    var tall = w > 0 && h > 0 && isPortrait(w, h) && (h / w) > TALL_RATIO;
+    stage.classList.toggle('is-tall', tall);
+  }
+
+  /* ---- 1회성 안내 토스트 ---- */
+
+  function hideToast() {
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; }
+    if (!toast) return;
+    toast.classList.remove('is-show', 'is-hide');
+    toast.style.display = 'none';
+  }
+
+  function showToast() {
+    if (!toast) return;
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; }
+    toast.classList.remove('is-hide');
+    toast.style.display = 'block';
+    void toast.offsetWidth; /* display:none → block 뒤 opacity 전환을 살린다 */
+    toast.classList.add('is-show');
+    toastTimer = setTimeout(function () {
+      toastTimer = null;
+      if (!toast) return;
+      toast.classList.remove('is-show');
+      toast.classList.add('is-hide');
+      toastHideTimer = setTimeout(function () {
+        toastHideTimer = null;
+        if (!toast) return;
+        toast.classList.remove('is-hide');
+        toast.style.display = 'none'; /* 완전히 사라짐: DOM 히트테스트·페인트 0 */
+      }, TOAST_FADE_MS);
+    }, TOAST_MS);
+  }
+
+  /* 전체화면 상태가 바뀌면 크기를 다시 재고, 전체화면이 풀렸는데 런처가 아직 열려 있으면
+     (데스크톱 브라우저가 Esc 를 먼저 처리해 전체화면만 빠지는 경우 · Android 뒤로가기 등)
+     쇼케이스로 복귀한다. */
+  function onFullscreenChange() {
+    if (!stage) return;
+    applyFit();
+    if (!isFullscreen() && isOpen() && !closing) requestClose();
   }
 
   function ensureStage() {
@@ -98,57 +153,24 @@
     stage = document.createElement('div');
     stage.id = 'game-stage';
     stage.className = 'game-stage' + (canFs ? '' : ' no-fs');
+    stage.style.setProperty('--stage-ratio', String(BALANCED_RATIO));
     stage.setAttribute('role', 'dialog');
     stage.setAttribute('aria-modal', 'true');
     stage.setAttribute('aria-label', '게임 실행 화면');
 
     stage.innerHTML =
-      '<div class="stage-chip" id="stage-chip" role="group" aria-label="게임 화면 조작">' +
-        '<button type="button" class="stage-btn" id="stage-fs" aria-label="전체화면 전환">' + ICON_FS + '</button>' +
-        '<button type="button" class="stage-btn stage-btn-close" id="stage-close" aria-label="게임을 닫고 쇼케이스로 돌아가기">' + ICON_X + '</button>' +
-      '</div>' +
-      '<button type="button" class="stage-handle" id="stage-handle" aria-label="게임 화면 조작 메뉴 열기">' + ICON_LEFT + '</button>';
+      '<div class="stage-shell" id="stage-shell"></div>' +
+      '<div class="stage-toast" id="stage-toast" role="status" aria-live="polite" aria-atomic="true">' + TOAST_TEXT + '</div>';
 
     document.body.appendChild(stage);
-    chip = stage.querySelector('#stage-chip');
-    btnFs = stage.querySelector('#stage-fs');
-    btnClose = stage.querySelector('#stage-close');
+    shell = stage.querySelector('#stage-shell');
+    toast = stage.querySelector('#stage-toast');
 
-    var handle = stage.querySelector('#stage-handle');
-    if (handle) handle.addEventListener('click', wakeChip);
-
-    chip.addEventListener('pointerdown', wakeChip);
-    chip.addEventListener('mouseenter', wakeChip);
-    chip.addEventListener('focusin', wakeChip);
-
-    btnFs.addEventListener('click', function () {
-      wakeChip();
-      if (isFullscreen()) exitFullscreen();
-      else enterFullscreen();
-    });
-
-    btnClose.addEventListener('click', function () {
-      if (dimTimer) clearTimeout(dimTimer);
-      var st = null;
-      try { st = history.state; } catch (e) {}
-      if (st && st.arcadeStage) {
-        history.back();
-      } else {
-        try {
-          history.replaceState(null, '', location.pathname + location.hash);
-        } catch (e) {}
-        closeStage();
-      }
-    });
-
-    var onFsChange = function () {
-      if (!stage) return;
-      stage.classList.toggle('is-fs', isFullscreen() && isOpen());
-      if (btnFs) btnFs.setAttribute('aria-label', isFullscreen() ? '전체화면 끄기' : '전체화면 켜기');
-      if (isOpen()) wakeChip();
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    document.addEventListener('webkitfullscreenchange', onFsChange);
+    var refit = function () { applyFit(); };
+    window.addEventListener('resize', refit);
+    window.addEventListener('orientationchange', refit);
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
   }
 
   function mountFrame(id) {
@@ -166,24 +188,24 @@
     frame.setAttribute('allow', 'fullscreen; autoplay');
     frame.setAttribute('allowfullscreen', '');
     frame.setAttribute('src', FOLDERS[id]);
-    stage.insertBefore(frame, chip);
+    shell.appendChild(frame);
   }
 
   function openStage(id, opts) {
     opts = opts || {};
     if (!FOLDERS[id]) return;
     ensureStage();
-    if (currentId === id && isOpen()) {
-      wakeChip();
-      return;
-    }
+    if (currentId === id && isOpen()) return;
     lastFocus = document.activeElement;
+    closing = false;
     currentId = id;
+    stage.setAttribute('data-game', id);
     stage.setAttribute('aria-label', gameName(id) + ' 플레이 화면');
     mountFrame(id);
     stage.classList.add('is-open');
     document.documentElement.classList.add('stage-open');
-    wakeChip();
+    applyFit();
+    showToast();
     if (!opts.fromHistory) {
       try {
         var url = location.pathname + '?' + PARAM + '=' + encodeURIComponent(id) + location.hash;
@@ -191,18 +213,38 @@
       } catch (e) {}
     }
     if (!opts.noFullscreen) enterFullscreen();
+    /* 전체화면 진입 등으로 크기가 바뀌면 다시 계산한다 */
+    if (window.requestAnimationFrame) requestAnimationFrame(applyFit);
   }
 
   function closeStage() {
     if (!isOpen()) return;
     exitFullscreen();
-    if (dimTimer) { clearTimeout(dimTimer); dimTimer = null; }
-    stage.classList.remove('is-open', 'is-fs', 'is-min');
+    hideToast();
+    stage.classList.remove('is-open', 'is-tall');
+    stage.removeAttribute('data-game');
     document.documentElement.classList.remove('stage-open');
+    closing = false;
     currentId = null;
     if (frame) { frame.remove(); frame = null; }
     if (lastFocus && typeof lastFocus.focus === 'function') {
       try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
+  /* 복귀: history 항목이 있으면 브라우저 뒤로가기(popstate 가 닫음), 없으면(직접 ?play= 로 연 경우) 바로 닫기 */
+  function requestClose() {
+    if (closing) return; /* 전체화면 종료 + Esc 가 겹쳐도 history.back() 이중 실행 방지 */
+    closing = true;
+    var st = null;
+    try { st = history.state; } catch (e) {}
+    if (st && st.arcadeStage) {
+      history.back();
+    } else {
+      try {
+        history.replaceState(null, '', location.pathname + location.hash);
+      } catch (e) {}
+      closeStage();
     }
   }
 
@@ -214,6 +256,17 @@
       return null;
     }
   }
+
+  /* ---- 키보드 Esc: 런처가 키를 받는 위치(게임 iframe 바깥)에서만 닫는다 ----
+     게임 iframe 안의 Esc 는 게임 자체 단축키(설정 닫기·일시정지 등)라 건드리지 않는다. */
+
+  document.addEventListener('keydown', function (e) {
+    if (!isOpen()) return;
+    if (e.key !== 'Escape' && e.key !== 'Esc' && e.keyCode !== 27) return;
+    if (e.defaultPrevented) return;
+    e.preventDefault();
+    requestClose();
+  });
 
   /* ---- 플레이 버튼 가로채기: 일반 좌클릭만 오버레이로, 새 탭·우클릭·직접 주소는 기본 동작 유지 ---- */
 
