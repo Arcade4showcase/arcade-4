@@ -113,23 +113,36 @@
   BK.YANGTANG_MAX = 2;
   BK.PLAYER_MAX_HP = 100;
 
-  /* ---------- v4: 자세(균형) · 처형 일섬 · 기운 낙인 · 파강(破剛) · 보스 대치 컷 · 무기별 타격음 ---------- */
+  /* ---------- v13.2: 순수 균형 게이지(100 → 0 감소형) 처형 일섬 · 파강(破剛) · 보스 대치 컷 · 무기별 타격음 ----------
+     균형은 100 에서 시작해 쳐내기·파강·간발 회피 성공마다 깎이고, 0 이 되면 처형 일섬 창이 열린다.
+     · 일반 부하(각 장 1~5번): 정확히 2회 (1회당 −50) — 쳐내기 또는 파강
+     · 보스(각 장 6번): 보스 특성마다 4회(−25) 또는 5회(−20) — BK.POSTURE_HITS_BOSS 표
+     · 간발 회피: 일반 적 −34 (3회면 붕괴 · 쳐내기와 조합도 자연스럽게) · 보스는 1회분과 같은 −25/−20 */
   BK.POSTURE = {
     MAX: 100,
-    PARRY_BASE: 28, PARRY_CHAIN_STEP: 4, PARRY_CAP: 40,   // 쳐내기 +28 (연쇄마다 +4 → 최대 +40)
-    TIMED_DODGE: 18,                                      // 간발 회피 +18
-    SLASH: 5,                                             // 연격 베기 +5
-    DECAY: 4, DECAY_DELAY_MS: 4000,                       // 4초 이상 가만두면 초당 4 회복
+    NORMAL_HITS: 2,                                       // 일반 부하: 쳐내기/파강 2회
+    BOSS_DEFAULT_HITS: 4,                                 // 표에 없는 보스 기본값
+    TIMED_DODGE: 34,                                      // 간발 회피 −34 (일반 적)
     WINDOW_MS: 2000,                                      // 처형 일섬 찬스 2.0초
     EXEC_BOSS_PCT: 0.30,                                  // 보스 최대 체력의 30%
-    EXPIRE_RESET: 50                                      // 찬스를 놓치면 균형 50으로 버팀
+    EXPIRE_RESET: 100                                     // 찬스를 놓치면 균형이 가득 회복
+  };
+  /* v13.2: 보스별 균형 붕괴에 필요한 쳐내기/파강 횟수(4 | 5)
+     경량·날랜 보스 = 4회(−25) / 중장갑·중량·후반 보스 = 5회(−20) — 도감의 보스 설명과 같은 근거 */
+  BK.POSTURE_HITS_BOSS = {
+    gwakdusik: 4,     /* 1장 산채 두목 — 예도·큰 환도, 날랜 몸놀림 */
+    baekchangho: 4,   /* 2장 왈패 총수 — 편곤·쌍단도, 가벼운 몸 */
+    jangchilbok: 5,   /* 3장 밀수꾼 두목 — 등패로 균형을 가리는 수비형 */
+    domujin: 5,       /* 4장 세도가 사병장 — 두정갑 중장갑 */
+    mataesan: 5,      /* 5장 화적 대장 — 거구 + 월도 중량 */
+    eomgitae: 4,      /* 6장 부패 현감 호위장 — 제독검의 날랜 관군 */
+    ogyeongsik: 5,    /* 7장 밀무역 결탁 장수 — 두정갑 + 마상월도 */
+    seojinhyeok: 5    /* 8장 최종 보스 — 두정 철갑 */
   };
   BK.EXEC_MS = 650;                                       // 처형 일섬 연출 길이
-  BK.MARK_MAX = 3;                                        // 기운 낙인 최대 3개
-  BK.MARK_BONUS = 0.18;                                   // 기운 낙인 1개당 폭발 추가 피해 +18%
-  BK.MARK_MULT_CAP = 2.0;                                 // v11.5: 낙인 폭발 배율 상한 ×2.0 (각인 極 + 파죽 極 처형 96% → 74% 로 즉사급 중첩 차단)
-  /* 파강(破剛) 상급 반격: 붉은 강타 충돌 ±220ms에 홀드 해제 */
-  BK.PAKANG = { WINDOW_MS: 220, HITSTOP_MS: 120, POSTURE: 50, QI: 30, MARK: 1, STAGGER_MS: 2200 };
+  BK.EXEC_FLOOR_PCT = 0.20;                               // v13.2: 일반 부하의 체력 하한 — 반격 베기·일섬으로는 20% 밑으로 내려가지 않는다 (처형 일섬으로 마무리)
+  /* 파강(破剛) 상급 반격: 붉은 강타 충돌 ±220ms에 홀드 해제 — 균형은 쳐내기 1회분과 같다 */
+  BK.PAKANG = { WINDOW_MS: 220, HITSTOP_MS: 120, QI: 30, STAGGER_MS: 2200 };
   /* 보스 대치 컷(시네마 레터박스) — 화면을 탭하면 즉시 건너뛰기 */
   BK.DUEL_CUT_MS = 2200;
   BK.DUEL_CUT_SKIP = true;
@@ -656,8 +669,9 @@
   BK.V1271 = 'v12.7.1';   /* v12.7.1: 공통 deviceProfile(PC·일반폰·폴더블 커버/펼침·태블릿) 실시간 판별 + 환경별 미세 최적화 */
   BK.V1272 = 'v12.7.2';   /* v12.7.2: 타이틀 하단 제작자 표기 — 제작 · 지묘 (@gmyo) (버전 라벨 반대쪽 모서리 · 겹침 0) */
   BK.V13 = 'v13.0';       /* v13.0: 무장 5종(관군 무관 제독검 · 고려 무장 두정갑+본국검) 기반 */
-  BK.V131 = 'v13.1';      /* v13.1: HUD 재배치(적 머리 위 정보창·내 발밑 체력) · 표식 3스택 처형 일섬 · 무장 5종 개성 분리 = 환도·쌍수도/장도·쌍검·제독검·고려 무장 · 자세·상성 삭제 */
+  BK.V131 = 'v13.1';      /* v13.1: HUD 재배치(적 머리 위 정보창·내 발밑 체력) · 무장 5종 개성 분리 = 환도·쌍수도/장도·쌍검·제독검·고려 무장 · 자세·상성 삭제 */
   BK.V1311 = 'v13.1.1';   /* v13.1.1: 대치 포지션(좌하단 전경↔우상단 후경)·방향 문구 통일·피격 숫자 분리·HUD 상단/하단 재배치·약탕/타이밍/균형 시인성 */
+  BK.V132 = 'v13.2';      /* v13.2: 순수 균형 게이지 처형(일반 2회·보스 4~5회) · 경직 창 반격 횟수 제한(무장 5종 차별화) */
   /* 발도 계열(draw · sheen) → draw 녹음 */
   BK.sfxV5Draw = { key: 'draw', rate: 1.00 };
 
@@ -1865,8 +1879,8 @@
       eff: function (v, tier) { return '쳐내기 경직\n+' + v + '초 · 연쇄\n×3+ +' + [0.35, 0.55, 0.8][tier - 1] + '초'; } },
     { id: 'yeonhwan', cat: '검초', mark: '連', read: '연 · 이을', name: '연환 일섬', vals: [3, 3, 3], vals2: [1.5, 1.7, 2.0],
       eff: function (v, tier) { return '일섬·파진 뒤\n' + v + '연격 치명타\n×' + [1.5, 1.7, 2.0][tier - 1].toFixed(1); } },
-    { id: 'pagap', cat: '검초', mark: '破', read: '파 · 깨뜨림', name: '파갑(破甲)', vals: [6, 9, 13],
-      eff: function (v) { return '베기 3회마다\n적 균형 +' + v; } },
+    { id: 'pagap', cat: '검초', mark: '破', read: '파 · 깨뜨림', name: '파갑(破甲)', vals: [0.06, 0.09, 0.13],
+      eff: function (v) { return '베기 3회마다\n추가 피해 +' + Math.round(v * 100) + '%'; } },
     { id: 'pajuk', cat: '검초', mark: '竹', read: '죽 · 대나무', name: '파죽(破竹)', vals: [0.15, 0.28, 0.45], vals2: [0.03, 0.05, 0.07],
       eff: function (v, tier) { return '보스·강적\n피해 +' + Math.round(v * 100) + '%\n처형 일섬 +' + Math.round([0.03, 0.05, 0.07][tier - 1] * 100) + '%p'; } },
     { id: 'hyeorin', cat: '검초', mark: '血', read: '혈 · 피', name: '혈인(血刃)', vals: [2, 4, 7],
@@ -1899,10 +1913,10 @@
     { id: 'bangjin', cat: '신법', mark: '盾', read: '순 · 방패', name: '방진(防陣)', vals: [5, 8, 12], vals2: [0.15, 0.25, 0.35],
       eff: function (v, tier) { return '막기 기 +' + v + '\n가드 소모 −' + Math.round([0.15, 0.25, 0.35][tier - 1] * 100) + '%'; } },
     { id: 'yeokgang', cat: '신법', mark: '逆', read: '역 · 거스를', name: '역강(逆剛)', vals: [8, 12, 16], vals2: [8, 12, 16],
-      eff: function (v, tier) { return '가드 파괴 강타\n파강·회피 시\n기·균형 +' + v; } },
+      eff: function (v, tier) { return '가드 파괴 강타\n파강·회피 시\n기 +' + v; } },
     { id: 'jilpung', cat: '신법', mark: '疾', read: '질 · 빠를', name: '질풍(疾風)', vals: [0.2, 0.3, 0.42],
       eff: function (v) { return '반격 창 베기 간격\n−' + Math.round(v * 100) + '%'; } },
-    /* ===== 내공 10 — 체력·가드·약탕·낙인·생존 ===== */
+    /* ===== 내공 10 — 체력·가드·약탕·처형·생존 ===== */
     { id: 'simhoheup', cat: '내공', mark: '息', read: '식 · 숨', name: '심호흡', vals: [8, 14, 22],
       eff: function (v) { return '클리어 회복 +' + v + '\n체력 30%↓ 2배'; } },
     { id: 'cheolbyeok', cat: '내공', mark: '壁', read: '벽 · 성벽', name: '철벽 도포', vals: [25, 45, 70], vals2: [0.15, 0.25, 0.35],
@@ -1919,68 +1933,69 @@
       eff: function (v, tier) { return '약탕 최대 +' + v + '\n클리어 +약탕 ' + [1, 2, 2][tier - 1]; } },
     { id: 'hoseon', cat: '내공', mark: '護', read: '호 · 지킬', name: '호신(護身)', vals: [30, 22, 18], vals2: [1, 1, 2],
       eff: function (v, tier) { return '가드 부족 시\n기 ' + v + '로\n막아냄 · ' + [1, 1, 2][tier - 1] + '회'; } },
-    { id: 'gakin', cat: '내공', mark: '刻', read: '각 · 새길', name: '각인(刻印)', vals: [0.06, 0.10, 0.15], vals2: [0.06, 0.10, 0.15],
-      eff: function (v) { return '표식 폭발 피해\n+' + Math.round(v * 100) + '%p'; } },
+    { id: 'gakin', cat: '내공', mark: '刑', read: '형 · 형벌', name: '처형(處刑)', vals: [0.10, 0.18, 0.28], vals2: [0.10, 0.18, 0.28],
+      eff: function (v) { return '처형 일섬 피해\n+' + Math.round(v * 100) + '%'; } },
     { id: 'hoesaeng', cat: '내공', mark: '回', read: '회 · 돌아올', name: '회생(回生)', vals: [15, 22, 30], vals2: [8, 12, 18],
       eff: function (v, tier) { return '체력 25% 이하\n체력 +' + v + ' · 기 +' + [8, 12, 18][tier - 1] + '\n(1회)'; } }
   ];
   BK.PERK_BY_ID = {};
   BK.PERKS.forEach(function (p) { BK.PERK_BY_ID[p.id] = p; });
 
-  /* ---------- v5: 명검(무기) 3종 — 『무예도보통지』 고증 ----------
+  /* ---------- v5·v13.2: 무장 5종의 반격 규칙 — 경직 창에서 반격할 수 있는 횟수(counterHits · 0 = 무제한)와 단타 배율(counterMult) ----------
+     환도·제독검 = 경직당 2회 제한 · 단타 ×1.0 / 쌍수도 = 경직당 1회 제한 · 단타 ×2.0 / 쌍검 = 제한 없음 · 단타 ×0.55 / 고려 무장 = 제한 없음 · 단타 ×1.0
      모든 수치는 BK.mods → resolveIncoming · slashEnemy · trySlash(combat) 로 실제 전투에 연결된다. */
   BK.BLADES = [
     { id: 'hwando', mark: '環', name: '조선 환도', hanja: '環刀', read: '환도(環刀)', role: '밸런스형',
-      roleDesc: '기본 피해·경직·기(氣) 충전이 고른 군영의 표준 검', outfitShort: '유랑 선비',
-      art: 'w-hwando-art.webp', chips: ['기본 베기 10', '연격 상한 ×2.0', '발도 일격 ×1.18'], brief: '군영의 표준 · 고른 균형',
-      stats: ['기본 베기 10 · 연격 배율 상한 ×2.0', '쳐내기 직후 첫 베기 ×1.18 (발도 일격)'],
-      note: '『무예도보통지(武藝圖譜通志)』의 군영 기본 검. 베기·쳐내기·찌르기가 고루 갖춰져 급할 때도 믿음이 간다.',
-      badotMult: 1.18,
-      unique: { id: 'badot', name: '발도 일격', hanja: '拔刀一擊', read: '발도일격(拔刀一擊)', desc: '쳐내기 직후 첫 베기 피해 ×1.18' },
+      roleDesc: '경직당 두 번까지 고르게 베는 군영의 표준 검 (2회 제한 · 단타 ×1.0)', outfitShort: '유랑 선비',
+      art: 'w-hwando-art.webp', chips: ['경직당 2회 제한', '단타 ×1.0', '기본 베기 10'], brief: '군영의 표준 · 경직당 2회',
+      stats: ['경직당 반격 2회 제한 · 단타 ×1.0 (기본 베기 10)', '연격 배율 상한 ×2.0 · 기(氣) 충전 고른 균형'],
+      note: '『무예도보통지(武藝圖譜通志)』의 군영 기본 검. 베기·쳐내기·찌르기가 고루 갖춰져 급할 때도 믿음이 간다. 경직을 잡아도 두 번이면 자세를 고쳐 잡는다.',
+      counterHits: 2, counterMult: 1.0,
+      unique: { id: 'badot', name: '연격 발도', hanja: '連擊拔刀', read: '연격발도(連擊拔刀)', desc: '경직당 2회까지 연속 발도 · 단타 ×1.0' },
       unlock: { text: '기본 해금' } },
-    /* v13.1: 쌍수도(雙手刀) — 기존 예도 자리/계승. 『무예도보통지』 쌍수도(장도) 고증 — 두 손으로 잡는 큰 칼 하나 · 쳐내기 뒤 묵직한 한 방 */
+    /* v13.1·v13.2: 쌍수도(雙手刀) — 『무예도보통지』 쌍수도(장도) 고증 — 두 손으로 잡는 큰 칼 하나 · 경직당 한 번, 두 배의 묵직한 한 방 */
     { id: 'ssangsudo', mark: '手', name: '쌍수도', hanja: '雙手刀', read: '쌍수도(雙手刀) · 장도(長刀)', role: '반격 한 방형',
-      roleDesc: '두 손으로 잡는 큰 칼 — 쳐내기 뒤 한 방이 무겁고, 베기는 느리다',
+      roleDesc: '두 손으로 잡는 큰 칼 — 경직당 단 한 번, 두 배로 묵직하게 벤다 (1회 제한 · 단타 ×2.0)',
       outfitShort: '유랑 선비',
-      art: 'w-yedo-art.webp', chips: ['쳐내기 균형 +35%', '쳐내기 경직 +0.35초', '반격 한 방 ×1.65'], brief: '두 손 큰 칼 · 묵직한 한 방',
-      stats: ['쳐내기 균형 +35% · 경직 +0.35초 · 베기 간격 0.40초(묵직)', '쳐내기 직후 첫 베기 ×1.65 (한 방)'],
-      note: '『무예도보통지(武藝圖譜通志)』의 쌍수도(雙手刀)는 장도(長刀)라 부르는 긴 칼을 두 손으로 잡는다. 느리지만 한 번 쳐낸 뒤의 한 방이 무겁다.',
-      slashCd: 400, parryPostureMult: 1.35, parryStaggerMs: 350, badotMult: 1.65,
-      unique: { id: 'ssangsuhap', name: '쌍수합격', hanja: '雙手合擊', read: '쌍수합격(雙手合擊)', desc: '쳐내기 직후 첫 베기 ×1.65 · 쳐내기 균형 +35% · 경직 +0.35초' },
+      art: 'w-yedo-art.webp', chips: ['경직당 1회 제한', '단타 ×2.0', '쳐내기 경직 +0.35초'], brief: '두 손 큰 칼 · 한 방 ×2.0',
+      stats: ['경직당 반격 1회 제한 · 단타 ×2.0배 (한 방에 무겁게)', '쳐내기 경직 +0.35초 · 베기 간격 0.40초(묵직)'],
+      note: '『무예도보통지(武藝圖譜通志)』의 쌍수도(雙手刀)는 장도(長刀)라 부르는 긴 칼을 두 손으로 잡는다. 한 번 밀어 넣어 빈틈을 만든 뒤 단 한 번, 두 배로 묵직하게 벤다.',
+      slashCd: 400, parryStaggerMs: 350, counterHits: 1, counterMult: 2.0,
+      unique: { id: 'ssangsuhap', name: '쌍수합격', hanja: '雙手合擊', read: '쌍수합격(雙手合擊)', desc: '경직당 1회 제한 · 단타 ×2.0배 · 쳐내기 경직 +0.35초' },
       unlock: { text: '곽두식 처단 1회 또는 파강(破剛) 2회' } },
-    /* v13.1: 쌍검(雙劍) — 기존 쌍단도를 양손 쌍검으로 명확화.『무예도보통지』 쌍검 고증 — 간발 회피 후 빠른 다단 연타 */
+    /* v13.1·v13.2: 쌍검(雙劍) — 『무예도보통지』 쌍검 고증 — 횟수 제한 없이 빠르게 몰아치는 연격(단타 ×0.55) */
     { id: 'ssanggeom', mark: '雙', name: '쌍검', hanja: '雙劍', read: '쌍검(雙劍)', role: '회피 연격형',
-      roleDesc: '양손 쌍검 — 간발 회피 뒤 반격 창에서 빠른 다단 연타', outfitShort: '유랑 선비',
-      art: 'w-ssangdando-art.webp', chips: ['베기 간격 0.23초', '반격 창 +0.30초', '반격 창 연타 −45%'], brief: '양손 쌍검 · 회피 뒤 연격',
-      stats: ['기본 베기 간격 0.30초 → 0.23초 · 연격 배율 상한 ×2.0 → ×2.3', '간발 회피 반격 창 +0.30초 · 반격 창 베기 간격 −45% · 반격 치명타 +0.10'],
+      roleDesc: '양손 쌍검 — 경직 창이 닫힐 때까지 횟수 제한 없이 몰아치는 연타 (단타 ×0.55)', outfitShort: '유랑 선비',
+      art: 'w-ssangdando-art.webp', chips: ['경직당 무제한', '단타 ×0.55', '반격 창 연타 −45%'], brief: '양손 쌍검 · 무제한 연타',
+      stats: ['경직당 반격 횟수 제한 없음 · 단타 ×0.55배 (빠른 연타)', '베기 간격 0.30초 → 0.23초 · 연격 배율 상한 ×2.0 → ×2.3', '간발 회피 반격 창 +0.30초 · 반격 창 베기 간격 −45% · 반격 치명타 +0.10'],
       note: '『무예도보통지(武藝圖譜通志)』의 쌍검(雙劍). 두 자루 검을 양손에 나누어 들고, 흘리듯 피한 뒤 반격 창에서 쉴 새 없이 몰아친다.',
-      slashCd: 230, comboCapBonus: 0.3, counterMsBonus: 300, counterSlashCdMult: 0.55, counterCritBonus: 0.10,
-      unique: { id: 'ssangyeonmu', name: '쌍검연무', hanja: '雙劍連舞', read: '쌍검연무(雙劍連舞)', desc: '간발 회피 반격 창 +0.30초 · 반격 창 베기 간격 −45% · 첫 베기 치명타 +0.10' },
+      slashCd: 230, comboCapBonus: 0.3, counterMsBonus: 300, counterSlashCdMult: 0.55, counterCritBonus: 0.10, counterHits: 0, counterMult: 0.55,
+      unique: { id: 'ssangyeonmu', name: '쌍검연무', hanja: '雙劍連舞', read: '쌍검연무(雙劍連舞)', desc: '경직당 횟수 제한 없음 · 단타 ×0.55배 · 간발 회피 반격 창 +0.30초 · 반격 창 베기 간격 −45% · 첫 베기 치명타 +0.10' },
       unlock: { text: '제1장 부하 누적 처단 5회 또는 최고 연격 ×5' } }
   ];
-  /* ---------- v13·v13.1: 무장(武裝) 5종 = 환도 · 쌍수도 · 쌍검(유랑 선비) + 제독검(관군 무관) + 고려 무장(두정갑·본국검) ----------
+  /* ---------- v13·v13.2: 무장(武裝) 5종 = 환도 · 쌍수도 · 쌍검(유랑 선비) + 제독검(관군 무관) + 고려 무장(두정갑·본국검) ----------
      무장 = 복식(일러스트·전투 포즈) + 무기 + 능력치/패시브 + 고유 초식.
      저장 키(save.weapon · run.weapon · records.weaponUnlocked)는 옛 id(yedo→ssangsudo · ssangdando→ssanggeom)를 자동 매핑해 하위 호환 100%. */
   BK.JEDO_BLADE = {
     id: 'jedo', mark: '督', name: '제독검', hanja: '提督劍', read: '제독검(提督劍)', role: '기 충전·일섬형',
-    roleDesc: '수군 제독의 긴 검 — 기를 빠르게 모아 일섬·파진을 쉴 새 없이 돌린다',
+    roleDesc: '수군 제독의 긴 검 — 경직당 두 번, 기를 빠르게 모아 일섬·파진을 쉴 새 없이 돌린다 (2회 제한 · 단타 ×1.0)',
     outfit: '관군 무관 · 전립(戰笠)·동다리·전복(戰服)·요대', outfitShort: '관군 무관',
-    art: 'w-jedo-art.webp', chips: ['기 충전 +60%', '쳐내기 기 +5', '일섬·파진 피해 +20%'],
-    brief: '관군 무관 · 일섬 특화', stats: ['쳐내기·회피·베기 기 충전 +60% · 쳐내기 기 +5', '일섬·파진 피해 +20% — 기 100% 회전율 최상'],
-    note: '『무예도보통지(武藝圖譜通志)』에 수록된 제독검(提督劍). 수군 제독이 쓰던 긴 외날검으로, 기를 모으는 흐름이 빨라 일섬을 자주 꽂는다.',
-    qiGainMult: 0.6, parryQiFlat: 5, hissatsuMultBonus: 0.2,
-    unique: { id: 'cheongryong', name: '청룡출수', hanja: '靑龍出水', read: '청룡출수(靑龍出水)', desc: '기 충전 +60% · 쳐내기 기 +5 · 일섬·파진 피해 +20%' },
+    art: 'w-jedo-art.webp', chips: ['경직당 2회 제한', '단타 ×1.0', '기 충전 +60%'],
+    brief: '관군 무관 · 일섬 특화', stats: ['경직당 반격 2회 제한 · 단타 ×1.0', '쳐내기·회피·베기 기 충전 +60% · 쳐내기 기 +5', '일섬·파진 피해 +20% — 기 100% 회전율 최상'],
+    note: '『무예도보통지(武藝圖譜通志)』에 수록된 제독검(提督劍). 수군 제독이 쓰던 긴 외날검으로, 기를 모으는 흐름이 빨라 일섬을 자주 꽂는다. 경직당 두 번까지 고르게 벤다.',
+    qiGainMult: 0.6, parryQiFlat: 5, hissatsuMultBonus: 0.2, counterHits: 2, counterMult: 1.0,
+    unique: { id: 'cheongryong', name: '청룡출수', hanja: '靑龍出水', read: '청룡출수(靑龍出水)', desc: '경직당 2회 제한 · 단타 ×1.0 · 기 충전 +60% · 쳐내기 기 +5 · 일섬·파진 피해 +20%' },
     unlock: { text: '평정 3도 이상' }
   };
   BK.GORYEO_BLADE = {
     id: 'goryeo', mark: '麗', name: '고려 무장', hanja: '高麗武裝', read: '고려 무장(高麗武裝)', role: '만능 철갑형',
-    roleDesc: '두정갑(頭釘甲)과 간주형 투구 — 체력·가드·베기·피해 감소·쳐내기 균형이 모두 오른 최상위 해금 보상',
+    roleDesc: '두정갑(頭釘甲)과 간주형 투구 — 경직당 횟수 제한 없이 베는 만능 철갑 (무제한 · 단타 ×1.0)',
     outfit: '고려 무장 갑옷 · 두정갑(頭釘甲)·간주형 투구·본국검(本國劍)', outfitShort: '고려 무장 갑옷',
-    art: 'w-goryeo-art.webp', chips: ['체력·가드 +20', '베기 +10%', '피해 −10%'],
-    brief: '두정갑·본국검 · 만능', stats: ['최대 체력 +20 · 가드 최대 +20', '베기 +10% · 받는 피해 −10% · 쳐내기 균형 +15%'],
-    note: '고려의 검신 척준경이 제 모습을 되찾았다 — 『무예도보통지(武藝圖譜通志)』의 본국검(本國劍)과 고증 두정갑(頭釘甲)·간주형 투구. 모든 능력치가 고루 오른다.',
-    maxHpBonus: 20, guardMaxBonus: 20, slashMult: 1.10, dmgReduce: 0.10, parryPostureMult: 1.15,
-    unique: { id: 'ilgidangcheon', name: '일기당천', hanja: '一騎當千', read: '일기당천(一騎當千)', desc: '모든 능력치 상승 — 최대 체력 +20 · 가드 +20 · 베기 +10% · 받는 피해 −10% · 쳐내기 균형 +15%' },
+    art: 'w-goryeo-art.webp', chips: ['경직당 무제한', '단타 ×1.0', '체력·가드 +20'],
+    brief: '두정갑·본국검 · 만능', stats: ['경직당 반격 횟수 제한 없음 · 단타 ×1.0 (팔도 완결 특전)', '최대 체력 +20 · 가드 최대 +20', '베기 +10% · 받는 피해 −10%'],
+    note: '고려의 검신 척준경이 제 모습을 되찾았다 — 『무예도보통지(武藝圖譜通志)』의 본국검(本國劍)과 고증 두정갑(頭釘甲)·간주형 투구. 경직 창에서 횟수 제한 없이 몰아칠 수 있는 최상위 해금 보상이다.',
+    maxHpBonus: 20, guardMaxBonus: 20, slashMult: 1.10, dmgReduce: 0.10, counterHits: 0, counterMult: 1.0,
+    unique: { id: 'ilgidangcheon', name: '일기당천', hanja: '一騎當千', read: '일기당천(一騎當千)', desc: '경직당 횟수 제한 없음 · 단타 ×1.0 · 최대 체력 +20 · 가드 +20 · 베기 +10% · 받는 피해 −10%' },
     unlock: { text: '팔도 완결(평정 8도) 또는 두목 사냥 완주 1회' }
   };
   BK.WARRIORS = BK.BLADES.concat([BK.JEDO_BLADE, BK.GORYEO_BLADE]);
@@ -2019,18 +2034,18 @@
     if (phase === 'counter' && mods && mods.counterSlashCdMult && mods.counterSlashCdMult < 1) cd = Math.round(cd * mods.counterSlashCdMult);
     return cd;
   };
-  /* v9: 무장 변경 카드 비교 문구 — 현재 장착 명검(baseId) 대비 후보 명검(id)의 핵심 수치 변화
-     BLADES 의 실제 필드(slashCd · comboCapBonus · parryPostureMult · parryStaggerMs · chainDamageMult · yeonhwanQi)에서 계산한다.
-     반환: { items: [{key, text, dir:'up'|'down'|'flat'}], summary: '간격 −45ms · 상한 +0.3 · ×3 기 +6' } */
+  /* v9·v13.2: 무장 변경 카드 비교 문구 — 현재 장착 무장(baseId) 대비 후보 무장(id)의 핵심 수치 변화
+     무장 정의의 실제 필드(counterHits · counterMult · slashCd · comboCapBonus · parryStaggerMs · qiGainMult · hissatsuMultBonus)에서 계산한다.
+     반환: { items: [{key, text, dir:'up'|'down'|'flat'}], summary: '경직당 반격 1회 · 단타 ×2.00 · 간격 +100ms' } */
   BK.bladeMetrics = function (blade) {
     var b = typeof blade === 'string' ? BK.bladeById(blade) : blade;
     if (!b) return null;
     return {
       interval: (b.slashCd || BK.SLASH_CD) / 1000,
       cap: +(BK.SLASH_COMBO_MAX + (b.comboCapBonus || 0)).toFixed(2),
-      posture: +(b.parryPostureMult || 1),
       stagger: +(((b.parryStaggerMs || 0)) / 1000),
-      badot: +(b.badotMult || 1),
+      counterHits: b.counterHits || 0,
+      counterMult: +(b.counterMult == null ? 1 : b.counterMult),
       qiGain: +(b.qiGainMult || 0),
       parryQi: b.parryQiFlat || 0,
       hissatsu: +(b.hissatsuMultBonus || 0),
@@ -2049,16 +2064,18 @@
     if (!a || !b) return { items: [], summary: '' };
     if (a === b && BK.canonWeaponId(id) === BK.canonWeaponId(baseId || 'hwando')) return { items: [], summary: '' };
     var items = [];
-    var d = a.interval - b.interval;
+    if (a.counterHits !== b.counterHits) {
+      var upHits = (a.counterHits === 0) || (b.counterHits > 0 && a.counterHits > b.counterHits);
+      items.push({ key: 'counterHits', dir: upHits ? 'up' : 'down', text: a.counterHits === 0 ? '경직당 반격 무제한' : ('경직당 반격 ' + a.counterHits + '회') });
+    }
+    var d = +(a.counterMult - b.counterMult).toFixed(2);
+    if (Math.abs(d) >= 0.005) items.push({ key: 'counterMult', dir: d > 0 ? 'up' : 'down', text: '단타 ×' + a.counterMult.toFixed(2) });
+    d = a.interval - b.interval;
     if (Math.abs(d) >= 0.0005) items.push({ key: 'interval', dir: d < 0 ? 'up' : 'down', text: '간격 ' + (d < 0 ? '−' : '+') + Math.abs(Math.round(d * 1000)) + 'ms' });
     d = +(a.cap - b.cap).toFixed(2);
     if (Math.abs(d) >= 0.005) items.push({ key: 'cap', dir: d > 0 ? 'up' : 'down', text: '상한 ' + (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1) });
-    d = +(a.posture - b.posture).toFixed(2);
-    if (Math.abs(d) >= 0.005) items.push({ key: 'posture', dir: d > 0 ? 'up' : 'down', text: '균형 ' + (d > 0 ? '+' : '−') + Math.round(Math.abs(d) * 100) + '%' });
     d = +(a.stagger - b.stagger).toFixed(2);
     if (Math.abs(d) >= 0.005) items.push({ key: 'stagger', dir: d > 0 ? 'up' : 'down', text: '경직 ' + (d > 0 ? '+' : '−') + Math.abs(d).toFixed(2) + '초' });
-    var ba = BK.bladeById(id).badotMult, bb = BK.bladeById(baseId || 'hwando').badotMult;
-    if (ba && bb) { d = +(a.badot - b.badot).toFixed(2); if (Math.abs(d) >= 0.005) items.push({ key: 'badot', dir: d > 0 ? 'up' : 'down', text: '반격 한 방 ×' + a.badot.toFixed(2) }); }
     d = +(a.slash - b.slash).toFixed(2);
     if (Math.abs(d) >= 0.005) items.push({ key: 'slash', dir: d > 0 ? 'up' : 'down', text: '베기 ' + (d > 0 ? '+' : '−') + Math.round(Math.abs(d) * 100) + '%' });
     d = +(a.qiGain - b.qiGain).toFixed(2);
@@ -2172,18 +2189,18 @@
       short: '쳐내기 연쇄 ×3+ 기 +10',
       eff: { chainQiFlat: 10, chainMin: 3 } },
     { id: 'budong', name: '부동심법', hanja: '不動心法', read: '부동심법(不動心法)', req: ['ganggi', 'jeongsim'],
-      desc: '표식 피격 소실 1회 면역 — 스테이지당 1회',
-      short: '표식 소실 1회 면역 / 스테이지당 1회',
-      eff: { markShield: 1 } },
+      desc: '처형 일섬 창 +1.0초 — 균형이 무너진 틈이 길어진다 (기본 2.0초 → 3.0초)',
+      short: '처형 일섬 창 +1.0초',
+      eff: { execWindowBonus: 1000 } },
     { id: 'muyeong', name: '무영보법', hanja: '無影步法', read: '무영보법(無影步法)', req: ['yusu', 'sinsok'],
-      desc: '간발 회피 시 적 균형(자세) 피해 +12 추가',
-      short: '간발 회피 시 균형 피해 +12',
-      eff: { timedDodgePosture: 12 } },
+      desc: '간발 회피 시 기(氣) +12 추가',
+      short: '간발 회피 시 기 +12',
+      eff: { timedDodgeQi: 12 } },
     /* v11.4 신규 비기 3종 — 새 초식과 어우러지는 빌드 완성 */
     { id: 'yidan', name: '일도양단', hanja: '一刀兩斷', read: '일도양단(一刀兩斷)', req: ['ssanggyeok', 'gangbal'],
-      desc: '매 4번째 추가 타격(쌍격) 피해 ×1.5 · 그 타격이 적 균형 +8',
-      short: '4번째 타격 ×1.5 · 균형 +8',
-      eff: { quadMult: 1.5, quadPosture: 8 } },
+      desc: '매 4번째 추가 타격(쌍격) 피해 ×1.5 · 그 타격에 기(氣) +4',
+      short: '4번째 타격 ×1.5 · 기 +4',
+      eff: { quadMult: 1.5, quadQi: 4 } },
     { id: 'cheolho', name: '철호연환', hanja: '鐵護連環', read: '철호연환(鐵護連環)', req: ['cheolbyeok', 'hoseon'],
       desc: '호신(護身) 스테이지당 1회 추가 · 막기(가드)로 받아낼 때 기 +8 추가',
       short: '호신 +1회 · 막기 기 +8',
@@ -2234,7 +2251,7 @@
       rec: ['쳐내기', '회피', '파강'],
       recommend: '무거운 대도는 예고가 길다 — 사선 연격은 연쇄 쳐내기, 붉은 강타는 회피나 파강.' },
     gwakdusik: {
-      caution: '체력 50% 이하에서 격노한다 — 예고가 0.86배 빨라지고 삼연 베기·예도 난무가 쏟아진다.',
+      caution: '체력 50% 이하에서 격노한다 — 예고가 0.86배 빨라지고 삼연 베기·예도 난무가 쏟아진다. 날랜 산채 두목이라 균형은 쳐내기·파강 4회(−25)로 무너진다.',
       rec: ['쳐내기', '회피', '파강'],
       recommend: '1페이즈는 쳐내기로 연쇄를 쌓고, 2페이즈 격노 후에는 연타를 회피로 흘리며 간발 회피 반격 창을 노린다.' },
     /* v6: 제2장 충청 6인 */
@@ -2259,7 +2276,7 @@
       rec: ['쳐내기', '회피'],
       recommend: '2연타는 방향이 바뀌므로 두 번 다 스와이프. 쌍단도 강베기(붉은 강타)는 회피나 파강.' },
     baekchangho: {
-      caution: '체력 50% 이하에서 격노한다 — 예고가 0.85배 빨라지고 엇박 삼연 베기·엇박 편곤 난무가 쏟아진다.',
+      caution: '체력 50% 이하에서 격노한다 — 예고가 0.85배 빨라지고 엇박 삼연 베기·엇박 편곤 난무가 쏟아진다. 가벼운 몸이라 균형은 쳐내기·파강 4회(−25)로 무너진다.',
       rec: ['쳐내기', '파강', '회피'],
       recommend: '1페이즈는 엇박을 읽으며 연쇄를 쌓고, 2페이즈 격노 후에는 엇박 연타를 회피로 흘리며 간발 회피 반격 창을 노린다.' },
     /* v7: 제3장 전라 6인 */
@@ -2278,13 +2295,13 @@
     dalsu: {
       caution: '등패 가드 자세를 잡고 기습 반격을 날린다 — 방패를 든 동안 무작정 베면 튕기고 오히려 역습당한다.',
       rec: ['쳐내기', '회피', '파강'],
-      recommend: '방패를 들면 기다렸다가 기습 반격을 화살표 방향으로 쳐내거나, 붉은 강타는 회피·파강. 일섬·파진이나 처형 일섬으로 뚫는다. 등패를 베면 튕기지만 패가 흔들려 균형 +15.' },
+      recommend: '방패를 들면 기다렸다가 기습 반격을 화살표 방향으로 쳐내거나, 붉은 강타는 회피·파강. 일섬·파진이나 처형 일섬으로 뚫는다. 등패를 베면 튕기지만 바로 기습 반격이 날아온다.' },
     hwangga: {
       caution: '쌍검으로 2~3연타를 빠르게 이어 간다 — 타마다 방향이 바뀌고 예고가 짧다.',
       rec: ['쳐내기', '회피'],
       recommend: '2~3연타는 방향이 바뀌므로 타마다 스와이프. 쌍검 강베기(붉은 강타)는 회피나 파강.' },
     jangchilbok: {
-      caution: '체력 50% 이하에서 격노한다 — 예고가 0.85배 빨라지고 등패 강밀치기(붉은 강타)·환도 난무가 쏟아진다. 등패를 들면 기습 반격이 온다.',
+      caution: '체력 50% 이하에서 격노한다 — 예고가 0.85배 빨라지고 등패 강밀치기(붉은 강타)·환도 난무가 쏟아진다. 등패를 들면 기습 반격이 온다. 등패로 균형을 가리므로 쳐내기·파강 5회(−20)가 필요하다.',
       rec: ['쳐내기', '회피', '파강'],
       recommend: '방패를 들면 기다렸다 기습 반격을 쳐내고(격노 후 붉은 강타 기습 반격은 회피·파강), 일섬·파진·처형 일섬으로 등패를 뚫는다.' },
     /* v9: 제4장 경상 6인 */
@@ -2309,9 +2326,9 @@
       rec: ['쳐내기', '회피'],
       recommend: '찌르기 3연속은 좌우로 쓸어 쳐내고 마지막 하단은 위로. 장창 강찌르기(붉은 강타)는 회피나 파강.' },
     domujin: {
-      caution: '체력 50% 이하에서 격노한다 — 예고가 0.85배 빨라지고 격노의 4연타 2종과 쌍수도 난무가 쏟아진다. 맹공은 1~3타를 쳐내도 경직되지 않는다.',
+      caution: '체력 50% 이하에서 격노한다 — 예고가 0.85배 빨라지고 격노의 4연타 2종과 쌍수도 난무가 쏟아진다. 맹공은 1~3타를 쳐내도 경직되지 않는다. 두정갑 중장갑이라 균형은 쳐내기·파강 5회(−20)로 무너진다.',
       rec: ['쳐내기', '회피', '파강'],
-      recommend: '1페이즈 4연타 맹공은 리듬에 맞춰 네 번 쳐내 돌파하라 — 네 타를 모두 받아내면 기·균형 보너스와 함께 균형 100% 처형 찬스. 격노 후에는 예고가 빨라지니 붉은 강타는 회피·파강으로 홋린다.' },
+      recommend: '1페이즈 4연타 맹공은 리듬에 맞춰 네 번 쳐내 돌파하라 — 네 타를 모두 받아내면 기 보너스와 함께 경직. 두정갑 보스라 균형은 쳐내기·파강 5회(−20)로 무너진다. 격노 후에는 예고가 빨라지니 붉은 강타는 회피·파강으로 홋린다.' },
     /* v10: 제5장 강원 6인 */
     sandol: {
       caution: '나무도끼로 단발과 2연격을 섞고, 가드 파괴 강타 · 도끼 장타(하단)를 날린다 — 강타는 막기 홀드로 버티면 가드가 통째로 부서진다.',
@@ -2324,7 +2341,7 @@
     geoseok: {
       caution: '철퇴로 느리지만 묵직한 공격을 쓴다 — 가드 파괴 강타 · 철퇴 분쇄(하단)가 가장 위험하다.',
       rec: ['쳐내기', '회피', '파강'],
-      recommend: '철퇴 강타·분쇄는 모두 붉은 강타 — 막으면 가드 붕괴와 기 손실이 크다. 간발 회피나 파강의 굵은 균형 보상을 노려라. 일반 단발은 쳐내기.' },
+      recommend: '철퇴 강타·분쇄는 모두 붉은 강타 — 막으면 가드 붕괴와 기 손실이 크다. 간발 회피(큰 반격 창)나 파강으로 흘려 빈틈을 잡아라. 일반 단발은 쳐내기.' },
     taegil: {
       caution: '협도로 넓게 쓸어치는 단발과 사선 연격을 섞고, 가드 파괴 강타 · 협도 쓸어치기(우)를 섞는다.',
       rec: ['쳐내기', '회피', '파강'],
@@ -2334,9 +2351,9 @@
       rec: ['쳐내기', '회피', '파강'],
       recommend: '연타는 방향이 바뀌므로 타마다 쳐내고, 가드 파괴 강타와 쌍수도 강베기(붉은 강타)는 막지 말고 회피·파강.' },
     mataesan: {
-      caution: '체력 50% 이하에서 격노한다 — 예고가 0.85배 빨라지고 격노의 가드 파괴 강타 2종·월도 폭포 연참·난무가 쏟아진다. 가드 파괴 강타는 막으면 가드 붕괴.',
+      caution: '체력 50% 이하에서 격노한다 — 예고가 0.85배 빨라지고 격노의 가드 파괴 강타 2종·월도 폭포 연참·난무가 쏟아진다. 가드 파괴 강타는 막으면 가드 붕괴. 거구에 월도가 무거워 균형은 쳐내기·파강 5회(−20)로 무너진다.',
       rec: ['쳐내기', '회피', '파강'],
-      recommend: '일반 월도 베기는 쳐내기로 연쇄를 쌓고, 가드 파괴 강타(하단·우)·붉은 강타는 반드시 회피나 파강으로 넘겨라. 간발 회피는 반격 창이 길어지고 파강은 균형을 크게 깎는다.' },
+      recommend: '일반 월도 베기는 쳐내기로 연쇄를 쌓고, 가드 파괴 강타(하단·우)·붉은 강타는 반드시 회피나 파강으로 넘겨라. 간발 회피는 반격 창이 길어지고, 파강은 쳐내기와 같은 균형 타격에 기까지 돌려준다.' },
     /* v11: 제6장 황해 6인 */
     chilbok: {
       caution: '육모방망이로 단발과 연속 후리기를 섞는다 — 육모방망이 강타(붉은 강타 · 하단)는 한 방이 묵직하다.',
@@ -2357,9 +2374,9 @@
     jaedeok: {
       caution: '등패 가드 자세를 잡고 환도로 기습 반격을 날린다 — 방패를 든 동안 무작정 베면 튕기고 오히려 역습당한다.',
       rec: ['쳐내기', '회피', '파강'],
-      recommend: '방패를 들면 기다렸다가 기습 반격을 화살표 방향으로 쳐내거나, 붉은 강타는 회피·파강. 일섬·파진이나 처형 일섬으로 뚫는다. 등패를 베면 튕기지만 패가 흔들려 균형 +15.' },
+      recommend: '방패를 들면 기다렸다가 기습 반격을 화살표 방향으로 쳐내거나, 붉은 강타는 회피·파강. 일섬·파진이나 처형 일섬으로 뚫는다. 등패를 베면 튕기지만 바로 기습 반격이 날아온다.' },
     eomgitae: {
-      caution: '체력 50% 이하에서 격노한다 — 예고가 0.85배 빨라지고 등패 강밀치기(붉은 강타)·제독검 난무가 쏟아진다. 2페이즈 진입 순간 칼날 대치 力鬪(역투 · 힘겨루기)가 벌어진다. 등패를 들면 기습 반격이 온다.',
+      caution: '체력 50% 이하에서 격노한다 — 예고가 0.85배 빨라지고 등패 강밀치기(붉은 강타)·제독검 난무가 쏟아진다. 2페이즈 진입 순간 칼날 대치 力鬪(역투 · 힘겨루기)가 벌어진다. 등패를 들면 기습 반격이 온다. 제독검의 날랜 관군이라 균형은 쳐내기·파강 4회(−25)로 무너진다.',
       rec: ['쳐내기', '회피', '파강'],
       recommend: '방패를 들면 기다렸다 기습 반격을 쳐내고(격노 후 붉은 강타 기습 반격은 회피·파강), 일섬·파진·처형 일섬으로 등패를 뚫는다. 力鬪(역투 · 힘겨루기)는 연타로 밀어내 이기면 보스가 큰 경직에 빠진다.' },
     /* v12: 제7장 평안 6인 */
@@ -2384,7 +2401,7 @@
       rec: ['쳐내기', '회피', '파강'],
       recommend: '월도는 예고가 길다 — 단발 원호는 쳐내고, 가드 파괴 원호·강원호베기는 간발 회피나 파강으로 넘겨라.' },
     ogyeongsik: {
-      caution: '체력 50% 이하에서 격노한다 — 예고가 0.86배 빨라지고 가드 파괴 내려베기·삼연 원호·난무가 쏟아진다. 2페이즈 진입 순간 칼날 대치 力鬪(역투 · 힘겨루기)가 벌어진다.',
+      caution: '체력 50% 이하에서 격노한다 — 예고가 0.86배 빨라지고 가드 파괴 내려베기·삼연 원호·난무가 쏟아진다. 2페이즈 진입 순간 칼날 대치 力鬪(역투 · 힘겨루기)가 벌어진다. 두정갑을 걸친 장수라 균형은 쳐내기·파강 5회(−20)로 무너진다.',
       rec: ['쳐내기', '회피', '파강'],
       recommend: '마상월도의 큰 원호는 넓지 않다 — 바깥을 벗어나기보다 간발 회피의 큰 반격 창이나 파강으로 흘린다. 力鬪(역투 · 힘겨루기)는 연타로 밀어내 이기면 보스가 큰 경직에 빠진다.' },
     /* v12: 제8장 함경 6인 */
@@ -2395,7 +2412,7 @@
     myeongho: {
       caution: '쌍검으로 2연타와 4연타 맹공(쌍검 난무)을 섞는다 — 맹공은 1~3타를 쳐내도 경직되지 않는다.',
       rec: ['쳐내기', '회피', '파강'],
-      recommend: '4연타 맹공은 방향을 보며 네 번 연달아 쳐내 돌파하라 — 네 타를 모두 받아내면 기·균형 보너스와 함께 처형 찬스. 쌍검 강베기(붉은 강타)는 회피·파강.' },
+      recommend: '4연타 맹공은 방향을 보며 네 번 연달아 쳐내 돌파하라 — 네 타를 모두 받아내면 기 보너스와 함께 경직. 쌍검 강베기(붉은 강타)는 회피·파강.' },
     daeseong: {
       caution: '장창으로 2연타와 4연타 맹공(장창 난자)을 찌르기 세 번 뒤 하단 내려베기로 잇는다 — 찌르기는 좌우 스와이프(↔).',
       rec: ['쳐내기', '회피', '파강'],
@@ -2409,7 +2426,7 @@
       rec: ['쳐내기', '회피', '파강'],
       recommend: '맹공은 네 타를 연달아 쳐내 돌파하고, 가드 파괴 강타는 반드시 간발 회피나 파강. 일반 베기는 쳐내기로 연쇄를 쌓는다.' },
     seojinhyeok: {
-      caution: '최종 보스 — 3페이즈다. 체력 67%·34%에서 두 번 力鬪(역투 · 힘겨루기)가 벌어지고, 페이즈마다 예고가 빨라진다(0.86 → 0.74배). 1~7장의 4연타 맹공·가드 파괴 강타·붉은 강타·기습 찌르기를 모두 쓴다.',
+      caution: '최종 보스 — 3페이즈다. 체력 67%·34%에서 두 번 力鬪(역투 · 힘겨루기)가 벌어지고, 페이즈마다 예고가 빨라진다(0.86 → 0.74배). 1~7장의 4연타 맹공·가드 파괴 강타·붉은 강타·기습 찌르기를 모두 쓴다. 두정 철갑의 최종 보스라 균형은 쳐내기·파강 5회(−20)로 무너진다.',
       rec: ['쳐내기', '회피', '파강'],
       recommend: '4연타 맹공은 리듬에 맞춰 네 번 쳐내 돌파하고, 가드 파괴 강타·붉은 강타는 간발 회피나 파강. 기습 찌르기(짧은 예고)는 좌우(↔)로 받아낸다. 力鬪(역투)는 연타로 밀어내 이기면 보스가 큰 경직에 빠진다.' }
   };
@@ -2481,7 +2498,7 @@
     dalsu: {
       tactic: '등패를 들면 기다렸다 기습 반격 쳐내기!',
       warnChip: '등패 방어',
-      warn: '방패를 베면 튕긴다 — 일섬·처형 일섬으로 뚫거나 균형을 노려라.' },
+      warn: '방패를 베면 튕긴다 — 기다렸다 기습 반격을 쳐내거나 일섬·처형 일섬으로 뚫어라.' },
     hwangga: {
       tactic: '2~3연타는 방향이 바뀐다 — 타마다 스와이프.',
       warnChip: '빠른 연타',
@@ -2560,7 +2577,7 @@
     jaedeok: {
       tactic: '등패를 들면 기다렸다 기습 반격 쳐내기!',
       warnChip: '등패 방어',
-      warn: '방패를 베면 튕긴다 — 일섬·처형 일섬으로 뚫거나 균형을 노려라.' },
+      warn: '방패를 베면 튕긴다 — 기다렸다 기습 반격을 쳐내거나 일섬·처형 일섬으로 뚫어라.' },
     eomgitae: {
       tactic: '등패 반격을 받아넘기고 力鬪(역투)는 연타로!',
       warnChip: '2페이즈 격노',
@@ -2775,19 +2792,7 @@
     records.codex[enemyId] = c;
     return c;
   };
-  /* 피격으로 기운 낙인이 소실될 때 — 비기 부동심법(스테이지당 1회 면역)을 여기서 소비한다 */
-  BK.loseMarkOnHit = function (enemy, st, mods, n) {
-    if (!enemy) return { lost: 0, shielded: false };
-    var want = n == null ? 1 : n;
-    var before = enemy.marks || 0;
-    if (before <= 0) return { lost: 0, shielded: false };
-    if (mods && mods.synMarkShield > 0 && st && !st.synMarkShieldUsed) {
-      st.synMarkShieldUsed = true;
-      return { lost: 0, shielded: true };
-    }
-    BK.removeMark(enemy, want);
-    return { lost: before - enemy.marks, shielded: false };
-  };
+  /* v13.2: 옛 스택형 시스템 삭제 — 피격으로 잃을 스택이 없다. 옛 세이브의 synMarkShieldUsed·markBursts 필드는 읽지 않고 버린다. */
 
   /* ---------- 상태 생성 ---------- */
   BK.newRun = function (chapter) {
@@ -2798,7 +2803,7 @@
       guard: BK.GUARD_BASE, qi: 0, combo: 0, parryChain: 0,
       yangtang: BK.YANGTANG_MAX, yangtangMax: BK.YANGTANG_MAX,
       perks: {}, lastOfferIds: [],
-      /* v5: 장착 명검 · 발도 일격 준비 · 부동심법 낙인 수호 사용 여부
+      /* v5·v13.2: 장착 무장 · (옛 저장 호환용) badotFirst · synMarkShieldUsed 필드는 남기되 판정에는 쓰지 않는다
          v11.4: 연환 일섬 예약 · 호신 사용 · 회생 사용 */
       weapon: 'hwando', badotFirst: false, synMarkShieldUsed: false,
       echoSlashes: 0, guardShieldUsed: 0, lastStandUsed: false,
@@ -2870,8 +2875,8 @@
       parryStaggerChain3: BK.perkVal2(run, 'sharp'),          // 예리한 발도: 연쇄 ×3+ 추가 경직(초)
       hissatsuEchoCount: BK.perkVal(run, 'yeonhwan'),         // 연환 일섬: 일섬·파진 뒤 치명타 연격 수
       hissatsuEchoMult: BK.perkVal2(run, 'yeonhwan') || 1,    // 연환 일섬: 그 치명타 배율
-      slashPostureEvery: BK.perkVal(run, 'pagap') ? 3 : 0,    // 파갑: 베기 몇 회마다 균형 보너스
-      slashPostureBonus: BK.perkVal(run, 'pagap'),            // 파갑: 균형 보너스
+      slashPostureEvery: 0,                                   // (v13.2 제거 — 베기는 균형을 깎지 않는다)
+      pagapDmgMult: BK.perkVal(run, 'pagap'),                 // v13.2 파갑: 베기 3회마다 추가 피해 배수
       strongMult: 1 + BK.perkVal(run, 'pajuk'),               // 파죽: 보스·강적(체력 70+) 피해 배수
       execBossPctBonus: BK.perkVal2(run, 'pajuk'),            // 파죽: 처형 일섬 보스 비율 %p
       milestoneHeal: BK.perkVal(run, 'hyeorin'),              // 혈인: 마일스톤 돌파 체력 회복
@@ -2880,7 +2885,7 @@
       firstSlashMult: 1 + BK.perkVal(run, 'gangbal'),         // 강발: 첫 베기 피해 배수
       firstSlashQi: BK.perkVal2(run, 'gangbal'),              // 강발: 첫 베기 기 보너스
       quadBonus: BK.perkVal(run, 'ssanggyeok'),               // 쌍격: 매 4번째 베기 추가 타격 비율
-      quadPosture: 0,                                         // (비기 일도양단만)
+      quadPosture: 0,                                         // (v13.2 제거)
       clashStartBonus: BK.perkVal(run, 'yeoktu') + sClashStart,   // 역투: 力鬪 시작 게이지
       clashStaggerBonus: Math.round(BK.perkVal2(run, 'yeoktu') * 1000), // 역투: 力鬪 승리 경직 ms
       clashQiBonus: BK.perkVal3(run, 'yeoktu'),               // 역투: 力鬪 승리 기 보너스
@@ -2898,7 +2903,7 @@
       blockQiBonus: BK.perkVal(run, 'bangjin') + sBlockQi,    // 방진: 막기 기 보너스
       blockGuardCut: BK.perkVal2(run, 'bangjin'),             // 방진: 막기 가드 소모 감소
       crushCounterQi: BK.perkVal(run, 'yeokgang') + sCrushQi, // 역강: 가드 파괴 강타 파강·간발 회피 기 보너스
-      crushCounterPosture: BK.perkVal2(run, 'yeokgang'),      // 역강: 그 균형 보너스
+      crushCounterPosture: 0,                                 // (v13.2 제거 — 균형은 횟수제)
       counterSlashCdMult: ((BK.perkVal(run, 'jilpung') ? (1 - BK.perkVal(run, 'jilpung')) : 1) * (wp.counterSlashCdMult || 1)),  // 질풍 × v13.1 쌍검(반격 창 베기 간격 −45%)
       /* ===== 내공 ===== */
       stageHeal: BK.perkVal(run, 'simhoheup'),                // 심호흡: 클리어 회복
@@ -2915,12 +2920,11 @@
       stageYangtang: BK.perkVal2(run, 'hoechun'),             // 회춘: 클리어 시 약탕 충전
       guardShieldCost: BK.perkVal(run, 'hoseon'),             // 호신: 가드 대신 지불할 기
       guardShieldUses: hoseonUses + sGuardExtra,              // 호신: 스테이지당 사용 횟수
-      markMax: BK.MARK_MAX,                                    // v13.1: 표식 최대 3 고정 (3개 = 처형 일섬 활성)
-      markBonus: BK.MARK_BONUS + BK.perkVal2(run, 'gakin'),   // 각인: 표식당 폭발 보너스
+      execMult: 1 + BK.perkVal(run, 'gakin'),                  // v13.2 처형(處刑): 처형 일섬 피해 배수
       lastStandHeal: BK.perkVal(run, 'hoesaeng'),             // 회생: 위기 체력 회복
       lastStandQi: BK.perkVal2(run, 'hoesaeng'),              // 회생: 위기 기 회복
       lastStandAt: BK.perkVal(run, 'hoesaeng') ? 0.25 : 0,    // 회생: 발동 체력 비율
-      comboBonus: 0,                                          // (v11.4 파갑은 균형 특화로 변경 — 연격 배율 가산 0)
+      comboBonus: 0,                                          // (연격 배율 가산 0)
       hissatsuMult: 1 + (wp.hissatsuMultBonus || 0),          // v13.1 제독검(일섬·파진 피해 +20%)
       yangtangHealBonus: 0,
       /* v5: 장착 명검 + 비기(秘技) 조합 */
@@ -2928,8 +2932,8 @@
       weaponName: wp.name,
       slashCd: wp.slashCd || BK.SLASH_CD,
       comboCapBonus: wp.comboCapBonus || 0,
-      badotMult: wp.badotMult || 1,                 // v13.1 환도 1.18 · 쌍수도 1.65 (쳐내기 직후 첫 베기 배율)
-      parryPostureMult: wp.parryPostureMult || 1,   // v13.1 쌍수도 +35% · 고려 무장 +15%
+      counterHits: wp.counterHits || 0,             // v13.2 경직 창 반격 횟수 제한 (0 = 무제한) — 환도·제독검 2 · 쌍수도 1 · 쌍검·고려 무장 0
+      counterMult: wp.counterMult == null ? 1 : wp.counterMult,   // v13.2 단타 배율 — 쌍수도 ×2.0 · 쌍검 ×0.55
       parryStaggerMs: wp.parryStaggerMs || 0,       // v13.1 쌍수도 +350ms
       parryQiFlat: wp.parryQiFlat || 0,             // v13.1 제독검: 쳐내기 기 +5
       weaponSlashMult: wp.slashMult || 1,           // v13.1 고려 무장: 베기 +10%
@@ -2941,10 +2945,10 @@
       synIgnoreRecoveryMs: synHas('blackline') ? BK.SYNERGY_BY_ID.blackline.eff.ignoreRecoveryMs : 0,
       synMilestoneStrongMult: synHas('pasan') ? BK.SYNERGY_BY_ID.pasan.eff.milestoneStrongMult : 1,
       synChainQiFlat: synHas('cheonroe') ? BK.SYNERGY_BY_ID.cheonroe.eff.chainQiFlat : 0,
-      synMarkShield: synHas('budong') ? BK.SYNERGY_BY_ID.budong.eff.markShield : 0,
-      synTimedDodgePosture: synHas('muyeong') ? BK.SYNERGY_BY_ID.muyeong.eff.timedDodgePosture : 0,
+      execWindowBonus: synHas('budong') ? BK.SYNERGY_BY_ID.budong.eff.execWindowBonus : 0,   // v13.2 부동심법: 처형 일섬 창 +1.0초
+      synTimedDodgeQi: synHas('muyeong') ? BK.SYNERGY_BY_ID.muyeong.eff.timedDodgeQi : 0,  // v13.2 무영보법: 간발 회피 기 +12
       synQuadMult: synHas('yidan') ? BK.SYNERGY_BY_ID.yidan.eff.quadMult : 1,
-      synQuadPosture: synHas('yidan') ? BK.SYNERGY_BY_ID.yidan.eff.quadPosture : 0
+      synQuadQi: synHas('yidan') ? BK.SYNERGY_BY_ID.yidan.eff.quadQi : 0                   // v13.2 일도양단: 4번째 타격 기 +4
     };
   };
   BK.guardMaxOf = function (run) { var w = BK.bladeOf(run); return BK.GUARD_BASE + BK.perkVal(run, 'cheolbyeok') + ((w && w.guardMaxBonus) || 0); };
@@ -3004,75 +3008,73 @@
       id: def.id, name: def.name, title: def.title, weapon: def.weapon, chapter: chn,
       boss: !!def.boss, sprite: BK.SPRITES[def.id] || null,
       maxHp: def.hp, hp: def.hp, damage: def.damage, staggerMs: def.staggerMs,
-      phase: 1, def: def, posture: 0, marks: 0
+      phase: 1, def: def, posture: BK.POSTURE.MAX
     };
   };
-  /* ---------- v4 자세(균형) · 기운 낙인 · 처형 일섬 · 파강(破剛) 도우미 ---------- */
-  BK.postureGainParry = function (chain) {
-    var c = Math.max(1, chain || 1);
-    return Math.min(BK.POSTURE.PARRY_CAP, BK.POSTURE.PARRY_BASE + BK.POSTURE.PARRY_CHAIN_STEP * (c - 1));
+  /* ---------- v13.2: 순수 균형 게이지(100 → 0 감소형) · 처형 일섬 · 파강(破剛) 도우미 ----------
+     enemy.posture = 남은 균형(100 에서 시작 · 0 이면 균형 붕괴 = 처형 일섬 창).
+     · BK.postureBreakHits: 일반 부하 2 · 보스는 BK.POSTURE_HITS_BOSS 표(4 또는 5)
+     · BK.postureUnit: 한 번에 깎이는 양 = 100 / 횟수 (2회 50 · 4회 25 · 5회 20)
+     · BK.postureDodgeUnit: 간발 회피는 일반 적 −34(3회면 붕괴) · 보스는 1회분과 같다 */
+  BK.normalHpFloor = function (enemy) {
+    if (!enemy) return 1;
+    return Math.max(1, Math.ceil((enemy.maxHp || 1) * BK.EXEC_FLOOR_PCT));
   };
+  BK.postureBreakHits = function (enemy) {
+    if (!enemy) return BK.POSTURE.NORMAL_HITS;
+    var def = enemy.def || BK.ENEMY_BY_ID[enemy.id] || {};
+    var id = enemy.id || def.id;
+    if (enemy.boss) {
+      if (BK.POSTURE_HITS_BOSS[id] != null) return BK.POSTURE_HITS_BOSS[id];
+      if (def.postureBreakHits) return def.postureBreakHits;
+      return BK.POSTURE.BOSS_DEFAULT_HITS;
+    }
+    if (def.postureBreakHits) return def.postureBreakHits;
+    return BK.POSTURE.NORMAL_HITS;
+  };
+  BK.postureUnit = function (enemy) {
+    var h = BK.postureBreakHits(enemy) || BK.POSTURE.NORMAL_HITS;
+    return Math.round((BK.POSTURE.MAX / h) * 10) / 10;
+  };
+  BK.postureDodgeUnit = function (enemy) {
+    if (enemy && enemy.boss) return BK.postureUnit(enemy);
+    return BK.POSTURE.TIMED_DODGE;
+  };
+  /* v13.2: addPosture 는 이름은 옛 호환이지만 실제로는 균형을 '깎는다' (posture -= n) */
   BK.addPosture = function (enemy, n) {
-    if (!enemy) return 0;
-    var v = (enemy.posture || 0) + (n || 0);
-    v = Math.max(0, Math.min(BK.POSTURE.MAX, Math.round(v * 10) / 10));
-    enemy.posture = v;
-    return v;
-  };
-  BK.postureFull = function (enemy) { return !!enemy && (enemy.posture || 0) >= BK.POSTURE.MAX; };
-  BK.decayPosture = function (enemy, dtMs) {
-    if (!enemy || !(enemy.posture > 0)) return 0;
-    enemy.posture = Math.max(0, Math.round((enemy.posture - BK.POSTURE.DECAY * dtMs / 1000) * 10) / 10);
+    if (!enemy || !n) return enemy ? (enemy.posture == null ? BK.POSTURE.MAX : enemy.posture) : 0;
+    var cur = enemy.posture == null ? BK.POSTURE.MAX : enemy.posture;
+    var v = cur - n;
+    enemy.posture = Math.max(0, Math.min(BK.POSTURE.MAX, Math.round(v * 10) / 10));
     return enemy.posture;
+  };
+  BK.postureFull = function (enemy) { return !!enemy && (enemy.posture == null ? 0 : enemy.posture) <= 0; };   // 0 = 균형 붕괴
+  BK.postureLeft = function (enemy) {
+    if (!enemy) return 0;
+    return Math.max(0, Math.round(enemy.posture == null ? BK.POSTURE.MAX : enemy.posture));
   };
   BK.expirePosture = function (enemy) {
     if (!enemy) return 0;
-    enemy.posture = Math.min(enemy.posture || 0, BK.POSTURE.EXPIRE_RESET);
+    enemy.posture = BK.POSTURE.EXPIRE_RESET;   /* v13.2: 처형 창을 놓치면 균형이 가득 회복(100) */
     return enemy.posture;
-  };
-  /* v13.1: 표식이 가득(3개) 차면 처형 일섬이 열린다 */
-  BK.marksFull = function (enemy, mods) { return !!enemy && (enemy.marks || 0) >= ((mods && mods.markMax) || BK.MARK_MAX); };
-  BK.addMark = function (enemy, n, max) {
-    if (!enemy) return 0;
-    var cap = max || BK.MARK_MAX;
-    enemy.marks = Math.max(0, Math.min(cap, (enemy.marks || 0) + (n == null ? 1 : n)));
-    return enemy.marks;
-  };
-  BK.removeMark = function (enemy, n) {
-    if (!enemy) return 0;
-    /* v11.4 각인(刻印)으로 최대치가 늘어난 낙인(최대 5)도 잘리지 않게 하한을 MARK_MAX+2 로 둔다 */
-    enemy.marks = Math.max(0, Math.min(BK.MARK_MAX + 2, (enemy.marks || 0) - (n == null ? 1 : n)));
-    return enemy.marks;
-  };
-  BK.markMult = function (marks, bonus, maxMarks) {
-    var b = (bonus == null) ? BK.MARK_BONUS : bonus;
-    var cap = maxMarks || (BK.MARK_MAX + 2);
-    var m = 1 + b * Math.max(0, Math.min(cap, marks || 0));
-    return Math.min(BK.MARK_MULT_CAP, Math.round(m * 1000) / 1000);
   };
   BK.pakangTimingOk = function (releaseT, strikeAt) {
     return isFinite(releaseT) && isFinite(strikeAt) && Math.abs(releaseT - strikeAt) <= BK.PAKANG.WINDOW_MS;
   };
-  /* 처형 일섬: 보스 = 최대 체력 30% (+ 파죽 보정), 일반 적 = 즉사. 기운 낙인을 쌓았으면 전부 터뜨려 낙인당 +18% (+ 각인 보정) */
+  /* 처형 일섬: 보스 = 최대 체력 30% (+ 파죽 · 처형 보정), 일반 적 = 즉사. 균형 붕괴(0) 뒤 처형 일섬이 이어진다 */
   BK.executeEnemy = function (enemy, st, mods) {
-    if (!enemy || enemy.hp <= 0) return { ok: false, dmg: 0, baseDmg: 0, markBonus: 0, marks: 0, markMult: 1, killed: false, boss: false, execPct: 0 };
+    if (!enemy || enemy.hp <= 0) return { ok: false, dmg: 0, baseDmg: 0, execMult: 1, killed: false, boss: false, execPct: 0 };
     var boss = !!enemy.boss;
     var hpBefore = enemy.hp;
     var pct = BK.POSTURE.EXEC_BOSS_PCT + ((mods && mods.execBossPctBonus) || 0);
     var base = boss ? Math.max(1, Math.round(enemy.maxHp * pct)) : hpBefore;
-    var marks = enemy.marks || 0;
-    var mm = BK.markMult(marks, mods && mods.markBonus, mods && mods.markMax);
-    var raw = Math.round(base * mm);
+    var execMult = (mods && mods.execMult) || 1;    /* v13.2 처형(處刑): 처형 일섬 피해 배수 */
+    var raw = Math.round(base * execMult);
     var dmg = boss ? Math.min(hpBefore, raw) : hpBefore;
-    var markBonus = marks > 0 ? Math.max(0, (boss ? dmg : raw) - base) : 0;
     enemy.hp = Math.max(0, hpBefore - dmg);
-    enemy.posture = 0;
-    if (marks > 0) enemy.marks = 0;
-    if (st && st.stats) {
-      st.stats.executions = (st.stats.executions || 0) + 1;
-      if (marks > 0) st.stats.markBursts = (st.stats.markBursts || 0) + 1;
-    }
-    return { ok: true, dmg: dmg, baseDmg: base, markBonus: markBonus, marks: marks, markMult: mm, killed: enemy.hp <= 0, boss: boss, execPct: pct };
+    enemy.posture = BK.POSTURE.MAX;                 /* 처형 뒤 균형은 가득 회복 */
+    if (st && st.stats) st.stats.executions = (st.stats.executions || 0) + 1;
+    return { ok: true, dmg: dmg, baseDmg: base, execMult: execMult, killed: enemy.hp <= 0, boss: boss, execPct: pct };
   };
   /* ---------- v12: 페이즈 판정(2페이즈 · 최종 보스 3페이즈) — 모든 보스 도우미 ----------
      · phase2 보스: 체력 50% 이하에서 2페이즈
@@ -3142,13 +3144,13 @@
   /* ---------- v7: 제3장 고유 기믹 — 등패 방어(shield guard) → 기습 반격(riposte) ----------
      달수(dalsu) · 보스 장칠복(jangchilbok)은 def.shield 를 가진다.
      - 경직이 풀리면 등패를 들어 가드 자세(shield) → guardMs 동안 방패 방어
-     - 방패를 든 동안 베면: 튐김(deflect) · 등패가 흔들려 적 균형 +SHIELD.DEFLECT_POSTURE · 즉시 기습 반격 예고
+     - 방패를 든 동안 베면: 튐김(deflect) · 즉시 기습 반격 예고 (v13.2: 균형은 깎지 않는다)
      - 기다리면 guardMs 뒤 스스로 기습 반격 예고 (riposte 패턴: 쳐내기/회피/파강)
      - 일섬·파진은 등패를 뚫고(+20%) 경직, 처형 일섬은 등패째 베어낸다
      모두 순수 헬퍼 — combat.js 런타임과 테스트가 공유. */
   BK.SHIELD = {
     GUARD_POPUP: '등패 방어!', DEFLECT_POPUP: '등패에 튕겼다!', RIPOSTE_POPUP: '기습 반격!', PIERCE_POPUP: '등패를 뚫었다!',
-    DEFLECT_POSTURE: 15,
+    DEFLECT_POSTURE: 0,
     HISSATSU_PIERCE_MULT: 1.20,
     RIPOSTE_SCALE2: 0.85
   };
@@ -3172,12 +3174,11 @@
     if (p2 && sh.guardMs2) return sh.guardMs2;
     return sh.guardMs || 2000;
   };
-  /* 방패를 든 적을 베었을 때 — 등패가 흔들려 균형이 오른다 (100 이면 처형 일섬 찬스) */
+  /* 방패를 든 적을 베었을 때 — 튕기고 즉시 기습 반격 (v13.2: 균형은 횟수제라 등패 튕김으로는 깎이지 않는다) */
   BK.shieldDeflect = function (enemy) {
     if (!enemy) return { postureGain: 0, posture: 0, full: false };
-    var before = enemy.posture || 0;
-    BK.addPosture(enemy, BK.SHIELD.DEFLECT_POSTURE);
-    return { postureGain: Math.round(((enemy.posture || 0) - before) * 10) / 10, posture: enemy.posture || 0, full: BK.postureFull(enemy) };
+    var posture = enemy.posture == null ? BK.POSTURE.MAX : enemy.posture;
+    return { postureGain: 0, posture: posture, full: false };
   };
   /* 등패 방어가 풀리거나 방패를 베었을 때 나오는 기습 반격 패턴 선택 (2페이즈는 riposte2 + phase2Scale) */
   BK.chooseRiposte = function (enemy, rng, lastId) {
@@ -3224,7 +3225,7 @@
   /* ---------- v9: 제4장 고유 기믹 — 4연타 맹공(연속 쳐내기 리듬) ----------
      4타 구성 패턴(rush:true 또는 hits.length >= 4)은 '맹공'이다.
      · 1~3타를 쳐내도 적이 경직되지 않고 흐름을 이어 간다 — 네 타를 연달아 쳐내는 리듬이 승부.
-     · 4타를 모두 쳐내면 '4연타 맹공 돌파!' — 기 +CLEAR_QI · 균형 +CLEAR_POSTURE 보너스와 함께 경직.
+     · 4타를 모두 쳐내면 '4연타 맹공 돌파!' — 기 +CLEAR_QI 보너스와 함께 경직. (v13.2: 균형 보너스는 없다 — 균형은 횟수제)
      · 한 타라도 놓치면(맞음·막기·회피·빗나간 쳐내기·가드 붕괴·파강 실패) 맹공이 끊긴다.
      모두 순수 헬퍼 — combat.js 런타임과 테스트가 공유. */
   BK.RUSH = {
@@ -3233,7 +3234,7 @@
     CLEAR_POPUP: '4연타 맹공 돌파!',
     BREAK_POPUP: '맹공이 끊겼다!',
     CLEAR_QI: 10,
-    CLEAR_POSTURE: 12,
+    CLEAR_POSTURE: 0,
     CLEAR_STAGGER_EXTRA: 0
   };
   BK.isRushPattern = function (p) {
@@ -3252,8 +3253,8 @@
   /* ---------- v10: 제5장 고유 기믹 — 가드 파괴 강타(crush) ----------
      hits[].crush = true (heavy 동반)인 공격은 일반 '붉은 강타'와 달리 막기 홀드로 버틸 수 없다.
      · 막기(block): 가드 잔량과 무관하게 가드 붕괴(guardbreak) + 기(氣) GUARD_QI_LOSS 손실 + 긴 플레이어 경직
-     · 간발 회피(timed dodge): 큰 반격 창(DODGE_COUNTER_MS) + 적 균형 DODGE_POSTURE
-     · 파강(破剛, 붉은 강타와 같은 타이밍): 균형 PAKANG_POSTURE · 기 PAKANG_QI · 경직 PAKANG_STAGGER_MS
+     · 간발 회피(timed dodge): 큰 반격 창(DODGE_COUNTER_MS) + 적 균형 1회분(일반 적 −34)
+     · 파강(破剛, 붉은 강타와 같은 타이밍): 균형 1회분(쳐내기와 같다) · 기 PAKANG_QI · 경직 PAKANG_STAGGER_MS
      · 쳐내기(parry): 붉은 강타와 같이 불가.  모두 순수 헬퍼 — combat.js 런타임과 테스트가 공유. */
   BK.CRUSH = {
     LABEL: '가드 파괴 강타',
@@ -3263,8 +3264,8 @@
     PLAYER_STUN_MS: 1100,
     DODGE_QI: 16,
     DODGE_COUNTER_MS: 1550,
-    DODGE_POSTURE: 30,
-    PAKANG_POSTURE: 60,
+    DODGE_POSTURE: 0,
+    PAKANG_POSTURE: 0,
     PAKANG_QI: 35,
     PAKANG_STAGGER_MS: 2600,
     PAKANG_HITSTOP_MS: 120,
@@ -3322,33 +3323,33 @@
     var blockQi = (mods && mods.blockQiBonus) || 0;  // 방진(防陣): 막기 기 보너스
     var blockCut = (mods && mods.blockGuardCut) || 0;// 방진(防陣): 막기 가드 소모 감소
     var crushQi = (mods && mods.crushCounterQi) || 0;        // 역강(逆剛): 가드 파괴 강타 보강 기
-    var crushPosture = (mods && mods.crushCounterPosture) || 0; // 역강(逆剛): 가드 파괴 강타 보강 균형
     var out = { outcome: 'hit', damage: 0, guardLoss: 0, qiGain: 0, qiLoss: 0, staggerMs: 0, playerStunMs: 0, hitstop: 0, text: '',
       chain: st.parryChain || 0, chainMult: 1, chainStaggerMs: 0, counter: false, counterMs: 0, postureGain: 0, markGain: 0,
       /* v10: 가드 파괴 강타 여부 */
       crush: !!attack.crush,
       /* v5: 발동한 비기(秘技) id · 발도 일격 준비 여부 · v11.4: 호신 발동 여부 */
       syn: null, badotReady: false, guardShield: false, heal: 0 };
-    st.badotFirst = false;   // v5: 발도 일격 준비는 직전 쳐내기에서만 — 다른 판정으로 이어지면 풀린다
-    var synDodgePosture = (mods && mods.synTimedDodgePosture) || 0;   // 무영보법: 간발 회피 균형 +12
-    var parryPostureMult = (mods && mods.parryPostureMult) || 1;       // 예도: 쳐내기 균형 +25%
-    var parryStaggerExtra = (mods && mods.parryStaggerMs) || 0;        // 예도: 쳐내기 경직 +0.25초
+    st.badotFirst = false;   // v5: (옛 필드 호환) 이제 쓰지 않는다
+    var synDodgeQi = (mods && mods.synTimedDodgeQi) || 0;   // v13.2 무영보법: 간발 회피 기 +12
+    var parryStaggerExtra = (mods && mods.parryStaggerMs) || 0;        // 쌍수도: 쳐내기 경직 +0.35초
     var synChainQi = (mods && mods.synChainQiFlat) || 0;               // 천뢰연환: 연쇄 ×3+ 기 +10
     var synChainMin = (BK.SYNERGY_BY_ID.cheonroe.eff.chainMin) || 3;
     var qiMult = (mods && mods.qiMult) || 1;
+    var pUnit = BK.postureUnit(enemy);        // v13.2: 쳐내기·파강 1회가 깎는 균형 (일반 50 · 소스 25/20)
+    var dodgeUnit = BK.postureDodgeUnit(enemy);   // 간발 회피 1회가 깎는 균형 (일반 34 · 보스는 1회분)
 
     if (attack.heavy) {
       /* v10: 가드 파괴 강타(crush) — 막기 홀드로 버티면 가드가 통째로 부서지고 기까지 빠진다.
-         간발 회피 = 큰 반격 창 + 균형 보상 · 파강 = 굵은 균형 보상 · 쳐내기는 붉은 강타처럼 불가. */
+         간발 회피 = 큰 반격 창 + 균형 1회분 · 파강 = 균형 1회분 · 쳐내기는 붉은 강타처럼 불가. */
       var cr = !!attack.crush;
       /* v4 파강(破剛): 붉은 강타에 홀드를 풀어 정면 역카운터 */
       if (kind === 'pakang') {
         if (input.pakang) {
           out.outcome = 'pakang'; out.crush = cr;
-          /* v11.4 역강(逆剛): 가드 파괴 강타를 파강으로 받아내면 기·균형 추가 */
+          /* v11.4 역강(逆剛): 가드 파괴 강타를 파강으로 받아내면 기 추가 */
           out.qiGain = (cr ? BK.CRUSH.PAKANG_QI : BK.PAKANG.QI) + (cr ? crushQi : 0);
-          out.postureGain = (cr ? BK.CRUSH.PAKANG_POSTURE : BK.PAKANG.POSTURE) + (cr ? crushPosture : 0);
-          out.markGain = BK.PAKANG.MARK; out.staggerMs = cr ? BK.CRUSH.PAKANG_STAGGER_MS : BK.PAKANG.STAGGER_MS;
+          out.postureGain = pUnit;
+          out.staggerMs = cr ? BK.CRUSH.PAKANG_STAGGER_MS : BK.PAKANG.STAGGER_MS;
           out.hitstop = cr ? BK.CRUSH.PAKANG_HITSTOP_MS : BK.PAKANG.HITSTOP_MS;
           out.text = '파강(破剛)!';
           return out;
@@ -3366,10 +3367,11 @@
         var yuQi = (mods.dodgeStagger > 0) ? ((mods.heavyDodgeQi) || 0) : 0;
         var ykQi = (cr && th) ? crushQi : 0;
         out.qiGain = Math.round((baseHq + dqH + yuQi + ykQi) * qiMult);
+        if (th) out.qiGain += synDodgeQi;
         out.staggerMs = mods.dodgeStagger || 0;
         out.counter = th; out.counterMs = th ? (cr ? Math.max(cms, BK.CRUSH.DODGE_COUNTER_MS) : cms) : 0;
-        out.postureGain = th ? ((cr ? BK.CRUSH.DODGE_POSTURE : BK.POSTURE.TIMED_DODGE) + synDodgePosture + (cr ? crushPosture : 0)) : 0;
-        if (th && synDodgePosture) out.syn = 'muyeong';
+        out.postureGain = th ? dodgeUnit : 0;
+        if (th && synDodgeQi) out.syn = 'muyeong';
         out.text = th ? (cr ? '간발 회피 — 큰 반격 창!' : '간발 회피!') : (out.staggerMs ? '유운보!' : '회피!');
         return out;
       }
@@ -3423,10 +3425,7 @@
         var exStagger = (chain >= 3 ? ((mods.parryStaggerChain3 || 0) * 1000) : 0);
         out.staggerMs = Math.round((enemyStaggerMs || 1600) + ((mods.parryStagger || 0) * 1000) + sb + parryStaggerExtra + exStagger);
         out.hitstop = BK.HITSTOP_MS;
-        out.postureGain = Math.round(BK.postureGainParry(chain) * parryPostureMult * 10) / 10;   // v4 자세(균형) · v5·v13.1 무장별 쳐내기 균형 배율
-        out.markGain = 1;                               // v13.1 표식 1개 적립 (3개 = 처형 일섬)
-        /* v5 발도 일격 · v13.1 쌍수도: 이 쳐내기 직후의 첫 베기에 무기 배율(환도 ×1.18 · 쌍수도 ×1.65) 준비 */
-        if (mods && mods.badotMult > 1) { st.badotFirst = true; out.badotReady = true; }
+        out.postureGain = pUnit;                        /* v13.2 순수 균형 게이지: 쳐내기 1회 = 1회분 (일반 −50 · 보스 −25/−20) */
         out.text = chain >= 2 ? ('완벽 쳐내기! ×' + chain) : '완벽 쳐내기!';
         return out;
       }
@@ -3438,11 +3437,12 @@
       var tn = !!input.timed;
       out.outcome = 'dodge';
       out.qiGain = Math.round((BK.DODGE_QI + dqb * (tn ? 2 : 1)) * qiMult);
+      if (tn) out.qiGain += synDodgeQi;
       /* v11.4 유운보(雲): 경직은 강타(붉은 강타·가드 파괴 강타) 회피에만 */
       out.staggerMs = 0;
       out.counter = tn; out.counterMs = tn ? cms : 0;
-      out.postureGain = tn ? (BK.POSTURE.TIMED_DODGE + synDodgePosture) : 0;
-      if (tn && synDodgePosture) out.syn = 'muyeong';
+      out.postureGain = tn ? dodgeUnit : 0;
+      if (tn && synDodgeQi) out.syn = 'muyeong';
       out.text = tn ? '간발 회피!' : '회피!';
       return out;
     }
@@ -3503,13 +3503,13 @@
     /* v5: 쌍단도는 연격 배율 상한 +0.3 (×2.0 → ×2.3) */
     return Math.min(BK.SLASH_COMBO_MAX + (mods ? mods.comboBonus : 0) + (mods ? (mods.comboCapBonus || 0) : 0), Math.round(m * 100) / 100);
   };
-  /* v11.4 slashEnemy — 특성 연동:
+  /* v11.4·v13.2 slashEnemy — 특성 연동:
      강발(첫 베기·기) · 단격(반격 치명타) · 연환 일섬(일섬 뒤 치명타 연격) · 쌍격(매 4번째 추가 타격 + 비기 일도양단)
-     · 파갑(베기 3회마다 균형) · 혈인(마일스톤 돌파 체력 회복) · 파죽(보스·강적 배수 + 비기 파산혈검) · 검기(기 100% 베기)
-     · 강기(체력 절반 이하 베기) · 비기 천뢰/흑선 */
+     · 파갑(베기 3회마다 추가 피해) · 혈인(마일스톤 돌파 체력 회복) · 파죽(보스·강적 배수 + 비기 파산혈검) · 검기(기 100% 베기)
+     · 강기(체력 절반 이하 베기) · 비기 천뢰/흑선 · v13.2 무장 반격 단타 배율(counterMult) · 일반 부하는 처형으로만 쓰러진다 */
   BK.slashEnemy = function (enemy, st, mods, opts) {
     var o = opts || {};
-    if (!enemy || enemy.hp <= 0) return { ok: false, dmg: 0, baseDmg: 0, bonusDmg: 0, qiGain: 0, mult: 0, crit: false, critMult: 1, combo: st.combo || 0, milestone: 0, killed: false, weapon: (mods && mods.weapon) || 'hwando', weaponUnique: null, weaponQi: 0, badot: false, syn: null, synExtra: 0, echo: false, quadDmg: 0, milestoneHeal: 0, geomgi: false, lowHp: false };
+    if (!enemy || enemy.hp <= 0) return { ok: false, dmg: 0, baseDmg: 0, bonusDmg: 0, qiGain: 0, mult: 0, crit: false, critMult: 1, combo: st.combo || 0, milestone: 0, killed: false, weapon: (mods && mods.weapon) || 'hwando', weaponUnique: null, weaponQi: 0, badot: false, syn: null, synExtra: 0, echo: false, quadDmg: 0, milestoneHeal: 0, geomgi: false, lowHp: false, pagapDmg: 0 };
     var weapon = BK.bladeById((mods && mods.weapon) || BK.bladeOf(st).id);
     var idx = st.combo || 0;
     var qiBefore = st.qi || 0;
@@ -3521,11 +3521,8 @@
     /* v11.4 강기(剛氣): 체력 절반 이하일 때 베기 +15% */
     var lowHp = !!(mods && mods.lowHpSlashMult > 1 && st.maxHp > 0 && st.hp * 2 <= st.maxHp);
     var lowMult = lowHp ? mods.lowHpSlashMult : 1;
-    /* v5·v13.1 명검 고유 초식 — 환도 발도 일격 ×1.18 · 쌍수도 쌍수합격 ×1.65 (쳐내기 직후 첫 베기) */
-    var badotMult = weapon.badotMult || (weapon.id === 'hwando' ? 1.18 : 1);
-    var badot = !!st.badotFirst && badotMult > 1;
-    var weaponMult = 1, weaponUnique = null;
-    if (badot) { weaponMult *= badotMult; weaponUnique = 'badot'; st.badotFirst = false; }
+    /* v13.2 경질 창 반격 단타 배율 — 환도·제독검·고려 무장 ×1.0 · 쌍수도 ×2.0 · 쌍검 ×0.55 */
+    var weaponMult = (mods && mods.counterMult) || 1, weaponUnique = null;
     var weaponSlashMult = (mods && mods.weaponSlashMult) || 1;   // v13.1 고려 무장: 베기 +10%
     var baseDmg = Math.max(1, Math.round(BK.BASE_SLASH * mult * critMult * firstMult * weaponMult * lowMult * weaponSlashMult));
     st.combo = idx + 1;
@@ -3544,12 +3541,19 @@
     var qiGain = Math.round(((ms ? ms.qi : 0) + firstQi) * ((mods && mods.qiMult) || 1)) + weaponQi;
     if (qiGain) st.qi = Math.min(100, (st.qi || 0) + qiGain);
     var dmg = baseDmg + bonusDmg;
-    /* v11.4 쌍격(雙擊): 매 4번째 베기 추가 타격 (+ 비기 일도양단: 피해 ×1.4 · 균형 +8) */
+    /* v11.4 쌍격(雙擊): 매 4번째 베기 추가 타격 (+ 비기 일도양단: 피해 ×1.5 · 기 +4) */
     var quadDmg = 0;
     if (mods && mods.quadBonus > 0 && st.combo % 4 === 0) {
       quadDmg = Math.round(dmg * mods.quadBonus * (mods.synQuadMult || 1));
       dmg += quadDmg;
       if (mods.synQuadMult > 1) syn = syn || 'yidan';
+      if (mods.synQuadQi) { qiGain += mods.synQuadQi; st.qi = Math.min(100, (st.qi || 0) + mods.synQuadQi); }
+    }
+    /* v13.2 파갑(破甲): 베기 3회마다 추가 피해 */
+    var pagapDmg = 0;
+    if (mods && mods.pagapDmgMult > 0 && st.combo % 3 === 0) {
+      pagapDmg = Math.round(dmg * mods.pagapDmgMult);
+      dmg += pagapDmg;
     }
     if (BK.isStrongEnemy(enemy)) dmg = Math.round(dmg * ((mods && mods.strongMult) || 1));   // 파죽(破竹)
     /* v11.4 검기(劍氣): 기(氣)가 100%일 때 베기 피해 증가 (베기 전 기 기준) */
@@ -3563,19 +3567,18 @@
       milestoneHeal = Math.min(st.maxHp - st.hp, mods.milestoneHeal);
       st.hp += milestoneHeal;
     }
-    /* 균형: 베기 기본 +5 · v11.4 파갑(破甲) 베기 3회마다 +균형 · 비기 일도양단 4번째 타격 +8 */
-    var pBefore = enemy.posture || 0;
-    BK.addPosture(enemy, Math.round(BK.POSTURE.SLASH * 10) / 10);
-    if (mods && mods.slashPostureEvery && st.combo % mods.slashPostureEvery === 0) BK.addPosture(enemy, mods.slashPostureBonus);
-    if (quadDmg && mods && mods.synQuadPosture) BK.addPosture(enemy, mods.synQuadPosture);
-    var postureGain = Math.round((enemy.posture - pBefore) * 10) / 10;
+    /* v13.2: 베기는 균형을 깎지 않는다 — 균형은 쳐내기·파강·간발 회피의 횟수제(순수 게이지) */
+    var postureGain = 0;
     var postureFullNow = BK.postureFull(enemy);
     enemy.hp = Math.max(0, enemy.hp - dmg);
+    /* v13.2: 일반 부하는 처형 일섬으로만 쓰러진다 — 반격 베기·일섬·파진으로는 체력 1에서 버틴다 (보스는 그대로 피해) */
+    if (!enemy.boss) { var nhf = BK.normalHpFloor(enemy); if (enemy.hp < nhf) enemy.hp = nhf; }   /* v13.2: 일반 부하는 체력 20%에서 버틴다 — 처형 일섬으로만 */
     /* v12.5 화력 리포트: 이 베기의 피해 중 비기(秘技) 보정으로 더해진 몫 — 같은 산식에서 비기만 뺀 값을 나란히 계산해 차이를 쓴다
        (흑선일섬 = 반격 치명타 +0.35 · 파산혈검 = 마일스톤 ×2.5 · 일도양단 = 4번째 타격 ×1.5) */
     var synExtra = 0;
     var isStrong = BK.isStrongEnemy(enemy);
     var hasQuadNow = !!(mods && mods.quadBonus > 0 && st.combo % 4 === 0);
+    var hasPagapNow = !!(mods && mods.pagapDmgMult > 0 && st.combo % 3 === 0);
     var synPossible = !!mods && ((o.crit && mods.synCounterCritBonus > 0) || (ms && isStrong && mods.synMilestoneStrongMult > 1) || (hasQuadNow && mods.synQuadMult > 1));
     if (synPossible) {
       var critMultNS = o.crit ? (BK.COUNTER_CRIT + ((mods && mods.counterCritBonus) || 0)) : critMult;
@@ -3583,6 +3586,7 @@
       var bonusNS = ms ? Math.round(ms.dmg) : 0;
       var dmgNS = baseNS + bonusNS;
       if (hasQuadNow) dmgNS += Math.round(dmgNS * mods.quadBonus);
+      if (hasPagapNow) dmgNS += Math.round(dmgNS * mods.pagapDmgMult);
       if (isStrong) dmgNS = Math.round(dmgNS * ((mods && mods.strongMult) || 1));
       if (geomgi) dmgNS = Math.round(dmgNS * mods.geomgiMult);
       synExtra = Math.max(0, dmg - dmgNS);
@@ -3593,12 +3597,12 @@
       if (syn) st.stats.synergies = (st.stats.synergies || 0) + 1;
     }
     return { ok: true, dmg: dmg, baseDmg: baseDmg, bonusDmg: bonusDmg, qiGain: qiGain, mult: mult, crit: !!o.crit, critMult: critMult, combo: st.combo, milestone: ms ? st.combo : 0, killed: enemy.hp <= 0, postureGain: postureGain, postureFull: postureFullNow,
-      weapon: weapon.id, weaponUnique: weaponUnique, weaponQi: weaponQi, badot: badot, syn: syn, synExtra: synExtra,
-      echo: echo, echoLeft: st.echoSlashes || 0, quadDmg: quadDmg, milestoneHeal: milestoneHeal, geomgi: geomgi, lowHp: lowHp };
+      weapon: weapon.id, weaponUnique: weaponUnique, weaponQi: weaponQi, badot: false, syn: syn, synExtra: synExtra,
+      echo: echo, echoLeft: st.echoSlashes || 0, quadDmg: quadDmg, pagapDmg: pagapDmg, milestoneHeal: milestoneHeal, geomgi: geomgi, lowHp: lowHp };
   };
   BK.endStagger = function (st) { st.combo = 0; return st; };
   BK.canHissatsu = function (st) { return st.qi >= 100 && st.hp > 0; };
-  /* v11.4 일섬·파진 — 연환 일섬(連)이 다음 연격 치명타를 예약 · 각인(刻印)이 낙인 최대치·폭발 위력을 올린다 */
+  /* v11.4·v13.2 일섬·파진 — 연환 일섬(連)이 다음 연격 치명타를 예약. 일반 부하는 체력 1에서 버틴다(처형 일섬으로만 마무리) */
   BK.hissatsu = function (enemy, st, mods, opts) {
     if (st.qi < 100) return { ok: false, dmg: 0, baseDmg: 0, markBonus: 0, marks: 0, markMult: 1, killed: false, staggerMs: 0, pierce: false, echoCount: 0 };
     st.qi = 0;
@@ -3607,19 +3611,14 @@
     /* v7: 등패를 든 적에게 일섬·파진 → 등패를 뚫고 +20% (SHIELD.HISSATSU_PIERCE_MULT) */
     var pierce = !!(opts && opts.pierce);
     if (pierce) baseDmg = Math.round(baseDmg * BK.SHIELD.HISSATSU_PIERCE_MULT);
-    var marks = enemy.marks || 0;
-    var mm = BK.markMult(marks, mods && mods.markBonus, mods && mods.markMax);   // v11.4 각인(刻印)
-    var dmg = Math.round(baseDmg * mm);                       // v4 기운 낙인 폭발: 낙인당 +18%
-    if (marks > 0) {
-      enemy.marks = 0;
-      if (st.stats) st.stats.markBursts = (st.stats.markBursts || 0) + 1;
-    }
+    var dmg = baseDmg;
     /* v11.4 연환 일섬(連): 일섬·파진 뒤 첫 연격들을 치명타로 예약 */
     var echoCount = (mods && mods.hissatsuEchoCount) || 0;
     st.echoSlashes = echoCount;
     enemy.hp = Math.max(0, enemy.hp - dmg);
+    if (!enemy.boss) { var nhf2 = BK.normalHpFloor(enemy); if (enemy.hp < nhf2) enemy.hp = nhf2; }   /* v13.2: 일반 부하는 체력 20%에서 버틴다 — 처형 일섬으로만 */
     if (st.stats) st.stats.hissatsu = (st.stats.hissatsu || 0) + 1;
-    return { ok: true, dmg: dmg, baseDmg: baseDmg, markBonus: dmg - baseDmg, marks: marks, markMult: mm, staggerMs: BK.HISSATSU_STAGGER, killed: enemy.hp <= 0, pierce: pierce, echoCount: echoCount };
+    return { ok: true, dmg: dmg, baseDmg: baseDmg, markBonus: 0, marks: 0, markMult: 1, staggerMs: BK.HISSATSU_STAGGER, killed: enemy.hp <= 0, pierce: pierce, echoCount: echoCount };
   };
   BK.useYangtang = function (st, mods) {
     if (st.yangtang <= 0) return { ok: false, reason: 'empty', heal: 0 };
@@ -3697,7 +3696,7 @@
     run.guard = Math.min(run.guard == null ? mods.guardMax : run.guard, mods.guardMax);
     run.combo = 0;
     run.parryChain = 0;
-    /* v5: 스테이지마다 발도 일격 준비 · 부동심법 낙인 수호 초기화
+    /* v5: 스테이지마다 (옛 호환 필드) 초기화
        v11.4: 스테이지마다 연환 일섬 예약 · 호신 사용 횟수 · 회생 사용 여부 초기화 */
     run.badotFirst = false;
     run.synMarkShieldUsed = false;
@@ -4487,7 +4486,7 @@
     STILL_MS: 200, DUR_MS: 1200,
     START: 30, PASS: 50, MAX: 100, MAX_START: 55,
     TAP_GAIN: 6.5, DECAY_PER_SEC: 8,
-    HITSTOP_MS: 120, STAGGER_MS: 2000, QI: 25, MARK: 1,
+    HITSTOP_MS: 120, STAGGER_MS: 2000, QI: 25, MARK: 0,
     FAIL_GUARD: 30, FAIL_HP: 8, FAIL_PUSH_MS: 260,
     /* v11.5 성공 돌파감 — 쇳불꽃 2단(즉시 + 지연) · 금빛 충격 고리 2겹 · 흔들림 강화 · 쇳소리 강조 */
     WIN_SPARKS: 72, WIN_BURST_SPARKS: 26, WIN_BURST_DELAY: 70,
@@ -4535,7 +4534,7 @@
     var qi = c.QI + ((mods && mods.clashQiBonus) || 0);
     return {
       success: success, gauge: Math.round(gauge * 10) / 10, taps: clash.taps || 0, remainGap: Math.round((gauge - c.PASS) * 10) / 10,
-      reward: success ? { hitstopMs: c.HITSTOP_MS, staggerMs: staggerMs, qi: qi, mark: c.MARK, seal: c.SEAL, sealRead: c.SEAL_READ } : null,
+      reward: success ? { hitstopMs: c.HITSTOP_MS, staggerMs: staggerMs, qi: qi, mark: 0, seal: c.SEAL, sealRead: c.SEAL_READ } : null,
       penalty: success ? null : { guardLoss: c.FAIL_GUARD, hpLoss: c.FAIL_HP, pushMs: c.FAIL_PUSH_MS }
     };
   };
@@ -4702,7 +4701,7 @@
     return w;
   };
 
-  /* ② 눈보라 시인성 — 예고 판(화살표 · 4연타 4점 · 가드 파괴/강타 칩)과 기운 낙인 4점 위를 지나는 눈송이를 감쇠.
+  /* ② 눈보라 시인성 — 예고 판(화살표 · 4연타 4점 · 가드 파괴/강타 칩)과 적 정보창 위를 지나는 눈송이를 감쇠.
      zones: [{x,y,w,h}] (아레나 기준 CSS px). 상자 안 = floor, 상자 밖 margin px 까지 선형 상승, 그 밖 = 1(원래 밝기). */
   BK.FG_SAFE = { PAD_TG: 30, PAD_PIPS: 18, MARGIN: 30, FLOOR: 0.10, AMB_MARGIN: 42, AMB_FLOOR: 0.42, PAR_FG: 1.85, PAR_FAR: 0.35 };
   BK.safeZoneFactor = function (x, y, zones, floor, margin) {
@@ -4848,10 +4847,10 @@
       miss: '괜찮아요 — 다음 예고를 보고 다시 해 보세요!',
       openStagger: '빈틈! 이제 공격 차례 —\n화면을 마구 스와이프해 연속 베기!',
       openCounter: '간발 회피! 반격 창 —\n스와이프하면 첫 베기가 치명타!',
-      openExecution: '처형 일섬 찬스! — 표식 3개 · 균형 100%\n화면을 스와이프하거나 버튼을 누르세요!',
+      openExecution: '처형 일섬 찬스! — 적의 균형이 무너졌다!\n화면을 스와이프하거나 버튼을 누르세요!',
       attackGood: '좋아요! 베기 성공 —\n빈틈은 스와이프로 마음껏 베세요!',
       attackExecGood: '처형 일섬 성공!\n큰 타격을 입혔습니다!',
-      qi: '기(氣) 100%! [일섬·파진] 버튼을 누르면\n강력한 일격 — 표식까지 폭발합니다!',
+      qi: '기(氣) 100%! [일섬·파진] 버튼을 누르면\n강력한 일격 — 적의 체력을 크게 깎습니다!',
       clash: '力鬪(역투)\n빠르게 연타해 밀어내세요!',
       done: '첫 체험 완료 —\n⚙ 설정에서 언제든 다시 볼 수 있습니다.',
       skip: '건너뛰었습니다 —\n⚙ 설정에서 언제든 다시 볼 수 있습니다.'

@@ -24,7 +24,7 @@
  */
 window.ARCADE_DATA = {
   updatedAt: "2027.01.02",
-  // 포스터 카드 UPDATED 배지를 붙일 게임 id — 가장 최근에 패치된 게임 한 곳만 (마지막 배포: 척준경: 백인 v13.1.1 2027-01-02 05:26 · 대표 baekin)
+  // 포스터 카드 UPDATED 배지를 붙일 게임 id — 가장 최근에 패치된 게임 한 곳만 (마지막 배포: 척준경: 백인 v13.2 2027-01-02 12:38 · 대표 baekin)
   featured: "baekin",
   games: [
     {
@@ -40,23 +40,23 @@ window.ARCADE_DATA = {
       controls: "드래그·길게·탭",
       screen: "세로 화면",
       posterPos: "38% 50%",
-      version: "v13.1.1",
+      version: "v13.2",
       playUrl: "games/baekin/",
       previewImage: "assets/baekin-cover.webp",
       trailer: {
-        src: "videos/promo-baekin-v5.mp4",
-        remote: "https://arcade4showcase.github.io/arcade-4/videos/promo-baekin-v5.mp4",
+        src: "videos/promo-baekin-v6.mp4",
+        remote: "https://arcade4showcase.github.io/arcade-4/videos/promo-baekin-v6.mp4",
         poster: "assets/trailer-baekin.jpg",
         shape: "portrait",
         duration: "20.6초",
         alt: "척준경: 백인 최종 감독판 트레일러 — 눈 덮인 산길과 조선 팔도 결투"
       },
       screenshots: [
-        { src: "assets/baekin-combat.webp", alt: "제1장 경기 첫 대치 — 좌하단 전경 척준경과 우상단 후경 돌쇠, 상단 적 정보창과 하단 내 정보창(가드 라벨)" },
-        { src: "assets/baekin-clash.webp", alt: "쳐내기 예고 — → 오른쪽으로 화살표와 불씨빛 점선 공격 호, 하단 알약 안내 '화살표 방향으로 스와이프 = 쳐내기'" },
-        { src: "assets/baekin-scroll.webp", alt: "표식 3스택 처형 일섬 창 — 적 몸통 위 표식 3개가 모두 켜지고 '처형 일섬 — 누르기' 안내" },
-        { src: "assets/baekin-map.webp", alt: "무장 변경 — 무장(武裝) 5종 목록 끝의 관군 무관 제독검(提督劍)과 고려 무장 갑옷(高麗武裝) 카드" },
-        { src: "assets/baekin-codex.webp", alt: "수련전 1/8 쳐내기 — ← 왼쪽으로 화살표와 불씨빛 점선 호, 예고 화살표 방향으로 스와이프 안내" }
+        { src: "assets/baekin-combat.webp", alt: "제1장 경기 첫 대치 — 좌하단 전경 척준경과 우상단 후경 돌쇠, 상단 적 정보창(균형 100)과 하단 내 정보창(가드 라벨)" },
+        { src: "assets/baekin-clash.webp", alt: "쳐내기 예고 — 대각선 화살표와 불씨빛 점선 공격 호, '↙ 오른쪽 아래로' 방향 안내와 하단 알약 안내 '화살표 방향으로 스와이프 = 쳐내기!'" },
+        { src: "assets/baekin-scroll.webp", alt: "균형 붕괴 처형 일섬 창 — 적 정보창의 균형이 0(붕괴)이 되어 '처형 일섬!' 창과 '처형 일섬 — 누르기' 버튼이 열린 순간" },
+        { src: "assets/baekin-map.webp", alt: "무장 변경 — 무장(武裝) 5종 목록 끝의 관군 무관 제독검(提督劍)과 고려 무장 갑옷(高麗武裝) 카드, 경직당 반격 횟수·단타 배율 특성" },
+        { src: "assets/baekin-codex.webp", alt: "수련전 1/8 쳐내기 — ← 왼쪽으로 화살표와 불씨빛 점선 호, '예고 화살표 방향으로 스와이프! 왼쪽으로 쓸어 쳐내 보세요.' 안내" }
       ],
       catchphrase: "고려 최고 무장 척준경, 조선 후기에서 다시 칼을 뽑는다.",
       description:
@@ -67,6 +67,18 @@ window.ARCADE_DATA = {
         "도포·흑립·조선 환도 등 『무예도보통지』와 사료를 참고한 복식·무기 고증"
       ],
       patchNotes: [
+        {
+          version: "v13.2",
+          date: "2027.01.02",
+          title: "기운 낙인 삭제 · 균형 100→0 단일 처형 · 무장별 경직 반격 횟수 제한",
+          items: [
+            "기운 낙인과 표식 3스택을 없앴습니다. 적 몸통 위 표식 칸과 '기운 낙인 폭발' 팝업이 사라지고, 상단 적 정보창의 균형 바 하나만 100에서 0까지 줄어듭니다.",
+            "균형이 0(붕괴)이 되면 처형 일섬 창이 열립니다. 일반 부하는 쳐내기나 파강 2회, 보스는 특성에 따라 4~5회에 균형이 무너지며, 간발 회피는 한 번에 균형을 34 깎습니다.",
+            "경직 창 안의 반격 횟수가 무장마다 다릅니다. 환도·제독검은 경직당 2회(단타 ×1.0), 쌍수도는 1회(단타 ×2.0배), 쌍검은 횟수 제한 없이 단타 ×0.55배, 고려 무장은 횟수 제한 없는 단타 ×1.0입니다. 횟수를 다 쓰면 '경직 끝 — 자세 회복!'과 함께 창이 닫힙니다.",
+            "처형을 보기 전에 적이 먼저 쓰러지지 않도록 일반 부하는 체력이 20% 아래로 내려가지 않습니다. 처형 일섬이 남은 체력을 마무리합니다.",
+            "옛 세이브의 낙인 관련 특성·각인은 균형 피해·처형 피해 같은 효과로 자연스럽게 바뀌어 이어지고, 옛 무장 이름도 새 무장으로 자동 연결됩니다. 수련전 8단계도 균형 100→0 처형 흐름에 맞춰 안내합니다."
+          ]
+        },
         {
           version: "v13.1.1",
           date: "2027.01.02",
@@ -287,12 +299,12 @@ window.ARCADE_DATA = {
       playUrl: "games/myqua/",
       previewImage: "assets/myqua-cover.webp",
       trailer: {
-        src: "videos/promo-myqua-v7.mp4",
-        remote: "https://arcade4showcase.github.io/arcade-4/videos/promo-myqua-v7.mp4",
+        src: "videos/promo-myqua-v8.mp4",
+        remote: "https://arcade4showcase.github.io/arcade-4/videos/promo-myqua-v8.mp4",
         poster: "assets/trailer-myqua.jpg",
         shape: "portrait",
-        duration: "22.7초",
-        alt: "마이쿠아 최종 감독판 트레일러 — 계곡에서 물고기를 낚아 올리는 순간"
+        duration: "24.6초",
+        alt: "마이쿠아 최종 감독판 트레일러 — 계곡에서 시작해 남극 투스피시까지 낚아 올리는 여정"
       },
       screenshots: [
         { src: "assets/myqua-cast.webp", alt: "노르웨이 피오르드 만 — 폭포 절벽 앞에서 캐스팅을 마치고 어군 한복판 입질 대기를 기다리는 낚시 화면" },
@@ -524,8 +536,8 @@ window.ARCADE_DATA = {
       playUrl: "games/seoul-after/",
       previewImage: "assets/seoul-cover.webp",
       trailer: {
-        src: "videos/promo-seoul-v7.mp4",
-        remote: "https://arcade4showcase.github.io/arcade-4/videos/promo-seoul-v7.mp4",
+        src: "videos/promo-seoul-v8.mp4",
+        remote: "https://arcade4showcase.github.io/arcade-4/videos/promo-seoul-v8.mp4",
         poster: "assets/trailer-seoul.jpg",
         shape: "landscape",
         duration: "23.5초",

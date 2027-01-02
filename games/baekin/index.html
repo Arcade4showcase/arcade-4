@@ -133,8 +133,6 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
           <div class="enemy-shadow" id="enemyShadow"></div>
           <div class="enemy-body" id="enemyBody">
             <div class="enemy-breath"><img class="enemy-img" id="enemyImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" draggable="false"></div>
-            <!-- v13.1: 표식 3스택 — 쳐내기 성공마다 적 몸통 위에 붉은 수묵 낙인 1 → 2 → 3 · 3개면 처형 일섬 -->
-            <div class="mark-stack" id="markStack" role="img" aria-label="표식 0 / 3"><i></i><i></i><i></i></div>
           </div>
         </div>
         <div class="hero-wrap" id="heroWrap">
@@ -147,7 +145,7 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
         <div class="hit-flash" id="hitFlash"></div>
         <div id="dmgLayer"></div>
 
-        <!-- v13.1: 적 정보창 — 적 캐릭터 머리 바로 위 가로로 긴 정보창 (이름·신분/무기·HP·균형) -->
+        <!-- v13.1·v13.2: 적 정보창 — 적 캐릭터 머리 바로 위 가로로 긴 정보창 (이름·신분/무기·HP·균형) -->
         <div class="enemy-card" id="enemyCard" role="group" aria-label="적 정보">
           <div class="ec-top">
             <b class="ec-name" id="enemyName">돌쇠</b>
@@ -155,7 +153,7 @@ if(D.readyState=='loading')D.addEventListener('DOMContentLoaded',S);A(true);})(t
           </div>
           <div class="ec-bars">
             <div class="bar ehp-bar" id="ehpBar"><i id="ehpFill"></i><span id="ehpText"></span></div>
-            <div class="posture-wrap"><span class="posture-lb">균형</span><div class="bar posture-bar" id="postureBar" role="progressbar" aria-label="적 균형(자세) 게이지"><i id="postureFill"></i></div></div>
+            <div class="posture-wrap"><span class="posture-lb" id="postureLb">균형 <b id="postureVal">100</b></span><div class="bar posture-bar" id="postureBar" role="progressbar" aria-label="적 균형(자세) 게이지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="postureFill"></i></div></div>
           </div>
         </div>
         <!-- v13.1: 내 체력·가드 — 내 캐릭터 발밑 -->

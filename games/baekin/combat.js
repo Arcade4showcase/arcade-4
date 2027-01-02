@@ -1,5 +1,7 @@
 /* ==========================================================================
    척준경: 백인(白刃) — combat.js (v10)
+   v13.2: 순수 균형 게이지 처형(100 → 0 감소형 · 일반 부하 2회 · 보스 4~5회) · 경직 창 반격 횟수 제한(무장 5종) ·
+          적 정보창 균형 바 감소형 표시 + 수치 · 처형 일섬 창 부동심법 +1.0초 · 기존 스택형 UI·연출 삭제
    v10: 제5장 강원 — 배경(bg-gangwon.jpg · .ch-gangwon) · 협곡 앰비언트(canyon-ember) · 마태산 대치 컷(불씨) ·
         가드 파괴 강타(crush) 런타임: 예고 안 '가드 파괴 강타' 칩(#tgCrush) · 막기 홀드→가드 붕괴+기 손실+긴 경직 ·
         간발 회피→큰 반격 창+균형 보상 · 파강→균형 +60·기 +35·경직 2600ms ·
@@ -25,7 +27,7 @@
    v5.1: 최종 확정 SFX v5 6종(실제 녹음 · audio/sfx-*.mp3) WebAudio AudioBuffer 디코드 재생 · 마스터 게인 0.30(덕킹 0.15·음소거 0) ·
          로드 실패 시 기존 합성 폴백 · 발도(draw/sheen) · 무기별 쳐내기(clang) · 일섬·파진(hissatsu) · 파강(pakang) 녹음 대체
    v5: 명검 고유 초식(발도 일격 · 연환쌍참 · 중검압도) · 비기(秘技) 발동 팝업 `秘技! 이름` ·
-       흑선일섬 방어 무시 창(반격 창 종료 후 0.45초) · 부동심법 낙인 수호 · 무영보법 간발 회피 균형 +12 ·
+       흑선일섬 방어 무시 창(반격 창 종료 후 0.45초) · 부동심법 → 처형 일섬 창 +1.0초 · 무영보법 간발 회피 기 +12 ·
        쌍단도 연격 간격 255ms · 마지막 베기/비기 스냅샷(lastSlash · lastSynergy)
    v4.2: PC 마우스 드래그 스와이프 인식 전면 개선 — 마우스 18px/터치 24px 임계, ±55° 관대 쳐내기 매칭,
    홀드 중 드래그 → 즉시 스와이프 전환, 150ms 선행 입력 버퍼, 실시간 드래그 궤적(#dragFx 캔버스), 원인 피드백,
@@ -549,11 +551,11 @@
     comboBadge: el('comboBadge'), chainBadge: el('chainBadge'), ytCount: el('ytCount'), battleHint: el('battleHint'),
     battleGuide: el('battleGuide'),
     btnYangtang: el('btnYangtang'), btnHissatsu: el('btnHissatsu'), pauseOverlay: el('pauseOverlay'),
-    /* v13.1: 일섬 버튼 기 게이지 · 적 머리 위 정보창 · 내 발밑 체력 · 적 몸통 표식 */
+    /* v13.2: 일섬 버튼 기 게이지 · 적 머리 위 정보창 · 내 밑 체력 */
     hissatsuFill: el('hissatsuFill'), hissatsuIc: el('hissatsuIc'), hissatsuLb: el('hissatsuLb'),
-    enemyCard: el('enemyCard'), heroVitals: el('heroVitals'), markStack: el('markStack'),
+    enemyCard: el('enemyCard'), heroVitals: el('heroVitals'),
     /* v4 */
-    postureFill: el('postureFill'), postureBar: el('postureBar'),
+    postureFill: el('postureFill'), postureBar: el('postureBar'), postureLb: el('postureLb'), postureVal: el('postureVal'),
     execInd: el('execInd'), execBar: el('execBar'), btnExec: el('btnExec'), execFx: el('execFx'),
     duelCut: el('duelCut'), dcWeather: el('dcWeather'), dcBossRole: el('dcBossRole'), dcBossName: el('dcBossName'),
     dcBossLine: el('dcBossLine'), dcHeroLine: el('dcHeroLine'), dcSfx: el('dcSfx'),
@@ -859,77 +861,28 @@
   }
 
   /* ---------------------------------------------------------------------
-     v4 helpers: 자세(균형) · 기운 낙인 표시
+     v4·v13.2 helpers: 순수 균형 게이지(100 → 0 감소형) 표시
      --------------------------------------------------------------------- */
   function updatePostureHud() {
     if (!C.enemy) return;
-    var v = clamp(C.enemy.posture || 0, 0, BK.POSTURE.MAX);
+    var v = clamp(C.enemy.posture == null ? BK.POSTURE.MAX : C.enemy.posture, 0, BK.POSTURE.MAX);
+    var broken = v <= 0;
     D.postureFill.style.width = (v / BK.POSTURE.MAX * 100).toFixed(1) + '%';
-    D.postureBar.classList.toggle('hot', v >= BK.POSTURE.MAX);
+    D.postureBar.classList.toggle('hot', broken);
     D.postureBar.setAttribute('aria-valuenow', String(Math.round(v)));
     D.postureBar.setAttribute('aria-valuemin', '0');
     D.postureBar.setAttribute('aria-valuemax', String(BK.POSTURE.MAX));
-  }
-  /* v13.1: 표식 3스택 — 적 몸통 위 붉은 수묵 낙인 (1 → 2 → 3 · 3개 = 처형 일섬 활성) */
-  function updateMarkStack(bump) {
-    if (!D.markStack) return;
-    var n = (C.enemy && C.enemy.marks) || 0;
-    var mMax = (C.mods && C.mods.markMax) || BK.MARK_MAX;
-    D.markStack.dataset.count = String(n);
-    /* 폭발 연출 중에는 0이 되어도 잠깐 그대로 보여 준다 */
-    if (C.markBurstUntil && C.gt < C.markBurstUntil && n === 0 && C.markBurstEnemy === C.enemy) {
-      D.markStack.setAttribute('aria-label', '표식 0 / ' + mMax);
-      return;
-    }
-    var dotsBox = D.markStack.querySelectorAll('i');
-    for (var i = 0; i < dotsBox.length; i++) {
-      dotsBox[i].classList.toggle('on', i < n);
-      dotsBox[i].classList.toggle('full', false);
-    }
-    var full = n >= mMax;
-    D.markStack.classList.toggle('on', n > 0);
-    D.markStack.classList.toggle('full', full);
-    if (!full) D.markStack.classList.remove('burst');
-    D.markStack.setAttribute('aria-label', '표식 ' + n + ' / ' + mMax + (full ? ' — 처형 일섬 활성' : ''));
-    if (bump) { D.markStack.classList.remove('bump'); void D.markStack.offsetWidth; D.markStack.classList.add('bump'); }
-  }
-  /* v13.1: 처형 일섬 발동 — 적 표식 시각 폭발 연출 뒤 0으로 비운다 */
-  function burstMarkStack() {
-    if (!D.markStack) return;
-    C.markBurstUntil = C.gt + 560;
-    C.markBurstEnemy = C.enemy;
-    D.markStack.classList.remove('burst'); void D.markStack.offsetWidth; D.markStack.classList.add('burst');
-    addVermRipple();
-    setTimeout(function () {
-      if (!D.markStack) return;
-      C.markBurstUntil = 0; C.markBurstEnemy = null;
-      D.markStack.classList.remove('burst', 'full');
-      updateMarkStack(false);
-    }, 560);
+    D.postureBar.setAttribute('aria-label', broken ? '적 균형 붕괴 — 처형 일섬' : ('적 균형 ' + Math.round(v) + ' / ' + BK.POSTURE.MAX));
+    if (D.postureVal) D.postureVal.textContent = broken ? '붕괴' : String(Math.round(v));
+    if (D.postureLb) D.postureLb.classList.toggle('broken', broken);
   }
   function addEnemyPosture(n) {
     if (!n || !C.enemy) return;
-    var before = C.enemy.posture || 0;
+    var before = C.enemy.posture == null ? BK.POSTURE.MAX : C.enemy.posture;
     BK.addPosture(C.enemy, n);
     if ((C.enemy.posture || 0) !== before) C.postureAt = C.gt;
   }
   function postureFull() { return !!C.enemy && BK.postureFull(C.enemy); }
-  /* v13.1: 표식 3개 = 처형 일섬 활성 */
-  function marksFull() { return !!C.enemy && BK.marksFull(C.enemy, C.mods); }
-  function addEnemyMark(n) {
-    if (!C.enemy) return;
-    var before = C.enemy.marks || 0;
-    BK.addMark(C.enemy, n == null ? 1 : n, (C.mods && C.mods.markMax) || BK.MARK_MAX);
-    if ((C.enemy.marks || 0) !== before) updateMarkStack(true);
-  }
-  function loseEnemyMark(n) {
-    if (!C.enemy) return;
-    var before = C.enemy.marks || 0;
-    /* v5: 비기 부동심법 — 스테이지당 1회 낙인 소실 면역 */
-    var r = BK.loseMarkOnHit(C.enemy, C.run, C.mods, n == null ? 1 : n);
-    if (r.shielded) { updateMarkStack(true); fireSynergy('budong', 50, 24); }
-    else if ((C.enemy.marks || 0) !== before) updateMarkStack(true);
-  }
   /* v5: 비기(秘技) 발동 — 먹빛·주홍 팝업 `秘技! 이름` + 통계 누적 (counted=true 면 slashEnemy가 이미 셈) */
   function fireSynergy(id, xPct, yPct, counted) {
     var s = BK.SYNERGY_BY_ID[id];
@@ -1054,7 +1007,7 @@
     D.fgFx.width = Math.round(C.par.fw * C.dpr); D.fgFx.height = Math.round(C.par.fh * C.dpr);
     fctx.setTransform(C.dpr, 0, 0, C.dpr, 0, 0);
   }
-  /* v12.5: 눈보라 시인성 — 예고 판(화살표 · 4연타 4점 · 기습 찌르기 칩)과 기운 낙인 4점을 '중앙 안전 구역'으로 잡고
+  /* v12.5: 눈보라 시인성 — 예고 판(화살표 · 4연타 4점 · 기습 찌르기 칩)과 적 정보창을 '중앙 안전 구역'으로 잡고
      그 위를 지나는 전경 눈송이(#fgFx · .stage-col 위)와 배경 눈보라(#bgFx)를 감쇠한다.
      구역은 예고 판이 뜰 때마다 fitTelegraph 뒤에 다시 잰다(화살표 방향·칩 종류에 따라 판 크기가 달라진다). */
   function refreshFgSafeZones() {
@@ -2962,7 +2915,6 @@
     D.ehpFill.style.width = ep + '%';
     D.ehpText.textContent = e.hp + ' / ' + e.maxHp;
     updatePostureHud();
-    updateMarkStack(false);
     updateComboBadge(false);
     updateChainBadge(false);
     /* v12.6.3: 첫 체험 튜토리얼 — 기(氣) 100% 도달 알림(상황형 1줄 · 최초 1회) */
@@ -3226,7 +3178,7 @@
     C.feintOn = false;
     C.hit = hit;
     C.phase = 'telegraph';
-    if (C.run) C.run.badotFirst = false;   // v5: 새 공격이 시작되면 이전 쳐내기의 발도 일격 준비는 풀린다
+    if (C.run) C.run.badotFirst = false;   // v5·v13.2: 옛 필드 호환(판정에 쓰지 않음)
     C.counterGraceUntil = 0;
     /* v4.2: 예고 시작 직전(SWIPE_LEAD_MS=150ms 안)에 끌어 둔 선행 스와이프를 이번 공격에 그대로 접수 */
     if (C.swipeBuf && BK.swipeLeadOk(C.swipeBuf.t, C.gt)) {
@@ -3362,7 +3314,6 @@
            v9: 맹공 중에는 균형이 먼저 차도 처형 창을 열지 않고 네 타의 흐름을 끝까지 이어 준다 — 마지막 타를 쳐내면 돌파와 함께 처형 찬스 */
         updateChainBadge(true);
         addEnemyPosture(res.postureGain);
-        addEnemyMark(res.markGain == null ? 1 : res.markGain);
         if (res.syn) fireSynergy(res.syn);
         if (C.lastRush) C.lastRush.parried = C.rushParried;
         updateHud();
@@ -3370,7 +3321,7 @@
         return;
       }
       fbPopup('완벽 쳐내기!', 'gold big');
-      /* v9: 4연타 맹공 돌파 — 네 타를 모두 쳐내면 기·균형 보너스 (연쇄·균형 팝업에 (+보너스)로 표기) */
+      /* v9·v13.2: 4연타 맹공 돌파 — 네 타를 모두 쳐내면 기 보너스 (균형은 횟수제라 보너스 없음) */
       var rushClear = rushHit && C.rushParried >= hit.total;
       var rcb = rushClear ? BK.rushClearBonus() : null;
       if (rushClear) fbPopup(BK.RUSH.CLEAR_POPUP, 'gold big');
@@ -3382,18 +3333,16 @@
       if (res.syn) fireSynergy(res.syn);   // v5 비기 천뢰연환: 연쇄 ×3+ 기 +10
       updateHud();
       addEnemyPosture(res.postureGain);
-      addEnemyMark(res.markGain == null ? 1 : res.markGain);
-      if (res.postureGain) fbPopup('균형 +' + res.postureGain + (rcb ? ' (+' + rcb.posture + ')' : ''), 'small', { side: 'enemy' });
+      if (res.postureGain) fbPopup('균형 −' + res.postureGain, 'small', { side: 'enemy' });
       if (rushClear) {
         C.run.qi = Math.min(100, C.run.qi + rcb.qi);
-        addEnemyPosture(rcb.posture);
         C.rushClears = (C.rushClears || 0) + 1;
         if (C.run.stats) C.run.stats.rushClears = (C.run.stats.rushClears || 0) + 1;
-        C.lastRush = { clear: true, broken: false, total: hit.total, parried: C.rushParried, qi: rcb.qi, posture: rcb.posture, at: Math.round(C.gt), enemyId: C.enemy.id, pattern: C.pattern.id };
+        C.lastRush = { clear: true, broken: false, total: hit.total, parried: C.rushParried, qi: rcb.qi, posture: 0, at: Math.round(C.gt), enemyId: C.enemy.id, pattern: C.pattern.id };
       }
       updateHud();
-      /* v13.1: 균형 100% 또는 표식 3개 → 처형 일섬 활성 */
-      if (postureFull() || marksFull()) startExecutionWindow();
+      /* v13.2: 순수 균형 게이지 0(붕괴) → 처형 일섬 활성 */
+      if (postureFull()) startExecutionWindow();
       else startEnemyStagger(res.staggerMs);
     } else if (res.outcome === 'pakang') {
       C.run.stats.pakangs = (C.run.stats.pakangs || 0) + 1;
@@ -3412,15 +3361,13 @@
       zoomPunch('PAKANG');
       fbPopup('파강(破剛)!', 'gold big');
       addEnemyPosture(res.postureGain);
-      addEnemyMark(res.markGain == null ? BK.PAKANG.MARK : res.markGain);
-      fbPopup('균형 +' + res.postureGain + ' · 기 +' + res.qiGain + ' · 표식 +1', 'gold', { side: 'enemy' });
+      fbPopup('균형 −' + res.postureGain + ' · 기 +' + res.qiGain, 'gold', { side: 'enemy' });
       if (hit.crush) recordCrush('pakang', res);
       updateHud();
-      if (postureFull() || marksFull()) startExecutionWindow();
+      if (postureFull()) startExecutionWindow();
       else startEnemyStagger(res.staggerMs || BK.PAKANG.STAGGER_MS);
     } else if (res.outcome === 'pakangfail') {
       C.pendingCounter = false;
-      loseEnemyMark(1);
       Sfx.hit(); vibrate(70);
       addShake(11, 280); flashRed();
       clearHeroTransient(); heroPose('hurt', 300);
@@ -3449,7 +3396,7 @@
       updateHud();
       if (res.counter) {
         addEnemyPosture(res.postureGain);
-        if (res.postureGain) fbPopup('균형 +' + res.postureGain, 'small', { side: 'enemy' });
+        if (res.postureGain) fbPopup('균형 −' + res.postureGain, 'small', { side: 'enemy' });
       }
       if (postureFull()) {
         C.pendingCounter = false;
@@ -3475,7 +3422,6 @@
       C.run.stats.blocks = (C.run.stats.blocks || 0) + 1;
       C.pendingCounter = false;
       C.rushParried = 0;
-      loseEnemyMark(1);
       Sfx.block(); Sfx.hit(); vibrate([40, 30, 60]);
       addShake(12, 260); flashRed();
       clearHeroTransient(); heroPose('hurt', 340);
@@ -3494,7 +3440,6 @@
     } else {
       // hit / parryfail
       C.pendingCounter = false;
-      loseEnemyMark(1);
       Sfx.hit(); vibrate(70);
       addShake(11, 280); flashRed();
       clearHeroTransient(); heroPose('hurt', 300);
@@ -3662,7 +3607,7 @@
      v11: 보스 칼날 대치 力鬪(역투 · 힘겨루기)
      · 모든 보스 2페이즈 진입 순간(경직 종료 → HP 50% 이하): 정적 0.2초 → 칼날 맞물림 1.2초 연타
      · 탭 · 클릭 · 스페이스 연타 → 게이지 50 이상이면 성공
-     · 성공: 0.12초 역경직 · 쇳불꽃 폭발 · 보스 대경직 2.0초 · 기 +25% · 기운 낙인 +1 · 주홍 破(파) 낙인
+     · 성공: 0.12초 역경직 · 쇳불꽃 폭발 · 보스 대경직 2.0초 · 기 +25% · 주홍 破(파) 인장
      · 실패: 뒤로 살짝 밀리며 가드 -30 · 체력 -8(최소 1 — 즉사 없음) → 격노한 보스와 재개
      --------------------------------------------------------------------- */
   function updateClashHud() {
@@ -3753,7 +3698,7 @@
     if (D.clashUi) { D.clashUi.classList.remove('on', 'tap'); D.clashUi.setAttribute('data-phase', res.success ? 'win' : 'fail'); }
     D.arena.classList.remove('clash-on');
     C.lastClash = { at: Math.round(C.gt), enemyId: C.enemy.id, phase: C.clashPhase || 2, resolved: true, success: res.success, taps: res.taps, gauge: res.gauge,
-      reward: res.reward ? { hitstopMs: res.reward.hitstopMs, staggerMs: res.reward.staggerMs, qi: res.reward.qi, mark: res.reward.mark, seal: res.reward.seal } : null,
+      reward: res.reward ? { hitstopMs: res.reward.hitstopMs, staggerMs: res.reward.staggerMs, qi: res.reward.qi, mark: 0, seal: res.reward.seal } : null,
       penalty: res.penalty ? { guardLoss: res.penalty.guardLoss, hpLoss: res.penalty.hpLoss, pushMs: res.penalty.pushMs } : null };
     if (res.success) {
       if (C.run && C.run.stats) C.run.stats.clashes = (C.run.stats.clashes || 0) + 1;
@@ -3784,8 +3729,7 @@
       zoomPunch('PAKANG');
       fbPopup('力鬪(역투) 승리!', 'gold big');
       C.run.qi = Math.min(100, (C.run.qi || 0) + res.reward.qi);
-      fbPopup('기 +' + res.reward.qi + ' · 표식 +' + res.reward.mark + ' · ' + res.reward.seal + '(' + res.reward.sealRead + ') 낙인', 'gold');
-      addEnemyMark(res.reward.mark);
+      fbPopup('기 +' + res.reward.qi + ' · 보스 대경직!', 'gold');
       showClashSeal();
       updateHud();
       if (C.enemy.hp <= 0) { victory(); return; }
@@ -3893,7 +3837,7 @@
     fbPopup(BK.SHIELD.RIPOSTE_POPUP, 'verm big', { side: 'enemy' });
     startHit();
   }
-  /* 방패를 든 적을 베었을 때 — 튐김(deflect). 등패가 흔들려 균형 +15, 100 이면 처형 일섬 찬스 */
+  /* 방패를 든 적을 베었을 때 — 튕김(deflect) · 바로 기습 반격이 온다 (v13.2: 균형은 횟수제라 등패 튕김으로 깎이지 않는다) */
   function shieldDeflect(dir) {
     if (!C.active || !C.enemy || C.phase !== 'shield') return;
     var enemy = C.enemy;
@@ -3910,13 +3854,7 @@
     heroTransientPose('parry-low', BK.heroHoldMs('parry', currentWeaponId()), dir, 'parry');
     heroPose('parry-dl', currentMotion().parryMs);
     fbPopup(BK.SHIELD.DEFLECT_POPUP, 'gold big', { side: 'enemy' });
-    if (res.postureGain) fbPopup('등패가 흔들린다! 균형 +' + res.postureGain, 'gold', { side: 'enemy' });
     updateHud();
-    if (res.full) {
-      /* 방패가 흔들려 균형 100% → 처형 일섬 찬스 (실행하면 등패를 뚫는다) */
-      startExecutionWindow();
-      return;
-    }
     startRiposte('deflect');
   }
 
@@ -3981,18 +3919,19 @@
   }
 
   /* ---------------------------------------------------------------------
-     v4: 자세(균형) 100% → 처형 일섬 찬스 (2.0초 · 스와이프/버튼 탭)
+     v4·v13.2: 순수 균형 게이지 0(붕괴) → 처형 일섬 찬스 (2.0초 · 스와이프/버튼 탭)
      --------------------------------------------------------------------- */
   function startExecutionWindow() {
     if (!C.active || !C.enemy || C.enemy.hp <= 0) return;
     clearTimeout(C.anticTimer); clearTimeout(C.followTimer);
-    /* v7: 등패 방어 중 튐김으로 균형 100% → 처형 일섬은 등패를 뚫는다 */
+    /* v7: 등패 방어 중 균형 붕괴 → 처형 일섬은 등패를 뚫는다 */
     C.execShieldPierce = (C.phase === 'shield') && BK.hasShield(C.enemy);
     if (C.execShieldPierce) endShieldGuard();
     BK.endStagger(C.run);
     C.phase = 'execution';
-    /* v12.6.3: 첫 체험 튜토리얼 — 첫 공격 기회(처형 일섬)는 여유 있게(+OPEN_BONUS_MS, 최초 1회) */
-    var execWin = BK.POSTURE.WINDOW_MS + ((C.callbacks && C.callbacks.tutOpeningBonus) ? (C.callbacks.tutOpeningBonus() || 0) : 0);
+    /* v12.6.3: 첫 체험 튜토리얼 — 첫 공격 기회(처형 일섬)는 여유 있게(+OPEN_BONUS_MS, 최초 1회)
+       v13.2: 부동심법 비기 = 처형 일섬 창 +1.0초 */
+    var execWin = BK.POSTURE.WINDOW_MS + ((C.mods && C.mods.execWindowBonus) || 0) + ((C.callbacks && C.callbacks.tutOpeningBonus) ? (C.callbacks.tutOpeningBonus() || 0) : 0);
     C.execUntil = C.gt + execWin;
     C.execDur = execWin;
     C.lastSlashAt = -9999;
@@ -4043,9 +3982,8 @@
     C.nextAttackAt = C.gt + 650 + Math.random() * 350;
     if (expired && C.enemy) {
       BK.expirePosture(C.enemy);
-      /* v13.1: 처형 찬스를 놓치면 표식도 0으로 흩어진다 — 다음 쳐내기부터 다시 1 → 2 → 3 */
-      C.enemy.marks = 0;
-      fbPopup('균형이 버텼다! 표식이 흩어졌다', 'small', { side: 'enemy' });
+      /* v13.2: 처형 창을 놓치면 균형이 가득 회복(100) — 다음 쳐내기 2회(보스 4~5회)부터 다시 */
+      fbPopup('균형이 회복됐다!', 'small', { side: 'enemy' });
       updateHud();
     }
     /* v12.7: 수련전 — 처형 일섬 창을 놓치면 같은 8단계를 부드럽게 다시 연다 */
@@ -4070,8 +4008,6 @@
     C.heroTransient = null; C.heroTransientFlip = false;
     D.execFx.classList.remove('on'); void D.execFx.offsetWidth; D.execFx.classList.add('on');
     triggerSpaceCut('execution');   /* v10: 처형 일섬 — 배경 암전 + 백금/주홍 공간 베기 + 카메라 펀치 */
-    /* v13.1: 처형 발동 순간 적 표식 시각 폭발 */
-    if (C.enemy && (C.enemy.marks || 0) > 0) burstMarkStack();
     Sfx.clang(2, C.enemy.id, 'execution', currentWeaponId()); vibrate([45, 30, 90]);   /* v6.4: 처형 전용 ult(0.82 · 강조 1.20×) 즉시 재생 — 합성 북 제거 · applyExecution 중복 0 */
     /* v10.2: 처형 일섬 클라이맥스 여운 — ult 포즈를 발동부터 720ms(판정 EXEC_MS 650ms 불변)까지 잔류 */
     heroTransientPose('ult', BK.heroHoldMs('execution'), 'R', 'execution');
@@ -4096,9 +4032,8 @@
     zoomPunch('EXECUTION');
     spawnSparks(enemyCenter(), 40, true);
     inkSlashFromHero('L', true, 1.7);
-    if (r.marks > 0) burstMarkStack();
     fbPopup('처형 일섬! -' + r.dmg, 'gold big', { side: 'enemy', busy: 760 });
-    if (r.marks > 0) fbPopup('기운 낙인 폭발 ×' + r.marks + ' (+' + Math.round(BK.MARK_BONUS * r.marks * 100) + '%)', 'verm', { side: 'enemy' });
+    if (r.execMult && r.execMult > 1) fbPopup('처형(處刑) +' + Math.round((r.execMult - 1) * 100) + '%', 'gold', { side: 'enemy', dy: 6 });
     updateHud();
     /* v12.7: 수련전 — 처형 일섬 성공 안내(스포트라이트 해제·통과 1줄) 뒤 납도 컷 → 완료 */
     if (C.pr && C.pr.on) { C.pr.passed = true; C.pr.awaiting = ''; C.pr.slashOk = false; prEmit({ ev: 'ok', step: 8, key: 'exec', dmg: r.dmg }); }
@@ -4113,11 +4048,16 @@
     /* v5 비기 흑선일섬: 반격 창 종료 후 0.45초 안이면 idle 이어도 '방어 무시' 첫 치명타가 들어간다 */
     var lateCounter = C.phase === 'idle' && C.counterCrit && C.counterGraceUntil > 0 && C.gt <= C.counterGraceUntil;
     if (C.phase !== 'stagger' && C.phase !== 'counter' && !lateCounter) return;
+    /* v13.2: 경직 창 반격 횟수 제한 — 무장 상한(환도·제독검 2 · 쌍수도 1 · 쌍검·고려 무장 무제한)을 다 쓰면 창이 닫힌다 */
+    var cap = (C.mods && C.mods.counterHits) || 0;
+    var capOn = !(C.pr && C.pr.on);
+    if (capOn && cap > 0 && C.staggerSlashN >= cap) return;
     if (C.gt - C.lastSlashAt < BK.slashCdFor(C.mods, C.phase)) return;   // v5: 쌍단도는 255ms · v11.4 질풍: 반격 창에서 −20~42%
     C.lastSlashAt = C.gt;
     var crit = (C.phase === 'counter' || lateCounter) && C.counterCrit;
     var r = BK.slashEnemy(C.enemy, C.run, C.mods, { crit: crit });
     if (!r.ok) return;
+    C.staggerSlashN = (C.staggerSlashN || 0) + 1;   /* v13.2: 이 경직·반격 창에서 쓴 반격 횟수 */
     /* v12.5 화력 리포트 — 베기 피해 배분(비기 보정 몫 · 역투 대경직 틈 여부) */
     BK.addFirepower(C.run, 'slash', r.dmg, { synExtra: r.synExtra || 0, clash: C.clashStaggerUntil > C.gt, combo: r.combo });
     C.lastSlash = { dmg: r.dmg, baseDmg: r.baseDmg, bonusDmg: r.bonusDmg, qiGain: r.qiGain, crit: !!r.crit, critMult: r.critMult, combo: r.combo, milestone: r.milestone || 0, weapon: r.weapon, weaponUnique: r.weaponUnique || null, weaponQi: r.weaponQi || 0, badot: !!r.badot, syn: r.syn || null, lateCounter: !!lateCounter, at: Math.round(C.gt),
@@ -4131,7 +4071,6 @@
       var remainCw = (C.phase === 'counter' && C.counterUntil) ? Math.max(0, Math.round(C.counterUntil - C.gt)) : 0;
       startEnemyStagger(Math.max(C.mods.counterStaggerMs, remainCw));
     }
-    if (C.phase === 'stagger') C.staggerSlashN += 1;
     /* v8: 무기별 SFX·모션·궤적 분기 — 환도(균형) · 쌍단도(빠른 연격 + 이중 교차 궤적 + 추가 잔상) · 예도(큰 호 + 강한 흔들림/역경직/줌 펀치/칼바람 잔상) */
     var wid = currentWeaponId(), mot = currentMotion();
     var strongHit = !!(r.crit || r.milestone || r.combo >= 4);
@@ -4153,23 +4092,28 @@
     if (r.lowHp) fbPopup('강기(剛氣) +15%', 'gold', { dy: 5 });
     if (r.geomgi) fbPopup('검기(劍氣) +' + Math.round((C.mods.geomgiMult - 1) * 100) + '%', 'gold', { dy: 5 });
     if (r.quadDmg) fbPopup('쌍격(雙擊)! +' + r.quadDmg, 'gold');
+    if (r.pagapDmg) fbPopup('파갑(破甲)! +' + r.pagapDmg, 'gold', { dy: 5 });
     if (r.milestoneHeal) fbPopup('혈인(血刃)! 체력 +' + r.milestoneHeal, 'gold');
     if (lateCounter) fbPopup('방어 무시!', 'syn');
     /* v5 비기 · 명검 고유 초식 팝업 */
     if (r.syn) fireSynergy(r.syn, 50, 16, true);
-    if (r.badot) fbPopup(wid === 'ssangsudo' ? '쌍수합격! ×1.65' : '발도 일격 ×1.18', 'gold', { dy: 5 });
     if (r.milestone) {
       fbPopup('연격 ×' + r.milestone + ' 돌파!', 'gold big');
       fbPopup('보너스 +' + r.bonusDmg + ' · 기 +' + r.qiGain, 'gold');
       Sfx.clang(2, C.enemy.id, 'milestone', currentWeaponId());
       addInkRipple();
     }
-    if (r.postureGain) C.postureAt = C.gt;   // 슬래시 균형 증가는 slashEnemy에서 이미 반영됨
     updateComboBadge(true);
     updateHud();
     /* v12.7: 수련전 — 연속 베기 체험 집계(3회면 통과). 적은 쓰러지지 않는다 */
     if (C.pr && C.pr.on) { prAfterSlash(r); return; }
     if (r.killed) { victory(); return; }
+    /* v13.2: 경직 창 반격 상한을 다 채우면 적이 자세를 고쳐 잡는다 — 더 이상 연타할 수 없다 (5연타로 부하가 녹지 않게) */
+    if (capOn && cap > 0 && C.staggerSlashN >= cap) {
+      var cappedPhase = C.phase;
+      if (cappedPhase === 'stagger') { fbPopup('경직 끝 — 자세 회복!', 'small', { side: 'enemy' }); endEnemyStagger(); return; }
+      if (cappedPhase === 'counter') { fbPopup('반격 끝 — 자세 회복!', 'small', { side: 'enemy' }); endCounterWindow(); return; }
+    }
     if (r.postureFull) { startExecutionWindow(); return; }
     if (lateCounter && C.phase === 'idle') {
       /* 방어 무시 일격은 적을 경직시키지 않고 그대로 후속 공세로 — 다음 공격이 너무 빨리 오지 않게 숨을 고른다 */
@@ -4236,10 +4180,6 @@
     inkSlashFromHero('L', true, 1.5);
     fbPopup('일섬·파진 -' + r.dmg, 'gold big', { side: 'enemy', busy: 760 });
     if (pierced) fbPopup(BK.SHIELD.PIERCE_POPUP + ' +20%', 'gold big', { side: 'enemy' });
-    if (r.marks > 0) {
-      burstMarkStack();
-      fbPopup('표식 폭발 ×' + r.marks + ' (+' + Math.round((C.mods.markBonus || BK.MARK_BONUS) * r.marks * 100) + '%)', 'verm', { side: 'enemy' });
-    }
     /* v11.4 연환 일섬(連): 뒤따르는 연격들이 치명타로 바뀐다 */
     if (r.echoCount) fbPopup('연환 일섬 — 다음 ' + r.echoCount + '연격 치명타', 'gold', { side: 'enemy' });
     heroPose('', 120);
@@ -4252,7 +4192,7 @@
     heroTransientPose('ult', BK.heroHoldMs('hissatsu'), 'R', 'hissatsu');
     startEnemyStagger(r.staggerMs);
     /* v12.7: 수련전 — 일섬·파진 체험 완료(경직이 풀린 뒤 idle 에서 다음 단계) */
-    if (C.pr && C.pr.on) { C.pr.passed = true; C.pr.slashOk = false; C.pr.awaiting = ''; prEmit({ ev: 'ok', step: C.pr.step, key: 'hissatsu', dmg: r.dmg, marks: r.marks }); }
+    if (C.pr && C.pr.on) { C.pr.passed = true; C.pr.slashOk = false; C.pr.awaiting = ''; prEmit({ ev: 'ok', step: C.pr.step, key: 'hissatsu', dmg: r.dmg }); }
   }
 
   /* ---------------------------------------------------------------------
@@ -4313,8 +4253,8 @@
     pr.step = n; pr.passed = false; pr.slashOk = false; pr.slashCount = 0; pr.pendingHit = null;
     pr.awaiting = prKey(n);
     D.hudStep.textContent = n + ' / ' + BK.PRACTICE.COUNT;
-    /* 수련 중에는 균형·기운 낙인이 쌓이지 않게 매 단계 초기화 */
-    if (C.enemy) { C.enemy.posture = 0; C.enemy.marks = 0; }
+    /* 수련 중에는 균형 게이지를 매 단계 가득(100)으로 초기화 */
+    if (C.enemy) C.enemy.posture = BK.POSTURE.MAX;
     updateHud();
     var key = prKey(n);
     if (key === 'parry' || key === 'block' || key === 'dodge' || key === 'pakang') {
@@ -4329,7 +4269,6 @@
       startEnemyStagger(BK.PRACTICE.STAGGER_MS, 'practice');
     } else if (key === 'hissatsu') {
       C.run.qi = 100;
-      if (C.enemy) C.enemy.marks = 2;   /* 기운 낙인 폭발 체험(연출) */
       updateHud();
       defaultHint();
       prEmit({ ev: 'step', step: n, key: key });
@@ -4340,7 +4279,7 @@
       defaultHint();
       prEmit({ ev: 'step', step: n, key: key });
     } else if (key === 'exec') {
-      if (C.enemy) C.enemy.posture = BK.POSTURE.MAX;
+      if (C.enemy) C.enemy.posture = 0;   /* 균형 붕괴(0) → 처형 일섬 창 */
       updateHud();
       prEmit({ ev: 'step', step: n, key: key });
       startExecutionWindow();
@@ -4430,7 +4369,7 @@
     /* 수련전 — 이번 시도의 체력·가드·기 변화는 되돌린다(체력·약탕 손실 0, 쓰러지지 않는다) */
     if (pr.snap) { C.run.hp = pr.snap.hp; C.run.guard = pr.snap.guard; C.run.qi = pr.snap.qi; }
     C.run.combo = 0; C.run.parryChain = 0;
-    if (C.enemy) { C.enemy.posture = 0; C.enemy.marks = 0; }
+    if (C.enemy) C.enemy.posture = BK.POSTURE.MAX;
     C.pendingCounter = false; C.blocking = false; C.holdQuad = null;
     updateHud();
     var ok = (step === 1 && res.outcome === 'parry') || (step === 2 && res.outcome === 'block') ||
@@ -4446,11 +4385,11 @@
     }
   }
 
-  /* 5단계 — 베기 1회 성공 뒤 집계(3회면 통과). 적은 쓰러지지 않고 균형·낙인은 쌓지 않는다 */
+  /* 5단계 — 베기 1회 성공 뒤 집계(3회면 통과). 적은 쓰러지지 않고 균형은 가득으로 되돌린다 */
   function prAfterSlash(r) {
     var pr = C.pr; if (!pr || !pr.on) return;
     if (C.enemy.hp <= 0) C.enemy.hp = Math.max(1, Math.round(C.enemy.maxHp * 0.35));
-    C.enemy.posture = 0; C.enemy.marks = 0;
+    C.enemy.posture = BK.POSTURE.MAX;
     pr.slashCount = (pr.slashCount || 0) + 1;
     updateHud();
     if (!pr.slashOk) return;
@@ -4634,10 +4573,7 @@
     if (!C.blocking && C.phase !== 'stun' && (now - C.lastGuardHit) > BK.GUARD_REGEN_DELAY && C.run.guard < C.mods.guardMax) {
       BK.regenGuard(C.run, dt, C.mods);
     }
-    /* v4: 적이 가만히 있으면 균형이 자동으로 천천히 회복 (v7: 등패 방어 중에도) */
-    if ((C.phase === 'idle' || C.phase === 'shield') && C.enemy && C.enemy.posture > 0 && (now - C.postureAt) > BK.POSTURE.DECAY_DELAY_MS) {
-      BK.decayPosture(C.enemy, dt);
-    }
+    /* v13.2: 균형은 시간이 지나도 저절로 회복하지 않는다 — 쳐내기·파강·간발 회피의 횟수제(처형 창을 놓치면 가득 회복) */
     switch (C.phase) {
       /* v11: 力鬪(역투 · 힘겨루기) — 정적 0.2초 뒤 1.2초 연타, 게이지가 시간에 따라 흘러내리고 연타로 밀어 올린다 */
       case 'clash': {
@@ -5068,11 +5004,8 @@
     D.duelCut.classList.remove('on');
     D.battle.classList.remove('duelcut-on');
     clearDuelTimers();
-    D.postureFill.style.width = '0%';
+    D.postureFill.style.width = '100%';
     D.postureBar.classList.remove('hot');
-    C.markBurstUntil = 0; C.markBurstEnemy = null;
-    if (D.markStack) D.markStack.classList.remove('burst');
-    updateMarkStack(false);
     D.dmgLayer.innerHTML = '';
     C.popLog = []; C.lastPop = null;
     D.pauseOverlay.classList.remove('on');
@@ -5266,9 +5199,8 @@
         active: C.active, phase: C.phase, stage: C.stage, chapter: C.chapter, gt: Math.round(C.gt), paused: C.paused,
         /* v13.1.1: 대치·HUD 실측 배치 스냅샷 · 예고 판 상자 · 마지막 피격 숫자 */
         duel: C.duel ? Object.assign({}, C.duel) : null, tgBox: C.tgBox ? Object.assign({}, C.tgBox) : null, lastPop: C.lastPop ? Object.assign({}, C.lastPop) : null, popLog: C.popLog ? C.popLog.slice(-8) : [],
-        enemy: C.enemy ? { id: C.enemy.id, name: C.enemy.name, hp: C.enemy.hp, maxHp: C.enemy.maxHp, phase: C.enemy.phase, weapon: C.enemy.weapon, pose: C.enemyPose, aspect: C.enemy.sprite ? C.enemy.sprite.aspect : 0, posture: C.enemy.posture || 0, marks: C.enemy.marks || 0 } : null,
-        posture: C.enemy ? { value: C.enemy.posture || 0, max: BK.POSTURE.MAX, full: BK.postureFull(C.enemy) } : null,
-        marks: C.enemy ? { count: C.enemy.marks || 0, max: (C.mods && C.mods.markMax) || BK.MARK_MAX } : null,
+        enemy: C.enemy ? { id: C.enemy.id, name: C.enemy.name, hp: C.enemy.hp, maxHp: C.enemy.maxHp, phase: C.enemy.phase, weapon: C.enemy.weapon, pose: C.enemyPose, aspect: C.enemy.sprite ? C.enemy.sprite.aspect : 0, posture: C.enemy.posture == null ? BK.POSTURE.MAX : C.enemy.posture } : null,
+        posture: C.enemy ? { value: C.enemy.posture == null ? BK.POSTURE.MAX : C.enemy.posture, max: BK.POSTURE.MAX, full: BK.postureFull(C.enemy), left: BK.postureLeft(C.enemy), hits: BK.postureBreakHits(C.enemy), unit: BK.postureUnit(C.enemy), boss: !!C.enemy.boss } : null,
         execution: { on: C.phase === 'execution', fx: C.phase === 'executionFx', remain: C.phase === 'execution' ? Math.max(0, Math.round(C.execUntil - C.gt)) : 0, windowMs: BK.POSTURE.WINDOW_MS },
         duelCut: { on: C.phase === 'duelcut', remain: C.phase === 'duelcut' ? Math.max(0, Math.round(C.duelCutUntil - C.gt)) : 0, boss: C.enemy ? C.enemy.name : '', totalMs: BK.DUEL_CUT_MS },
         lastExecution: C.lastExecution ? Object.assign({}, C.lastExecution) : null,
@@ -5557,7 +5489,7 @@
         /* v5: 장착 명검 · 비기 활성 · 마지막 베기/비기 · 흑선일섬 방어 무시 창 */
         weapon: C.mods ? {
           id: C.mods.weapon, name: C.mods.weaponName, slashCd: C.mods.slashCd, comboCapBonus: C.mods.comboCapBonus,
-          parryPostureMult: C.mods.parryPostureMult, parryStaggerMs: C.mods.parryStaggerMs, chainDamageMult: C.mods.chainDamageMult,
+          counterHits: C.mods.counterHits, counterMult: C.mods.counterMult, parryStaggerMs: C.mods.parryStaggerMs, chainDamageMult: C.mods.chainDamageMult,
           unique: (BK.BLADE_BY_ID[C.mods.weapon] && BK.BLADE_BY_ID[C.mods.weapon].unique) ? BK.BLADE_BY_ID[C.mods.weapon].unique.name : ''
         } : null,
         synergies: C.mods ? (C.mods.synergies || []).slice() : [],
@@ -5572,18 +5504,16 @@
           hold: BK.QUADS.filter(function (q) { return QUAD_EL[q] && QUAD_EL[q].classList.contains('hold'); }),
           press: BK.QUADS.filter(function (q) { return QUAD_EL[q] && QUAD_EL[q].classList.contains('press'); })
         },
-        lastOutcome: C.lastOutcome ? { outcome: C.lastOutcome.outcome, damage: C.lastOutcome.damage, guardLoss: C.lastOutcome.guardLoss, qiGain: C.lastOutcome.qiGain, qiLoss: C.lastOutcome.qiLoss || 0, crush: !!C.lastOutcome.crush, text: C.lastOutcome.text, chain: C.lastOutcome.chain, chainMult: C.lastOutcome.chainMult, chainStaggerMs: C.lastOutcome.chainStaggerMs, counter: C.lastOutcome.counter, counterMs: C.lastOutcome.counterMs || 0, staggerMs: C.lastOutcome.staggerMs, playerStunMs: C.lastOutcome.playerStunMs || 0, postureGain: C.lastOutcome.postureGain || 0, markGain: C.lastOutcome.markGain || 0, hitstop: C.lastOutcome.hitstop || 0, syn: C.lastOutcome.syn || null, guardShield: !!C.lastOutcome.guardShield, heal: C.lastOutcome.heal || 0, lastStandHeal: C.lastOutcome.lastStandHeal || 0 } : null,
-        /* v11.4: 특성 30종 재구성·확장 스냅샷 — 연환 일섬 예약 · 호신 사용 횟수 · 회생 사용 · 낙인 최대 · 반격 창 베기 간격 */
+        lastOutcome: C.lastOutcome ? { outcome: C.lastOutcome.outcome, damage: C.lastOutcome.damage, guardLoss: C.lastOutcome.guardLoss, qiGain: C.lastOutcome.qiGain, qiLoss: C.lastOutcome.qiLoss || 0, crush: !!C.lastOutcome.crush, text: C.lastOutcome.text, chain: C.lastOutcome.chain, chainMult: C.lastOutcome.chainMult, chainStaggerMs: C.lastOutcome.chainStaggerMs, counter: C.lastOutcome.counter, counterMs: C.lastOutcome.counterMs || 0, staggerMs: C.lastOutcome.staggerMs, playerStunMs: C.lastOutcome.playerStunMs || 0, postureGain: C.lastOutcome.postureGain || 0, hitstop: C.lastOutcome.hitstop || 0, syn: C.lastOutcome.syn || null, guardShield: !!C.lastOutcome.guardShield, heal: C.lastOutcome.heal || 0, lastStandHeal: C.lastOutcome.lastStandHeal || 0 } : null,
+        /* v11.4: 특성 30종 재구성·확장 스냅샷 — 연환 일섬 예약 · 호신 사용 횟수 · 회생 사용 · 반격 창 베기 간격 */
         v114: {
           version: BK.V114 || '', perkCount: BK.PERKS.length, synergyCount: BK.SYNERGIES.length,
           echoSlashes: C.run ? (C.run.echoSlashes || 0) : 0, guardShieldUsed: C.run ? (C.run.guardShieldUsed || 0) : 0,
-          lastStandUsed: !!(C.run && C.run.lastStandUsed), markMax: C.mods ? C.mods.markMax : BK.MARK_MAX,
+          lastStandUsed: !!(C.run && C.run.lastStandUsed),
           staggerDur: C.phase === 'stagger' ? C.staggerDur : 0, staggerRemain: C.phase === 'stagger' ? Math.max(0, Math.round(C.staggerUntil - C.gt)) : 0,
-          markStack: D.markStack ? D.markStack.querySelectorAll('i.on').length : 0,
-          markStackAria: D.markStack ? (D.markStack.getAttribute('aria-label') || '') : '', markStackCls: D.markStack ? D.markStack.className : '',
           clashStartGauge: C.lastClash && C.lastClash.startGauge != null ? C.lastClash.startGauge : null,
-          markBonus: C.mods ? C.mods.markBonus : BK.MARK_BONUS, slashCdNow: C.mods ? BK.slashCdFor(C.mods, C.phase) : BK.SLASH_CD,
-          clashStart: C.clash ? C.clash.start : null, mods: C.mods ? { hissatsuEchoCount: C.mods.hissatsuEchoCount, hissatsuEchoMult: C.mods.hissatsuEchoMult, quadBonus: C.mods.quadBonus, counterStaggerMs: C.mods.counterStaggerMs, clashStartBonus: C.mods.clashStartBonus, clashStaggerBonus: C.mods.clashStaggerBonus, clashQiBonus: C.mods.clashQiBonus, markMax: C.mods.markMax, markBonus: C.mods.markBonus, guardShieldCost: C.mods.guardShieldCost, guardShieldUses: C.mods.guardShieldUses, counterSlashCdMult: C.mods.counterSlashCdMult, lastStandHeal: C.mods.lastStandHeal, geomgiMult: C.mods.geomgiMult, quadPosture: C.mods.quadPosture, synQuadMult: C.mods.synQuadMult } : null
+          slashCdNow: C.mods ? BK.slashCdFor(C.mods, C.phase) : BK.SLASH_CD,
+          clashStart: C.clash ? C.clash.start : null, mods: C.mods ? { hissatsuEchoCount: C.mods.hissatsuEchoCount, hissatsuEchoMult: C.mods.hissatsuEchoMult, quadBonus: C.mods.quadBonus, counterStaggerMs: C.mods.counterStaggerMs, clashStartBonus: C.mods.clashStartBonus, clashStaggerBonus: C.mods.clashStaggerBonus, clashQiBonus: C.mods.clashQiBonus, guardShieldCost: C.mods.guardShieldCost, guardShieldUses: C.mods.guardShieldUses, counterSlashCdMult: C.mods.counterSlashCdMult, lastStandHeal: C.mods.lastStandHeal, geomgiMult: C.mods.geomgiMult, synQuadMult: C.mods.synQuadMult } : null
         },
         /* v11.5: 사운드·잔심 미세 튜닝 스냅샷 — 대치 컷 큐 · 力鬪 성공 폭발 · 처형 잔심/공간 베기 */
         v115: {
@@ -5593,7 +5523,7 @@
           sparkCount: C.parts.length, ringCount: C.trails.length,
           execHold: BK.heroHoldMs('execution', currentWeaponId()), holdNow: C.heroHold ? Object.assign({}, C.heroHold) : null,
           spaceCut: C.lastSpaceCut ? Object.assign({}, C.lastSpaceCut) : null, spaceCutOn: !!C.spaceCut, spaceCutCount: C.spaceCutCount || 0,
-          markCap: BK.MARK_MULT_CAP, clashStartCap: BK.CLASH.MAX_START, clashWinSparks: BK.CLASH.WIN_SPARKS, clashWinBoost: BK.CLASH.WIN_BOOST
+          clashStartCap: BK.CLASH.MAX_START, clashWinSparks: BK.CLASH.WIN_SPARKS, clashWinBoost: BK.CLASH.WIN_BOOST
         },
         /* v12: 제7·8장 · 최종 보스 3페이즈 · 엔딩 스냅샷 */
         v12: {
@@ -5694,12 +5624,11 @@
         v13: {
           removed: !BK.STANCE_BY_ID && !BK.stanceEffects && !BK.WEAPON_CLASSES && !D.stanceBar && !D.stanceTip && !D.enemyCls,
           version: BK.V13 || '',
-          /* v13.1: HUD 재배치 · 표식 3스택 · 일섬 버튼 기 게이지 */
+          /* v13.1: HUD 재배치 · 일섬 버튼 기 게이지 */
           v131: {
             version: BK.V131 || '',
             enemyCard: D.enemyCard ? (function () { var r = D.enemyCard.getBoundingClientRect(), er = D.enemyWrap.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1), gapToHead: +(er.top - r.bottom).toFixed(1), cx: +((r.left + r.right) / 2).toFixed(1), enemyCx: +((er.left + er.right) / 2).toFixed(1) }; })() : null,
             heroVitals: D.heroVitals ? (function () { var r = D.heroVitals.getBoundingClientRect(), hr = D.heroWrap.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1), gapFromFeet: +(r.top - hr.bottom).toFixed(1), cx: +((r.left + r.right) / 2).toFixed(1), heroCx: +((hr.left + hr.right) / 2).toFixed(1) }; })() : null,
-            markStack: D.markStack ? { count: D.markStack.querySelectorAll('i.on').length, cls: D.markStack.className, aria: D.markStack.getAttribute('aria-label') || '', rect: (function () { var r = D.markStack.getBoundingClientRect(), er = D.enemyWrap.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1), insideEnemy: r.left >= er.left - 2 && r.right <= er.right + 2 && r.top >= er.top - 2 && r.bottom <= er.bottom + 2 }; })() } : null,
             hissatsu: D.btnHissatsu ? { qi: C.run ? C.run.qi : 0, pct: Math.round((C.run ? C.run.qi : 0)), fillH: D.hissatsuFill ? D.hissatsuFill.style.height : '', label: D.hissatsuLb ? D.hissatsuLb.textContent : '', ic: D.hissatsuIc ? D.hissatsuIc.textContent : '', ready: D.btnHissatsu.classList.contains('ready'), dim: D.btnHissatsu.classList.contains('dim'), aria: D.btnHissatsu.getAttribute('aria-label') || '', rect: (function () { var r = D.btnHissatsu.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; })() } : null,
             qiWrapExists: !!el('qiWrap'), markPipsExists: !!el('markPips'),
             /* v13.1: 자세 바·상성 배지·하단 도움말 없음 · 일시정지 SVG/모달 다이어트 */
@@ -5725,6 +5654,15 @@
             })(),
             enemyCardText: D.enemyCard ? D.enemyCard.innerText.replace(/\s+/g, ' ').trim() : ''
           }
+        },
+        /* v13.2: 순수 균형 게이지 처형 · 경직 창 반격 횟수 제한 스냅샷 */
+        v132: {
+          version: BK.V132 || '',
+          posture: C.enemy ? { left: BK.postureLeft(C.enemy), hits: BK.postureBreakHits(C.enemy), unit: BK.postureUnit(C.enemy), dodgeUnit: BK.postureDodgeUnit(C.enemy), broken: BK.postureFull(C.enemy), boss: !!C.enemy.boss } : null,
+          postureEl: D.postureBar ? { now: D.postureBar.getAttribute('aria-valuenow'), label: D.postureBar.getAttribute('aria-label') || '', fillW: D.postureFill ? D.postureFill.style.width : '', hot: D.postureBar.classList.contains('hot'), valText: D.postureVal ? D.postureVal.textContent : '', brokenCls: !!(D.postureLb && D.postureLb.classList.contains('broken')) } : null,
+          counter: { weapon: currentWeaponId(), hits: C.mods ? (C.mods.counterHits || 0) : 0, mult: C.mods ? (C.mods.counterMult || 1) : 1, used: C.staggerSlashN || 0, slashCd: C.mods ? BK.slashCdFor(C.mods, C.phase) : BK.SLASH_CD },
+          execWindow: { windowMs: BK.POSTURE.WINDOW_MS, bonus: C.mods ? (C.mods.execWindowBonus || 0) : 0, dur: C.phase === 'execution' ? C.execDur : 0 },
+          removed: { legacyEl: document.getElementById('mark' + 'Stack') === null, legacyApi: !(BK.MARK_MAX || BK.addMark || BK.marksFull || BK.loseMarkOnHit), legacyField: !!(C.enemy && C.enemy.marks != null) }
         },
         trails: C.trails.length, parts: C.parts.length,
         /* v12.6.3: 첫 체험 튜토리얼 — 공격 기회·기(氣) 100% 스냅샷 */
@@ -5779,12 +5717,6 @@
     },
     /* v13.1 테스트 훅: 즉시 패배 처리 (결과 화면 검증용) */
     debugLose: function () { if (!C.active || C.phase === 'won' || C.phase === 'lost') return false; if (C.run) C.run.hp = 0; defeat(); return true; },
-    /* v13.1 테스트 훅: 표식 스택 지정 */
-    debugSetMarks: function (v) {
-      if (!C.enemy) return false;
-      C.enemy.marks = clamp(Math.round(Number(v) || 0), 0, (C.mods && C.mods.markMax) || BK.MARK_MAX);
-      updateMarkStack(true); updateHud(); return C.enemy.marks;
-    },
     debugSetPosture: function (v) {
       if (!C.enemy) return false;
       C.enemy.posture = clamp(Number(v) || 0, 0, BK.POSTURE.MAX);

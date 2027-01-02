@@ -18,8 +18,11 @@
  * · v6 (2027-01-02): 최신 동기화(척준경: 백인 v13.1.1 · 마이쿠아 v24.0 · 밤의 서울 v37.1 · 코드 119 v5.0)
  *   + 실플레이 스크린샷 20컷 교체 — 새 데이터·새 웹폰트 이미지가 배포 즉시 열리도록 CACHE 이름을
  *   arcade4-runtime-v6 로 올리고, 예전 캐시 항목은 activate 에서 지웁니다.
+ * · v7 (2027-01-02): 최종 감독판 홍보영상 4종 교체(백인 v6 · 마이쿠아 v8 · 밤의 서울 v8, 코드 119 v7 유지)
+ *   + 백인 v13.2(균형 100→0 처형 · 기운 낙인 삭제 · 무장별 경직 반격 횟수 제한) 동기화 — 새 영상·새 데이터·
+ *   새 스크린샷이 배포 즉시 열리도록 CACHE 이름을 arcade4-runtime-v7 로 올리고, 예전 캐시 항목은 activate 에서 지웁니다.
  */
-var CACHE = 'arcade4-runtime-v6';
+var CACHE = 'arcade4-runtime-v7';
 var MAX_CACHE_BYTES = 6 * 1024 * 1024;
 
 self.addEventListener('install', function () {

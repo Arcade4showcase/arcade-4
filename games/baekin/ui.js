@@ -528,7 +528,7 @@
       if (!tutShown(n)) return;
       var r = tutBox(n); if (r) res.push({ l: r.l - 2, t: r.t - 2, r: r.r + 2, b: r.b + 2 });
     });
-    [document.querySelector('.hud-top'), document.querySelector('.hud-left'), document.querySelector('.hud-util'), el('enemyCard'), el('heroVitals'), el('markStack'), document.querySelector('.hud-bottom'), el('titleBlock')].forEach(function (n) {
+    [document.querySelector('.hud-top'), document.querySelector('.hud-left'), document.querySelector('.hud-util'), el('enemyCard'), el('heroVitals'), document.querySelector('.hud-bottom'), el('titleBlock')].forEach(function (n) {
       if (!tutShown(n)) return;
       var r = tutBox(n); if (r) res.push(r);
     });
@@ -1031,7 +1031,7 @@
   function verPct(v) { var n = Number(v); return isFinite(n) ? Math.round(Math.min(1, Math.max(0, n)) * 100) : 100; }
 
   function versionUI() {
-    var v = BK.V1311 || BK.V131 || BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || BK.V1263 || BK.V1262 || BK.V1261 || BK.V126 || 'v13.1.1';
+    var v = BK.V132 || BK.V1311 || BK.V131 || BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || BK.V1263 || BK.V1262 || BK.V1261 || BK.V126 || 'v13.2';
     if (el('titleVerNum')) el('titleVerNum').textContent = v;
     if (el('titleVer')) el('titleVer').setAttribute('aria-label', '게임 버전 ' + v);
     if (el('setVersion')) el('setVersion').textContent = '척준경: 백인 ' + v;
@@ -2456,7 +2456,7 @@
               var crLines = pat.crushes.map(function (cr) {
                 return (cr.label ? '[' + cr.label + '] ' : '') + cr.name + ' — ' + cr.dirText + ' · ' + secText(cr.windup) + '초';
               }).join('<br>');
-              rows += '<div class="cx-row vuln"><em>가드 파괴 강타</em><span>막으면 가드 붕괴 · 기 −' + BK.CRUSH.GUARD_QI_LOSS + ' · 경직 ' + (BK.CRUSH.PLAYER_STUN_MS / 1000).toFixed(1) + '초 / 간발 회피 → 반격 창 ' + (BK.CRUSH.DODGE_COUNTER_MS / 1000).toFixed(2) + '초 · 균형 +' + BK.CRUSH.DODGE_POSTURE + ' / 파강 → 균형 +' + BK.CRUSH.PAKANG_POSTURE + ' · 기 +' + BK.CRUSH.PAKANG_QI + '<br>' + crLines + '</span></div>';
+              rows += '<div class="cx-row vuln"><em>가드 파괴 강타</em><span>막으면 가드 붕괴 · 기 −' + BK.CRUSH.GUARD_QI_LOSS + ' · 경직 ' + (BK.CRUSH.PLAYER_STUN_MS / 1000).toFixed(1) + '초 / 간발 회피 → 반격 창 ' + (BK.CRUSH.DODGE_COUNTER_MS / 1000).toFixed(2) + '초 · 균형 1회분 / 파강 → 균형 1회분 · 기 +' + BK.CRUSH.PAKANG_QI + '<br>' + crLines + '</span></div>';
             }
             /* v7: 등패 기습 반격 — 방패를 든 적(달수·장칠복)의 가드 시간 · 기습 반격 패턴 · 대처 */
             if (e.shield) {
@@ -2464,7 +2464,7 @@
                 return (rp.label ? '[' + rp.label + '] ' : '') + rp.name + ' — ' + rp.dirText + ' · ' + secText(rp.windup) + '초' + (rp.heavy ? ' · 붉은 강타' : '') + (rp.hits > 1 ? ' ' + rp.hits + '연타' : '');
               }).join('<br>');
               var guardDesc = '방패 가드 ' + (e.shield.guardMs / 1000).toFixed(1) + '초' + (e.shield.guardMs2 ? ' · 격노 ' + (e.shield.guardMs2 / 1000).toFixed(1) + '초' : '');
-              rows += '<div class="cx-row vuln"><em>등패 기습 반격</em><span>' + guardDesc + ' — 방패를 든 동안 베면 튕기고(균형 +' + BK.SHIELD.DEFLECT_POSTURE + ') 즉시 기습 반격. 기다려도 기습 반격이 온다 — 쳐내기/회피/파강, 일섬·파진·처형 일섬으로 뚫기<br>' + (rpLines || '없음') + '</span></div>';
+              rows += '<div class="cx-row vuln"><em>등패 기습 반격</em><span>' + guardDesc + ' — 방패를 든 동안 베면 튕기고 즉시 기습 반격이 온다. 기다려도 기습 반격이 온다 — 쳐내기/회피/파강, 일섬·파진·처형 일섬으로 뚫기<br>' + (rpLines || '없음') + '</span></div>';
             }
             rows += '<div class="cx-row vuln"><em>추천 대처</em><div><div class="cx-chips">' + chips + '</div><span>' + cd.recommend + '</span></div></div>';
           } else {
@@ -2599,7 +2599,7 @@
     bgm: function () { return Bgm.state(); },
     sfx: function () { return Sfx.state ? Sfx.state() : null; },   /* v5.1: SFX v5 6종 디코드·게인·재생 기록 스냅샷 */
     /* v12.6: 설정 창·데이터 관리 검수 훅 */
-    version: function () { return BK.V1311 || BK.V131 || BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || ''; },
+    version: function () { return BK.V132 || BK.V1311 || BK.V131 || BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || ''; },
     /* v12.7: 고정 패턴 8단계 수련전 검수 훅 */
     practice: function () {
       var R = function (n) { if (!n) return null; var r = n.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };
