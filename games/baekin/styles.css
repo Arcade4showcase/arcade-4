@@ -466,6 +466,9 @@ img{-webkit-user-drag:none;user-drag:none;}
 .pop.small{font-size:16px;}
 .pop.big{font-size:30px;}
 @keyframes popUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)} 18%{opacity:1;transform:translate(-50%,-50%) scale(1.14)} 70%{opacity:1;transform:translate(-50%,-78%) scale(1)} 100%{opacity:0;transform:translate(-50%,-110%) scale(.94)}}
+/* v14.0: 처형 일섬 창이 떠 있는 동안 내려 앉는 고정 슬롯 팝업 — 위로 솟지 않아 패널과 겹침 0px² */
+.pop.exec-slot{animation:popExecSlot .82s ease-out forwards;}
+@keyframes popExecSlot{0%{opacity:0;transform:translate(-50%,-50%) scale(.88)} 14%{opacity:1;transform:translate(-50%,-50%) scale(1)} 72%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(.96)}}
 
 /* 예고 표시 */
 /* v13.1.1: 예고 판 위치는 combat.js fitTelegraph 가 적 정보창과 적 캐릭터 사이 중앙 상단에 실측 배치(스타일 top/left px) */
@@ -678,6 +681,8 @@ img{-webkit-user-drag:none;user-drag:none;}
   background:rgba(13,11,9,.72);border:1px solid rgba(193,155,92,.55);border-radius:6px;padding:2px 8px;
   text-shadow:0 1px 3px #000;opacity:0;transform:translateY(-4px);transition:opacity .15s, transform .15s;white-space:nowrap;}
 .combo-badge.on{opacity:1;transform:translateY(0);}
+/* v14.0: 처형 일섬 패널이 떠 있는 동안 좌측 배지(연쇄·연격)는 즉시 숨김 — 겹침 0px² */
+.combo-badge.exec-hide,.chain-badge.exec-hide{opacity:0 !important;visibility:hidden !important;transition:none !important;}
 .combo-badge.bump{animation:comboBump .18s ease-out;transform-origin:left center;}
 @keyframes comboBump{0%{transform:scale(1.32)} 100%{transform:scale(1)}}
 .chain-badge{font-family:var(--serif);font-weight:800;font-size:13px;color:#ffd9c2;letter-spacing:.04em;
@@ -816,6 +821,9 @@ img{-webkit-user-drag:none;user-drag:none;}
 .eff-row.now span,.eff-row.new span{font-size:11.5px;font-weight:800;white-space:pre-line;}
 .pc-seal{position:relative;z-index:1;font-family:var(--serif);font-weight:800;font-size:9.5px;
   color:var(--verm);border:1.5px solid var(--verm);border-radius:2px;padding:1px 5px;transform:rotate(-3deg);letter-spacing:.08em;}
+/* v14.0: 무장 전용 비급 배지 — 선택 카드 상단(분류 알약 아래) */
+.pc-wp{position:relative;z-index:1;display:inline-block;margin-top:3px;font-family:var(--sans);font-weight:800;font-size:9px;line-height:1.3;letter-spacing:.04em;
+  color:#3a2a12;background:linear-gradient(180deg,#f3d9a0,#dbb871);border:1px solid #8a6a3a;border-radius:3px;padding:1px 5px;white-space:nowrap;}
 
 /* 두루마리 아래: 현재 보유 초식 칩 바 + 처단/체력/약탕/기 요약 */
 .perk-below{flex:1;min-height:0;width:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-start;justify-content:safe center;gap:8px;padding:8px 2px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -889,6 +897,14 @@ img{-webkit-user-drag:none;user-drag:none;}
 .rf-foot{margin-top:8px;padding-top:7px;border-top:1px solid rgba(193,155,92,.22);font-size:10.5px;line-height:1.55;color:#b8ae95;word-break:keep-all;}
 .rf-foot b{color:#f0d9a8;font-weight:800;}
 .rf-foot .rf-sep{margin:0 5px;color:#6f6653;}
+/* v14.0: 화력 리포트 공유 카드 저장 버튼 — 44px 터치 충족 */
+.rf-save{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:9px;border-radius:7px;
+  border:1px solid rgba(233,192,117,.55);background:linear-gradient(180deg,rgba(143,32,23,.92),rgba(94,21,15,.94));color:#fff3df;
+  font-family:var(--serif);font-weight:800;font-size:13px;letter-spacing:.05em;}
+.rf-save::before{content:'\2694';font-size:13px;line-height:1;opacity:.9;}
+.rf-save:active{transform:translateY(1px);filter:brightness(1.15);}
+.rf-save:focus-visible{outline:2px solid #f0c38c;outline-offset:2px;}
+.rf-save-note{margin-top:5px;font-size:10.5px;color:#b8ae95;text-align:center;line-height:1.4;}
 @media (min-width:760px){
   .rf-row{grid-template-columns:72px minmax(0,1fr) 100px;}
   .rf-lb{font-size:12px;} .rf-val{font-size:11px;} .rf-val b{font-size:13px;} .rf-foot{font-size:11.5px;}

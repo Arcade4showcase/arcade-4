@@ -672,6 +672,7 @@
   BK.V131 = 'v13.1';      /* v13.1: HUD 재배치(적 머리 위 정보창·내 발밑 체력) · 무장 5종 개성 분리 = 환도·쌍수도/장도·쌍검·제독검·고려 무장 · 자세·상성 삭제 */
   BK.V1311 = 'v13.1.1';   /* v13.1.1: 대치 포지션(좌하단 전경↔우상단 후경)·방향 문구 통일·피격 숫자 분리·HUD 상단/하단 재배치·약탕/타이밍/균형 시인성 */
   BK.V132 = 'v13.2';      /* v13.2: 순수 균형 게이지 처형(일반 2회·보스 4~5회) · 경직 창 반격 횟수 제한(무장 5종 차별화) */
+  BK.V14 = 'v14.0';       /* v14.0: 화력 리포트 공유 카드(1080×1350 PNG) · 무장별 전용 비급 10종(3택 가중·보장) · 처형 창 팝업 수직 슬롯 분리 */
   /* 발도 계열(draw · sheen) → draw 녹음 */
   BK.sfxV5Draw = { key: 'draw', rate: 1.00 };
 
@@ -1936,10 +1937,51 @@
     { id: 'gakin', cat: '내공', mark: '刑', read: '형 · 형벌', name: '처형(處刑)', vals: [0.10, 0.18, 0.28], vals2: [0.10, 0.18, 0.28],
       eff: function (v) { return '처형 일섬 피해\n+' + Math.round(v * 100) + '%'; } },
     { id: 'hoesaeng', cat: '내공', mark: '回', read: '회 · 돌아올', name: '회생(回生)', vals: [15, 22, 30], vals2: [8, 12, 18],
-      eff: function (v, tier) { return '체력 25% 이하\n체력 +' + v + ' · 기 +' + [8, 12, 18][tier - 1] + '\n(1회)'; } }
+      eff: function (v, tier) { return '체력 25% 이하\n체력 +' + v + ' · 기 +' + [8, 12, 18][tier - 1] + '\n(1회)'; } },
+    /* ===== v14.0: 무장 전용 비급(秘笈) 10종 — 무장 5종 × 각 2종 =====
+       현재 장착 무장(weapon)의 비급만 3택에 등장하고 효과가 산다(다른 무장으로 바꾸면 잠든다).
+       cat '비급' · 선택 카드에 '무장 전용' 배지. 모두 BK.mods → resolveIncoming · slashEnemy · slashCdFor · hissatsu · executeEnemy 에서 실제 판정에 쓰인다. */
+    { id: 'hw_baldo', cat: '비급', weapon: 'hwando', mark: '絶', read: '절 · 끊을', name: '절도 발도(絶刀拔刀)', vals: [0.25, 0.40, 0.60], vals2: [4, 6, 9],
+      eff: function (v, tier) { return '경직 창 첫 베기\n피해 +' + Math.round(v * 100) + '%\n그 베기 기 +' + [4, 6, 9][tier - 1]; } },
+    { id: 'hw_jeongta', cat: '비급', weapon: 'hwando', mark: '正', read: '정 · 바를', name: '정타 반격(正打反擊)', vals: [0.35, 0.55, 0.80], vals2: [6, 9, 12],
+      eff: function (v, tier) { return '경직 창 두 번째 베기\n피해 +' + Math.round(v * 100) + '%\n두 타 적중 기 +' + [6, 9, 12][tier - 1]; } },
+    { id: 'ss_ilsal', cat: '비급', weapon: 'ssangsudo', mark: '斬', read: '참 · 벨', name: '일도 처형(一刀處刑)', vals: [0.15, 0.25, 0.40], vals2: [15, 20, 25],
+      eff: function (v, tier) { return '처형 일섬 피해 +' + Math.round(v * 100) + '%\n처형 뒤 기 +' + [15, 20, 25][tier - 1]; } },
+    { id: 'ss_pagang', cat: '비급', weapon: 'ssangsudo', mark: '剛', read: '강 · 굳셀', name: '파강 역살(破剛逆殺)', vals: [10, 15, 20], vals2: [0.4, 0.6, 0.9],
+      eff: function (v, tier) { return '파강 성공 기 +' + v + '\n파강 경직 +' + [0.4, 0.6, 0.9][tier - 1] + '초'; } },
+    { id: 'sg_yeonsok', cat: '비급', weapon: 'ssanggeom', mark: '快', read: '쾌 · 쾌할', name: '쾌도(快刀)', vals: [0.08, 0.13, 0.20],
+      eff: function (v) { return '연격 ×2+ 베기 간격\n−' + Math.round(v * 100) + '%'; } },
+    { id: 'sg_baengnyeol', cat: '비급', weapon: 'ssanggeom', mark: '裂', read: '렬 · 찢을', name: '백렬(百裂)', vals: [0.015, 0.022, 0.03], vals2: [6, 8, 12],
+      eff: function (v, tier) { return '연타 스택 1당\n추가 피해 +' + (Math.round(v * 1000) / 10) + '%\n(최대 ' + [6, 8, 12][tier - 1] + '스택)'; } },
+    { id: 'jd_chukgi', cat: '비급', weapon: 'jedo', mark: '蓄', read: '축 · 모을', name: '축기(蓄氣)', vals: [2, 3, 5], vals2: [10, 15, 20],
+      eff: function (v, tier) { return '베기 기 +' + v + '\n일섬·파진 뒤\n기 +' + [10, 15, 20][tier - 1] + '% 환급'; } },
+    { id: 'jd_ilseom', cat: '비급', weapon: 'jedo', mark: '閃', read: '섬 · 번쩍', name: '파진일섬(破陣一閃)', vals: [0.15, 0.25, 0.40], vals2: [0.4, 0.6, 0.9],
+      eff: function (v, tier) { return '일섬·파진 피해 +' + Math.round(v * 100) + '%\n경직 +' + [0.4, 0.6, 0.9][tier - 1] + '초'; } },
+    { id: 'gr_manneung', cat: '비급', weapon: 'goryeo', mark: '萬', read: '만 · 모두', name: '만능(萬能)', vals: [0.08, 0.12, 0.18], vals2: [0.06, 0.09, 0.13],
+      eff: function (v, tier) { return '베기 +' + Math.round(v * 100) + '%\n받는 피해 −' + Math.round([0.06, 0.09, 0.13][tier - 1] * 100) + '%'; } },
+    { id: 'gr_cheolgap', cat: '비급', weapon: 'goryeo', mark: '鐵', read: '철 · 쇠', name: '철갑(鐵甲)', vals: [15, 25, 40], vals2: [0.10, 0.15, 0.20], vals3: [3, 5, 7],
+      eff: function (v, tier) { return '가드 최대 +' + v + '\n가드 소모 −' + Math.round([0.10, 0.15, 0.20][tier - 1] * 100) + '%\n막기 기 +' + [3, 5, 7][tier - 1]; } }
   ];
   BK.PERK_BY_ID = {};
   BK.PERKS.forEach(function (p) { BK.PERK_BY_ID[p.id] = p; });
+  /* ---------- v14.0: 무장별 전용 비급(秘笈) 표 — 무장 5종 × 2종 ----------
+     hwando(절도 발도·정타 반격) · ssangsudo(일도 처형·파강 역살) · ssanggeom(쾌도·백렬) · jedo(축기·파진일섬) · goryeo(만능·철갑)
+     availablePerks(현재 무장 것만 풀에) · rollPerks(가중 3배 + 첫 등장 보장) · mods(무장 일치 때만 효과) 에서 함께 읽는다. */
+  BK.WEAPON_PERKS = {
+    hwando: ['hw_baldo', 'hw_jeongta'],
+    ssangsudo: ['ss_ilsal', 'ss_pagang'],
+    ssanggeom: ['sg_yeonsok', 'sg_baengnyeol'],
+    jedo: ['jd_chukgi', 'jd_ilseom'],
+    goryeo: ['gr_manneung', 'gr_cheolgap']
+  };
+  BK.WEAPON_PERK_WEIGHT = 3;   /* 3택 가중치 — 일반 초식 1 대비 무장 전용 비급 3 */
+  BK.WEAPON_PERK_LABEL = { hwando: '환도', ssangsudo: '쌍수도', ssanggeom: '쌍검', jedo: '제독검', goryeo: '고려 무장' };
+  BK.weaponPerksOf = function (weaponId) {
+    var w = BK.canonWeaponId ? (BK.canonWeaponId(weaponId) || 'hwando') : 'hwando';
+    return (BK.WEAPON_PERKS[w] || []).slice();
+  };
+  BK.isWeaponPerk = function (id) { var p = BK.PERK_BY_ID[id]; return !!(p && p.weapon); };
+  BK.perkWeaponLabel = function (idOrWeapon) { var p = BK.PERK_BY_ID[idOrWeapon]; var w = (p && p.weapon) || idOrWeapon; return BK.WEAPON_PERK_LABEL[w] || ''; };
 
   /* ---------- v5·v13.2: 무장 5종의 반격 규칙 — 경직 창에서 반격할 수 있는 횟수(counterHits · 0 = 무제한)와 단타 배율(counterMult) ----------
      환도·제독검 = 경직당 2회 제한 · 단타 ×1.0 / 쌍수도 = 경직당 1회 제한 · 단타 ×2.0 / 쌍검 = 제한 없음 · 단타 ×0.55 / 고려 무장 = 제한 없음 · 단타 ×1.0
@@ -2028,10 +2070,12 @@
   };
   BK.weaponMotion = function (weaponId) { var c = BK.canonWeaponId(weaponId) || 'hwando'; return BK.WEAPON_MOTION[c] || BK.WEAPON_MOTION.hwando; };
   BK.slashCdOf = function (mods) { return (mods && mods.slashCd) || BK.SLASH_CD; };
-  /* v11.4 질풍(疾風): 간발 회피 반격 창(counter)에서만 베기 간격을 줄인다 */
-  BK.slashCdFor = function (mods, phase) {
+  /* v11.4 질풍(疾風): 간발 회피 반격 창(counter)에서만 베기 간격을 줄인다
+     v14.0 쌍검 비급 쾌도(快刀): 경직·반격 창에서 이미 두 번 베었으면(combo ≥ 2) 베기 간격 −8/13/20% */
+  BK.slashCdFor = function (mods, phase, combo) {
     var cd = BK.slashCdOf(mods);
     if (phase === 'counter' && mods && mods.counterSlashCdMult && mods.counterSlashCdMult < 1) cd = Math.round(cd * mods.counterSlashCdMult);
+    if (mods && mods.sgHasteCut > 0 && (combo || 0) >= 2) cd = Math.max(60, Math.round(cd * (1 - mods.sgHasteCut)));
     return cd;
   };
   /* v9·v13.2: 무장 변경 카드 비교 문구 — 현재 장착 무장(baseId) 대비 후보 무장(id)의 핵심 수치 변화
@@ -2869,6 +2913,10 @@
     var sCrushQi = synHas('yeokpa') ? BK.SYNERGY_BY_ID.yeokpa.eff.crushPakangQi : 0;
     var sClashStart = synHas('yeokpa') ? BK.SYNERGY_BY_ID.yeokpa.eff.clashStartBonus : 0;
     var hoseonUses = BK.perkVal2(run, 'hoseon');
+    /* v14.0: 무장 전용 비급 — 현재 장착 무장(wp.id)과 같은 비급만 산다. 다른 무장의 비급은 0(잠듦) */
+    var wpx = function (id) { var p = BK.PERK_BY_ID[id]; return (p && p.weapon === wp.id) ? BK.perkVal(run, id) : 0; };
+    var wpx2 = function (id) { var p = BK.PERK_BY_ID[id]; return (p && p.weapon === wp.id) ? BK.perkVal2(run, id) : 0; };
+    var wpx3 = function (id) { var p = BK.PERK_BY_ID[id]; return (p && p.weapon === wp.id) ? BK.perkVal3(run, id) : 0; };
     return {
       /* ===== 검초 ===== */
       parryStagger: BK.perkVal(run, 'sharp'),                 // 예리한 발도: 쳐내기 경직(초)
@@ -2900,7 +2948,7 @@
       dodgeQiBonus: BK.perkVal(run, 'janyeong') + (wp.dodgeQiBonus || 0),  // 잔영: 회피 기 추가(간발 회피면 2배)
       counterMs: Math.round(BK.perkVal(run, 'yusu')) + (wp.counterMsBonus || 0),         // 유수: 반격 창 연장 ms · v13.1 쌍검 +300
       counterCritBonusBlade: wp.counterCritBonus || 0,        // v13.1 쌍검: 반격 치명타 가산 +0.10
-      blockQiBonus: BK.perkVal(run, 'bangjin') + sBlockQi,    // 방진: 막기 기 보너스
+      blockQiBonus: BK.perkVal(run, 'bangjin') + sBlockQi + wpx3('gr_cheolgap'),    // 방진: 막기 기 보너스 + v14 철갑
       blockGuardCut: BK.perkVal2(run, 'bangjin'),             // 방진: 막기 가드 소모 감소
       crushCounterQi: BK.perkVal(run, 'yeokgang') + sCrushQi, // 역강: 가드 파괴 강타 파강·간발 회피 기 보너스
       crushCounterPosture: 0,                                 // (v13.2 제거 — 균형은 횟수제)
@@ -2908,24 +2956,24 @@
       /* ===== 내공 ===== */
       stageHeal: BK.perkVal(run, 'simhoheup'),                // 심호흡: 클리어 회복
       lowHpHealMult: BK.perkVal(run, 'simhoheup') ? 2 : 1,    // 심호흡: 체력 30% 이하 2배
-      guardMax: BK.GUARD_BASE + BK.perkVal(run, 'cheolbyeok') + (wp.guardMaxBonus || 0),   // 철벽 도포: 가드 최대 · v13 고려 무장 +20
-      guardReduce: BK.perkVal2(run, 'cheolbyeok'),            // 철벽 도포: 가드 소모 감소
+      guardMax: BK.GUARD_BASE + BK.perkVal(run, 'cheolbyeok') + (wp.guardMaxBonus || 0) + wpx('gr_cheolgap'),   // 철벽 도포 + v13 고려 무장 +20 + v14 철갑
+      guardReduce: BK.perkVal2(run, 'cheolbyeok') + wpx2('gr_cheolgap'),            // 철벽 도포: 가드 소모 감소 + v14 철갑
       yangtangMult: 1 + BK.perkVal(run, 'hoheup'),            // 호흡 조절: 약탕 회복량 배수
       maxHp: BK.PLAYER_MAX_HP + BK.perkVal(run, 'ganggi') + (wp.maxHpBonus || 0),    // 강기: 최대 체력 · v13.1 고려 무장 +20
       lowHpSlashMult: BK.perkVal(run, 'ganggi') ? 1.15 : 1,   // 강기: 체력 절반 이하 베기 배수
       stageGuardGain: BK.perkVal(run, 'bowon'),               // 보원: 클리어 가드 충전
       stageQiGain: BK.perkVal2(run, 'bowon'),                 // 보원: 클리어 기 충전(%)
-      dmgReduce: BK.perkVal(run, 'jeongsim') + (wp.dmgReduce || 0),   // 정심: 받는 피해 감소 · v13 고려 무장 +12%
+      dmgReduce: BK.perkVal(run, 'jeongsim') + (wp.dmgReduce || 0) + wpx2('gr_manneung'),   // 정심: 받는 피해 감소 · v13 고려 무장 +12% · v14 만능
       yangtangMax: BK.YANGTANG_MAX + BK.hoechunMaxBonus(BK.perkTier(run, 'hoechun')),  // 회춘: 약탕 최대
       stageYangtang: BK.perkVal2(run, 'hoechun'),             // 회춘: 클리어 시 약탕 충전
       guardShieldCost: BK.perkVal(run, 'hoseon'),             // 호신: 가드 대신 지불할 기
       guardShieldUses: hoseonUses + sGuardExtra,              // 호신: 스테이지당 사용 횟수
-      execMult: 1 + BK.perkVal(run, 'gakin'),                  // v13.2 처형(處刑): 처형 일섬 피해 배수
+      execMult: 1 + BK.perkVal(run, 'gakin') + wpx('ss_ilsal'),                  // v13.2 처형(處刑) + v14 쌍수도 비급 일도 처형: 처형 일섬 피해 배수
       lastStandHeal: BK.perkVal(run, 'hoesaeng'),             // 회생: 위기 체력 회복
       lastStandQi: BK.perkVal2(run, 'hoesaeng'),              // 회생: 위기 기 회복
       lastStandAt: BK.perkVal(run, 'hoesaeng') ? 0.25 : 0,    // 회생: 발동 체력 비율
       comboBonus: 0,                                          // (연격 배율 가산 0)
-      hissatsuMult: 1 + (wp.hissatsuMultBonus || 0),          // v13.1 제독검(일섬·파진 피해 +20%)
+      hissatsuMult: 1 + (wp.hissatsuMultBonus || 0) + wpx('jd_ilseom'),          // v13.1 제독검(일섬·파진 피해 +20%) + v14 파진일섬
       yangtangHealBonus: 0,
       /* v5: 장착 명검 + 비기(秘技) 조합 */
       weapon: wp.id,
@@ -2937,6 +2985,22 @@
       parryStaggerMs: wp.parryStaggerMs || 0,       // v13.1 쌍수도 +350ms
       parryQiFlat: wp.parryQiFlat || 0,             // v13.1 제독검: 쳐내기 기 +5
       weaponSlashMult: wp.slashMult || 1,           // v13.1 고려 무장: 베기 +10%
+      /* v14.0: 무장 전용 비급(현재 무장 것만) */
+      hwBaldoMult: 1 + wpx('hw_baldo'),             // 환도 절도 발도: 경직 창 첫 베기 피해 배수
+      hwBaldoQi: wpx2('hw_baldo'),                  // 그 첫 베기 기
+      hwJeongtaMult: 1 + wpx('hw_jeongta'),         // 환도 정타 반격: 경직 창 두 번째 베기 피해 배수
+      hwJeongtaQi: wpx2('hw_jeongta'),              // 두 번째 베기 기
+      ssIlsalQi: wpx2('ss_ilsal'),                  // 쌍수도 일도 처형: 처형 뒤 기 환급
+      ssPagangQi: wpx('ss_pagang'),                 // 쌍수도 파강 역살: 파강 성공 기
+      ssPagangStaggerMs: Math.round(wpx2('ss_pagang') * 1000),   // 파강 경직 +0.4/0.6/0.9초
+      sgHasteCut: wpx('sg_yeonsok'),                // 쌍검 쾌도: 연격 ×2+ 베기 간격 감소율
+      sgStackPer: wpx('sg_baengnyeol'),             // 쌍검 백렬: 연타 스택 1당 추가 피해 비율
+      sgStackCap: wpx2('sg_baengnyeol'),            // 최대 스택
+      jdChukgiQi: wpx('jd_chukgi'),                 // 제독검 축기: 베기 기 +
+      jdChukgiRefund: wpx2('jd_chukgi'),            // 일섬·파진 뒤 기 환급 %p (10/15/20)
+      jdIlseomStaggerMs: Math.round(wpx2('jd_ilseom') * 1000),   // 일섬·파진 경직 +0.4/0.6/0.9초
+      grSlashMult: 1 + wpx('gr_manneung'),          // 고려 무장 만능: 베기 배수
+      grCheolgapBlockQi: wpx3('gr_cheolgap'),       // 철갑: 막기 기 + (blockQiBonus 에 이미 합산)
       chainDamageMult: 1,                           // (v13.1 제거 — 쌍수도는 반격 한 방 배율로 대체)
       chainPostureMult: 1,
       chainStaggerMs: 0,
@@ -2951,7 +3015,7 @@
       synQuadQi: synHas('yidan') ? BK.SYNERGY_BY_ID.yidan.eff.quadQi : 0                   // v13.2 일도양단: 4번째 타격 기 +4
     };
   };
-  BK.guardMaxOf = function (run) { var w = BK.bladeOf(run); return BK.GUARD_BASE + BK.perkVal(run, 'cheolbyeok') + ((w && w.guardMaxBonus) || 0); };
+  BK.guardMaxOf = function (run) { var w = BK.bladeOf(run); var gp = BK.PERK_BY_ID.gr_cheolgap; var gv = (gp && w.id === 'goryeo') ? BK.perkVal(run, 'gr_cheolgap') : 0; return BK.GUARD_BASE + BK.perkVal(run, 'cheolbyeok') + ((w && w.guardMaxBonus) || 0) + gv; };
 
   /* ---------- 스와이프 방향 판정 ---------- */
   /* dx: 오른쪽 +, dy: 아래 + (화면 좌표). 8방향 분류, minLen 미만이면 null */
@@ -3063,18 +3127,21 @@
   };
   /* 처형 일섬: 보스 = 최대 체력 30% (+ 파죽 · 처형 보정), 일반 적 = 즉사. 균형 붕괴(0) 뒤 처형 일섬이 이어진다 */
   BK.executeEnemy = function (enemy, st, mods) {
-    if (!enemy || enemy.hp <= 0) return { ok: false, dmg: 0, baseDmg: 0, execMult: 1, killed: false, boss: false, execPct: 0 };
+    if (!enemy || enemy.hp <= 0) return { ok: false, dmg: 0, baseDmg: 0, execMult: 1, killed: false, boss: false, execPct: 0, qiRefund: 0 };
     var boss = !!enemy.boss;
     var hpBefore = enemy.hp;
     var pct = BK.POSTURE.EXEC_BOSS_PCT + ((mods && mods.execBossPctBonus) || 0);
     var base = boss ? Math.max(1, Math.round(enemy.maxHp * pct)) : hpBefore;
-    var execMult = (mods && mods.execMult) || 1;    /* v13.2 처형(處刑): 처형 일섬 피해 배수 */
+    var execMult = (mods && mods.execMult) || 1;    /* v13.2 처형(處刑): 처형 일섬 피해 배수 · v14 일도 처형 합산 */
     var raw = Math.round(base * execMult);
     var dmg = boss ? Math.min(hpBefore, raw) : hpBefore;
     enemy.hp = Math.max(0, hpBefore - dmg);
     enemy.posture = BK.POSTURE.MAX;                 /* 처형 뒤 균형은 가득 회복 */
     if (st && st.stats) st.stats.executions = (st.stats.executions || 0) + 1;
-    return { ok: true, dmg: dmg, baseDmg: base, execMult: execMult, killed: enemy.hp <= 0, boss: boss, execPct: pct };
+    /* v14.0 쌍수도 비급 일도 처형: 처형 일섬 뒤 기 +15/20/25 */
+    var qiRefund = 0;
+    if (mods && mods.ssIlsalQi > 0) { qiRefund = Math.min(100 - (st.qi || 0), mods.ssIlsalQi); if (qiRefund > 0) st.qi = Math.min(100, (st.qi || 0) + qiRefund); }
+    return { ok: true, dmg: dmg, baseDmg: base, execMult: execMult, killed: enemy.hp <= 0, boss: boss, execPct: pct, qiRefund: qiRefund };
   };
   /* ---------- v12: 페이즈 판정(2페이즈 · 최종 보스 3페이즈) — 모든 보스 도우미 ----------
      · phase2 보스: 체력 50% 이하에서 2페이즈
@@ -3346,10 +3413,10 @@
       if (kind === 'pakang') {
         if (input.pakang) {
           out.outcome = 'pakang'; out.crush = cr;
-          /* v11.4 역강(逆剛): 가드 파괴 강타를 파강으로 받아내면 기 추가 */
-          out.qiGain = (cr ? BK.CRUSH.PAKANG_QI : BK.PAKANG.QI) + (cr ? crushQi : 0);
+          /* v11.4 역강(逆剛): 가드 파괴 강타를 파강으로 받아내면 기 추가 · v14 쌍수도 비급 파강 역살: 파강 기 + 경직 연장 */
+          out.qiGain = (cr ? BK.CRUSH.PAKANG_QI : BK.PAKANG.QI) + (cr ? crushQi : 0) + ((mods && mods.ssPagangQi) || 0);
           out.postureGain = pUnit;
-          out.staggerMs = cr ? BK.CRUSH.PAKANG_STAGGER_MS : BK.PAKANG.STAGGER_MS;
+          out.staggerMs = (cr ? BK.CRUSH.PAKANG_STAGGER_MS : BK.PAKANG.STAGGER_MS) + ((mods && mods.ssPagangStaggerMs) || 0);
           out.hitstop = cr ? BK.CRUSH.PAKANG_HITSTOP_MS : BK.PAKANG.HITSTOP_MS;
           out.text = '파강(破剛)!';
           return out;
@@ -3523,8 +3590,12 @@
     var lowMult = lowHp ? mods.lowHpSlashMult : 1;
     /* v13.2 경질 창 반격 단타 배율 — 환도·제독검·고려 무장 ×1.0 · 쌍수도 ×2.0 · 쌍검 ×0.55 */
     var weaponMult = (mods && mods.counterMult) || 1, weaponUnique = null;
-    var weaponSlashMult = (mods && mods.weaponSlashMult) || 1;   // v13.1 고려 무장: 베기 +10%
-    var baseDmg = Math.max(1, Math.round(BK.BASE_SLASH * mult * critMult * firstMult * weaponMult * lowMult * weaponSlashMult));
+    var weaponSlashMult = ((mods && mods.weaponSlashMult) || 1) * ((mods && mods.grSlashMult) || 1);   // v13.1 고려 무장: 베기 +10% · v14 고려 무장 비급 만능: 베기 +
+    /* v14.0 무장 전용 비급 — 환도: 경직 창 첫 베기(절도 발도) · 두 번째 베기(정타 반격) */
+    var winMult = 1, winQi = 0;
+    if (mods && idx === 0 && mods.hwBaldoMult > 1) { winMult = mods.hwBaldoMult; winQi = mods.hwBaldoQi || 0; }
+    else if (mods && idx === 1 && mods.hwJeongtaMult > 1) { winMult = mods.hwJeongtaMult; winQi = mods.hwJeongtaQi || 0; }
+    var baseDmg = Math.max(1, Math.round(BK.BASE_SLASH * mult * critMult * firstMult * weaponMult * lowMult * weaponSlashMult * winMult));
     st.combo = idx + 1;
     if (echo) st.echoSlashes = Math.max(0, (st.echoSlashes || 0) - 1);
     var ms = BK.COMBO_MILESTONE[st.combo] || null;
@@ -3538,7 +3609,9 @@
     var weaponQi = 0;
     /* v11.4 강발(剛拔): 첫 베기 기 보너스 */
     var firstQi = (idx === 0 && mods && mods.firstSlashQi) ? mods.firstSlashQi : 0;
-    var qiGain = Math.round(((ms ? ms.qi : 0) + firstQi) * ((mods && mods.qiMult) || 1)) + weaponQi;
+    var qiGain = Math.round(((ms ? ms.qi : 0) + firstQi) * ((mods && mods.qiMult) || 1)) + weaponQi + winQi;
+    /* v14.0 제독검 비급 축기: 베기마다 기 +2/3/5 */
+    if (mods && idx != null && mods.jdChukgiQi > 0) qiGain += mods.jdChukgiQi;
     if (qiGain) st.qi = Math.min(100, (st.qi || 0) + qiGain);
     var dmg = baseDmg + bonusDmg;
     /* v11.4 쌍격(雙擊): 매 4번째 베기 추가 타격 (+ 비기 일도양단: 피해 ×1.5 · 기 +4) */
@@ -3559,6 +3632,12 @@
     /* v11.4 검기(劍氣): 기(氣)가 100%일 때 베기 피해 증가 (베기 전 기 기준) */
     var geomgi = !!(mods && mods.geomgiMult > 1 && qiBefore >= 100);
     if (geomgi) dmg = Math.round(dmg * mods.geomgiMult);
+    /* v14.0 쌍검 비급 백렬(百裂): 연타 스택(연격 수 · 최대 상한) 1당 추가 피해 */
+    var sgStackDmg = 0, sgStack = 0;
+    if (mods && mods.sgStackPer > 0 && mods.sgStackCap > 0) {
+      sgStack = Math.min(mods.sgStackCap, st.combo);
+      if (sgStack > 0) { sgStackDmg = Math.round(dmg * mods.sgStackPer * sgStack); dmg += sgStackDmg; }
+    }
     /* v5 비기 흑선일섬: 반격 창 첫 베기 치명타 발동 */
     if (o.crit && mods && mods.synCounterCritBonus > 0) syn = syn || 'blackline';
     /* v11.4 혈인(血刃): 연격 마일스톤(×3·×5·×7) 돌파 시 체력 회복 */
@@ -3582,13 +3661,14 @@
     var synPossible = !!mods && ((o.crit && mods.synCounterCritBonus > 0) || (ms && isStrong && mods.synMilestoneStrongMult > 1) || (hasQuadNow && mods.synQuadMult > 1));
     if (synPossible) {
       var critMultNS = o.crit ? (BK.COUNTER_CRIT + ((mods && mods.counterCritBonus) || 0)) : critMult;
-      var baseNS = Math.max(1, Math.round(BK.BASE_SLASH * mult * critMultNS * firstMult * weaponMult * lowMult * weaponSlashMult));
+      var baseNS = Math.max(1, Math.round(BK.BASE_SLASH * mult * critMultNS * firstMult * weaponMult * lowMult * weaponSlashMult * winMult));
       var bonusNS = ms ? Math.round(ms.dmg) : 0;
       var dmgNS = baseNS + bonusNS;
       if (hasQuadNow) dmgNS += Math.round(dmgNS * mods.quadBonus);
       if (hasPagapNow) dmgNS += Math.round(dmgNS * mods.pagapDmgMult);
       if (isStrong) dmgNS = Math.round(dmgNS * ((mods && mods.strongMult) || 1));
       if (geomgi) dmgNS = Math.round(dmgNS * mods.geomgiMult);
+      if (sgStackDmg) dmgNS += Math.round(dmgNS * mods.sgStackPer * sgStack);   /* v14.0 백렬 스택 몫은 비기(秘技)가 아니다 */
       synExtra = Math.max(0, dmg - dmgNS);
     }
     if (st.stats) {
@@ -3598,7 +3678,7 @@
     }
     return { ok: true, dmg: dmg, baseDmg: baseDmg, bonusDmg: bonusDmg, qiGain: qiGain, mult: mult, crit: !!o.crit, critMult: critMult, combo: st.combo, milestone: ms ? st.combo : 0, killed: enemy.hp <= 0, postureGain: postureGain, postureFull: postureFullNow,
       weapon: weapon.id, weaponUnique: weaponUnique, weaponQi: weaponQi, badot: false, syn: syn, synExtra: synExtra,
-      echo: echo, echoLeft: st.echoSlashes || 0, quadDmg: quadDmg, pagapDmg: pagapDmg, milestoneHeal: milestoneHeal, geomgi: geomgi, lowHp: lowHp };
+      echo: echo, echoLeft: st.echoSlashes || 0, quadDmg: quadDmg, pagapDmg: pagapDmg, sgStackDmg: sgStackDmg, sgStack: sgStack, winMult: winMult, winQi: winQi, milestoneHeal: milestoneHeal, geomgi: geomgi, lowHp: lowHp };
   };
   BK.endStagger = function (st) { st.combo = 0; return st; };
   BK.canHissatsu = function (st) { return st.qi >= 100 && st.hp > 0; };
@@ -3618,7 +3698,11 @@
     enemy.hp = Math.max(0, enemy.hp - dmg);
     if (!enemy.boss) { var nhf2 = BK.normalHpFloor(enemy); if (enemy.hp < nhf2) enemy.hp = nhf2; }   /* v13.2: 일반 부하는 체력 20%에서 버틴다 — 처형 일섬으로만 */
     if (st.stats) st.stats.hissatsu = (st.stats.hissatsu || 0) + 1;
-    return { ok: true, dmg: dmg, baseDmg: baseDmg, markBonus: 0, marks: 0, markMult: 1, staggerMs: BK.HISSATSU_STAGGER, killed: enemy.hp <= 0, pierce: pierce, echoCount: echoCount };
+    /* v14.0 제독검 비급 축기: 일섬·파진 뒤 기 +10/15/20% 환급 · 파진일섬: 경직 +0.4/0.6/0.9초 */
+    var qiRefund = 0;
+    if (mods && mods.jdChukgiRefund > 0) { qiRefund = Math.min(100 - (st.qi || 0), Math.round(mods.jdChukgiRefund)); if (qiRefund > 0) st.qi = Math.min(100, (st.qi || 0) + qiRefund); }
+    var staggerMs = BK.HISSATSU_STAGGER + ((mods && mods.jdIlseomStaggerMs) || 0);
+    return { ok: true, dmg: dmg, baseDmg: baseDmg, markBonus: 0, marks: 0, markMult: 1, staggerMs: staggerMs, killed: enemy.hp <= 0, pierce: pierce, echoCount: echoCount, qiRefund: qiRefund };
   };
   BK.useYangtang = function (st, mods) {
     if (st.yangtang <= 0) return { ok: false, reason: 'empty', heal: 0 };
@@ -3632,29 +3716,60 @@
 
   /* ---------- 특성 선택 · 스테이지 진행 ---------- */
   BK.availablePerks = function (run) {
-    return BK.PERKS.filter(function (p) { return (run.perks[p.id] || 0) < 3; }).map(function (p) { return p.id; });
+    /* v14.0: 무장 전용 비급은 현재 장착 무장(run.weapon)의 것만 후보 풀에 들어간다 */
+    var wid = BK.canonWeaponId(run && run.weapon) || 'hwando';
+    return BK.PERKS.filter(function (p) {
+      if ((run && run.perks && run.perks[p.id] || 0) >= 3) return false;
+      if (p.weapon && p.weapon !== wid) return false;
+      return true;
+    }).map(function (p) { return p.id; });
   };
-  /* v3.1: 진짜 균등 랜덤 — Fisher-Yates 셔플 + 직전 3장(lastOfferIds) 회피(풀 충분할 때) + 같은 분류 3장 독점 완화 */
+  /* v3.1: 진짜 균등 랜덤 — Fisher-Yates 셔플 + 직전 3장(lastOfferIds) 회피(풀 충분할 때) + 같은 분류 3장 독점 완화
+     v14.0: 무장 전용 비급 가중 등장(가중치 BK.WEAPON_PERK_WEIGHT=3) + 첫 등장 보장 — 현재 무장 전용 비급을 아직 하나도 안 익혔고
+             직전 3택에도 없었다면 3택 중 한 자리를 현재 무장 전용 비급으로 채운다 → 장을 시작하면 최소 1회는 반드시 체감 */
   BK.rollPerks = function (run, rng, opts) {
     var r = rng || Math.random;
     var o = opts || {};
     var pool = BK.availablePerks(run);
-    var last = (o.lastOfferIds || []).filter(function (id) { return pool.indexOf(id) >= 0; });
+    var lastIds = (o.lastOfferIds || []);
+    var last = lastIds.filter(function (id) { return pool.indexOf(id) >= 0; });
     if (last.length) {
       var reduced = pool.filter(function (id) { return last.indexOf(id) < 0; });
       if (reduced.length >= 3) pool = reduced;      // 직전 3장과 겹침 회피 (풀 부족 시 fallback)
     }
-    for (var i = pool.length - 1; i > 0; i--) {
-      var j = Math.min(i, Math.floor(r() * (i + 1)));
-      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    var wid = BK.canonWeaponId(run && run.weapon) || 'hwando';
+    var excl = BK.weaponPerksOf(wid).filter(function (id) { return pool.indexOf(id) >= 0; });
+    /* 가중 셔플(비복원) — 무장 전용 비급은 가중치 3배 */
+    var bag = [];
+    pool.forEach(function (id) {
+      var wgt = BK.isWeaponPerk(id) ? BK.WEAPON_PERK_WEIGHT : 1;
+      for (var k = 0; k < wgt; k++) bag.push(id);
+    });
+    var out = [];
+    var guard = 0;
+    while (out.length < 3 && bag.length && guard < 400) {
+      guard++;
+      var j = Math.min(bag.length - 1, Math.floor(r() * bag.length));
+      var pick = bag[j];
+      for (var q = bag.length - 1; q >= 0; q--) { if (bag[q] === pick) bag.splice(q, 1); }
+      if (out.indexOf(pick) < 0) out.push(pick);
     }
-    var out = pool.slice(0, 3);
     if (out.length === 3 && pool.length > 3) {
       var c0 = BK.PERK_BY_ID[out[0]].cat, c1 = BK.PERK_BY_ID[out[1]].cat, c2 = BK.PERK_BY_ID[out[2]].cat;
       if (c0 === c1 && c1 === c2) {
-        var others = pool.slice(3).filter(function (id) { return BK.PERK_BY_ID[id].cat !== c0; });
+        var others = pool.filter(function (id) { return out.indexOf(id) < 0 && BK.PERK_BY_ID[id].cat !== c0; });
         if (others.length) out[2] = others[Math.min(others.length - 1, Math.floor(r() * others.length))];
       }
+    }
+    /* 첫 등장 보장 — 현재 무장 전용 비급 미보유 + 직전 3택에 없음 → 한 자리 교체 */
+    var owned = (run && run.perks) || {};
+    var hasOwned = BK.weaponPerksOf(wid).some(function (id) { return (owned[id] || 0) > 0; });
+    var hasExcl = out.some(function (id) { return BK.isWeaponPerk(id); });
+    var fresh = excl.filter(function (id) { return lastIds.indexOf(id) < 0; });
+    if (!hasOwned && !hasExcl && fresh.length && out.length) {
+      var slot = -1;
+      for (var s = out.length - 1; s >= 0; s--) { if (!BK.isWeaponPerk(out[s])) { slot = s; break; } }
+      if (slot >= 0) out[slot] = fresh[Math.min(fresh.length - 1, Math.floor(r() * fresh.length))];
     }
     return out;
   };
@@ -3662,9 +3777,10 @@
     if (!BK.PERK_BY_ID[id]) return { ok: false, tier: 0, prev: 0, upgraded: false };
     var prev = run.perks[id] || 0;
     if (prev >= 3) return { ok: false, tier: prev, prev: prev, upgraded: false };
+    var oldGuardMax = (id === 'cheolbyeok' || id === 'gr_cheolgap') ? BK.guardMaxOf(run) : 0;
     run.perks[id] = prev + 1;
     var p = BK.PERK_BY_ID[id];
-    /* 즉시 반영되는 특성: 강기(최대 체력+회복) · 회춘(약탕 최대) · 철벽 도포(가드 최대/현재 가드) */
+    /* 즉시 반영되는 특성: 강기(최대 체력+회복) · 회춘(약탕 최대) · 철벽 도포 / v14 철갑(가드 최대/현재 가드) */
     if (id === 'ganggi') {
       var wpB = (BK.bladeOf(run).maxHpBonus || 0);
       var oldMax = BK.PLAYER_MAX_HP + wpB + (prev > 0 ? p.vals[prev - 1] : 0);
@@ -3676,12 +3792,10 @@
       var newY = BK.YANGTANG_MAX + BK.hoechunMaxBonus(prev + 1);
       run.yangtangMax = newY;
       run.yangtang = Math.min(newY, (run.yangtang == null ? oldY : run.yangtang) + (newY - oldY));
-    } else if (id === 'cheolbyeok') {
-      var wpG = (BK.bladeOf(run).guardMaxBonus || 0);
-      var oldG = BK.GUARD_BASE + wpG + (prev > 0 ? p.vals[prev - 1] : 0);
-      var newG = BK.GUARD_BASE + wpG + p.vals[prev];
+    } else if (id === 'cheolbyeok' || id === 'gr_cheolgap') {
+      var newG = BK.guardMaxOf(run);
       run.guardMax = newG;
-      run.guard = Math.min(newG, (run.guard == null ? oldG : run.guard) + (newG - oldG));
+      run.guard = Math.min(newG, (run.guard == null ? oldGuardMax : run.guard) + (newG - oldGuardMax));
     }
     return { ok: true, tier: prev + 1, prev: prev, upgraded: prev > 0 };
   };
@@ -3753,8 +3867,9 @@
     records.clashes = (records.clashes || 0) + (s.clashes || 0);
     records.bestCombo = Math.max(records.bestCombo || 0, s.bestCombo || 0);
     records.bestChain = Math.max(records.bestChain || 0, s.bestChain || 0);
-    // 다음 스테이지 집계를 위해 리셋 (누계는 records에 남는다)
-    run.stats = { timeMs: 0, parries: 0, dodges: 0, blocks: 0, hitsTaken: 0, hissatsu: 0, bestCombo: 0, slashes: 0, bestChain: 0, counters: 0, executions: 0, pakangs: 0, markBursts: 0, synergies: 0, deflects: 0, shieldBreaks: 0, rushClears: 0, crushBreaks: 0, clashes: 0 };
+    // 다음 스테이지 집계를 위해 리셋 (누계는 records에 남는다) — v14.0: 경과 시간(timeMs)은 장 전체 클리어 시간으로 이어 쓴다
+    var keepTimeMs = Math.max(0, Math.round((run.stats && run.stats.timeMs) || 0));
+    run.stats = { timeMs: keepTimeMs, parries: 0, dodges: 0, blocks: 0, hitsTaken: 0, hissatsu: 0, bestCombo: 0, slashes: 0, bestChain: 0, counters: 0, executions: 0, pakangs: 0, markBursts: 0, synergies: 0, deflects: 0, shieldBreaks: 0, rushClears: 0, crushBreaks: 0, clashes: 0 };
     return records;
   };
 
@@ -3841,6 +3956,7 @@
       fpx.maxChain = int(run.fp.maxChain, 0, 1e6, 0);
       fpx.maxCombo = int(run.fp.maxCombo, 0, 1e6, 0);
       fpx.clashWins = int(run.fp.clashWins, 0, 1e6, 0);
+      fpx.parries = int(run.fp.parries, 0, 1e6, 0);   /* v14.0 화력 리포트 카드 — 이번 판 쳐내기 수 */
       if (run.fp.synProcs && typeof run.fp.synProcs === 'object') {
         Object.keys(run.fp.synProcs).forEach(function (k) {
           if (BK.SYNERGY_BY_ID[k]) fpx.synProcs[k] = int(run.fp.synProcs[k], 0, 1e6, 0);
@@ -4735,7 +4851,7 @@
     { key: 'clash', label: '역투(力鬪)', color: '#a9c8e0' }
   ];
   BK.newFirepower = function () {
-    return { total: 0, slash: 0, hissatsu: 0, exec: 0, syn: 0, clash: 0, maxChain: 0, maxCombo: 0, synProcs: {}, clashWins: 0 };
+    return { total: 0, slash: 0, hissatsu: 0, exec: 0, syn: 0, clash: 0, maxChain: 0, maxCombo: 0, synProcs: {}, clashWins: 0, parries: 0 };
   };
   BK.ensureFirepower = function (run) {
     if (!run) return null;
@@ -4749,6 +4865,7 @@
     var d = Math.max(0, Math.round(Number(dmg) || 0));
     if (o.chain) fp.maxChain = Math.max(fp.maxChain || 0, Math.round(o.chain));
     if (o.combo) fp.maxCombo = Math.max(fp.maxCombo || 0, Math.round(o.combo));
+    if (o.parries) fp.parries = (fp.parries || 0) + Math.round(o.parries);   /* v14.0: 이번 판 쳐내기 수 */
     if (!d || (kind !== 'slash' && kind !== 'hissatsu' && kind !== 'exec')) return fp;
     var synPart = Math.max(0, Math.min(d, Math.round(Number(o.synExtra) || 0)));
     var rest = d - synPart;
@@ -4789,7 +4906,7 @@
     var top = null;
     rows.forEach(function (r) { if (!top || r.value > top.value) top = r; });
     return { total: total, rows: rows, maxChain: Math.max(0, Math.round(f.maxChain || 0)), maxCombo: Math.max(0, Math.round(f.maxCombo || 0)),
-      clashWins: Math.max(0, Math.round(f.clashWins || 0)), synergies: syn, topKey: (total > 0 && top) ? top.key : '',
+      clashWins: Math.max(0, Math.round(f.clashWins || 0)), parries: Math.max(0, Math.round(f.parries || 0)), synergies: syn, topKey: (total > 0 && top) ? top.key : '',
       };
   };
 

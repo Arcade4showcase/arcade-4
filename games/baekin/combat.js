@@ -773,6 +773,112 @@
      opts: { busy(ms), dy(%) } — big 은 더 넓은 여유(busy 660ms)가 기본. */
   var FB_LANES = [5.2, 10.6, 16.0, 21.4];   /* headZoneBottomPct 기준 % 오프셋 */
   function nowPerf() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  /* ==========================================================================
+     v14.0: 처형 일섬 창(우선순위 패널) ↔ 피드백 팝업의 수직 슬롯 분리
+     · 처형 창이 열리는 순간 이미 떠 있던 중앙 팝업(완벽 쳐내기! · 쳐내기 연쇄 ×2 …)을 패널 아래 전용 슬롯으로 내린다
+       (.pop.exec-slot — 위로 솟지 않는 고정 슬롯 애니메이션 → 패널·팝업 겹침 0px²)
+     · 처형 창이 떠 있는 동안 새로 뜨는 중앙 팝업도 같은 슬롯 규칙을 따른다
+     · 좁은 화면에서 패널 왼쪽에 걸리던 연쇄 배지(#chainBadge)는 처형 창 동안 숨기고, 창이 닫히면 되돌린다 */
+  function execPanelOn() { return !!(D.execInd && D.execInd.classList.contains('on')); }
+  /* 패널의 '정착' 상자 — stagPop(scale .45→1 · .18s) 애니메이션 중에도 최종 크기 기준으로 슬롯을 잡는다 */
+  function execPanelSettledRect() {
+    if (!execPanelOn()) return null;
+    var r = D.execInd.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return null;
+    var s = 1;
+    try {
+      var tr = getComputedStyle(D.execInd).transform;
+      var m = (tr && tr !== 'none') ? tr.match(/matrix\(([^)]+)\)/) : null;
+      if (m) { var pp = m[1].split(','); s = Math.sqrt(+pp[0] * +pp[0] + +pp[1] * +pp[1]) || 1; }
+    } catch (e) { s = 1; }
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2, W = r.width / s, H = r.height / s;
+    return { left: cx - W / 2, right: cx + W / 2, top: cy - H / 2, bottom: cy + H / 2, width: W, height: H };
+  }
+  function dmgLayerScale() {
+    var layer = D.dmgLayer.getBoundingClientRect();
+    var oh = D.dmgLayer.offsetHeight || 0;
+    return { layer: layer, sc: (oh > 0 && layer.height > 0) ? (layer.height / oh) : 1 };
+  }
+  /* 패널 아래 첫 빈 슬롯의 화면 y(px) — 같은 시각에 살아 있는 슬롯과 겹치지 않게 아래로 쌓는다 */
+  function nextExecSlotAnchor(el) {
+    var pr = execPanelSettledRect();
+    if (!pr) return 0;
+    var ls = dmgLayerScale();
+    var h = (el.offsetHeight || 24) * ls.sc;
+    if (!(h > 0)) h = 24;
+    var now = nowPerf();
+    C.execSlots = (C.execSlots || []).filter(function (s) { return s.until > now; });
+    var gap = 6, y = pr.bottom + gap + h / 2, tries = 0, hitS = null;
+    while (tries < 16) {
+      hitS = null;
+      for (var i = 0; i < C.execSlots.length; i++) {
+        var s = C.execSlots[i];
+        if ((y - h / 2 - 2) < s.bottom && (y + h / 2 + 2) > s.top) { hitS = s; break; }
+      }
+      if (!hitS) break;
+      y = hitS.bottom + 2 + h / 2; tries++;
+    }
+    C.execSlots.push({ top: y - h / 2 - 2, bottom: y + h / 2 + 2, until: now + 900 });
+    return y;
+  }
+  function placePopAtScreenY(node, yScreen) {
+    var layer = D.dmgLayer.getBoundingClientRect();
+    if (!(layer.height > 0)) return;
+    var pct = (yScreen - layer.top) / layer.height * 100;
+    node.style.top = Math.max(0, Math.min(100, pct)).toFixed(3) + '%';
+  }
+  function execSlotPopup(text, cls, o) {
+    var e = document.createElement('span');
+    e.className = 'pop ' + (cls || '') + ' exec-slot';
+    e.textContent = text;
+    e.style.left = ((o && o.x != null) ? o.x : 50) + '%';
+    e.style.top = '50%';
+    D.dmgLayer.appendChild(e);
+    var y = nextExecSlotAnchor(e);
+    if (!y) { if (e.parentNode) e.parentNode.removeChild(e); return null; }
+    placePopAtScreenY(e, y);
+    var info = { text: String(text), x: ((o && o.x != null) ? o.x : 50), y: +String(e.style.top).replace('%', ''), cls: String(cls || '') + ' exec-slot', side: 'center', at: Math.round(C.gt || 0) };
+    C.lastPop = info; C.popLog = C.popLog || []; C.popLog.push(info); if (C.popLog.length > 12) C.popLog.shift();
+    setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 880);
+    return e;
+  }
+  /* 처형 창이 열리는 순간 — 패널과 겹칠 수 있는 기존 중앙 팝업을 아래 슬롯으로 재배치(오래된 것부터 위 슬롯) */
+  function reslotPopsForExec() {
+    var pr = execPanelSettledRect();
+    if (!pr) return;
+    var ls = dmgLayerScale();
+    var layer = ls.layer;
+    var kids = Array.prototype.slice.call(D.dmgLayer.children);
+    var M = 8;
+    kids.forEach(function (p) {
+      if (!p || !p.className || String(p.className).indexOf('pop') < 0) return;
+      if (String(p.className).indexOf('side-') >= 0) return;         // 좌·우 캐릭터 옆 피격 숫자는 패널과 무관
+      if (String(p.className).indexOf('exec-slot') >= 0) return;
+      var h = (p.offsetHeight || 24) * ls.sc;
+      var anchorPct = parseFloat(p.style.top) || 0;
+      var anchorY = layer.top + layer.height * anchorPct / 100;
+      /* popUp 애니메이션은 위로 최대 ~1.6h 솟았다 사라진다 → 전체 궤적 상자로 패널과 비교 */
+      var topY = anchorY - h * 1.7, botY = anchorY + h * 0.7;
+      if (!(topY < pr.bottom + M && botY > pr.top - M)) return;
+      p.className = String(p.className).replace(/\s*exec-slot/g, '') + ' exec-slot';
+      var y = nextExecSlotAnchor(p);
+      if (y) placePopAtScreenY(p, y);
+    });
+  }
+  function hideChainBadgeForExec() {
+    /* v14.0: 좌측 배지(연쇄·연격)는 처형 일섬 패널보다 아래 우선순위 — 패널이 떠 있는 동안 즉시 숨긴다(페익드 전환도 구지 않음) */
+    C.execUiHide = true;
+    if (D.chainBadge) { D.chainBadge.classList.remove('on', 'bump'); D.chainBadge.classList.add('exec-hide'); }
+    if (D.comboBadge) { D.comboBadge.classList.remove('on', 'bump'); D.comboBadge.classList.add('exec-hide'); }
+  }
+  function restoreChainBadgeAfterExec() {
+    C.execUiHide = false;
+    if (D.chainBadge) D.chainBadge.classList.remove('exec-hide');
+    if (D.comboBadge) D.comboBadge.classList.remove('exec-hide');
+    if (C.run) { updateComboBadge(false); updateChainBadge(false); }
+  }
+
   /* v13.1.1: 피격 숫자 분리 — opts.side 'hero' = 내 캐릭터 쪽(좌하단·내 체력 바 위), 'enemy' = 적 쪽(우상단)
      나머지 정보 팝업은 예전처럼 중앙 레인. 같은 쪽에서 연달아 뜨면 3개 레인을 번갈아 쌓는다. */
   function fbPopup(text, cls, opts) {
@@ -797,6 +903,8 @@
       popup(text, +clamp(px, 8, 92).toFixed(2), +Math.max(4, py).toFixed(2), (c + ' side-' + side).trim());
       return lane;
     }
+    /* v14.0: 처형 일섬 패널이 떠 있으면 중앙 팝업은 패널 아래 전용 슬롯으로 */
+    if (execPanelOn()) { var exEl = execSlotPopup(text, cls, o); if (exEl) return 0; }
     for (i = 0; i < FB_LANES.length; i++) { if (C.fbBusy[i] <= now) { lane = i; break; } }
     if (lane < 0) {
       lane = 0;
@@ -2921,6 +3029,7 @@
     if (st.qi >= 100 && C.callbacks && C.callbacks.onQiFull) C.callbacks.onQiFull({ qi: st.qi });
   }
   function updateComboBadge(bump) {
+    if (C.execUiHide) { D.comboBadge.classList.remove('on', 'bump'); D.comboBadge.classList.add('exec-hide'); return; }   /* v14.0: 처형 일섬 패널이 우선 */
     var c = (C.run && C.run.combo) || 0;
     if (c <= 0) { D.comboBadge.classList.remove('on', 'bump'); return; }
     D.comboBadge.textContent = '연격 ×' + c;
@@ -2929,6 +3038,7 @@
   }
   /* v3: 쳐내기 연쇄 배지 (×2 이상 표시) */
   function updateChainBadge(bump) {
+    if (C.execUiHide) { D.chainBadge.classList.remove('on', 'bump'); D.chainBadge.classList.add('exec-hide'); return; }   /* v14.0: 처형 일섬 패널이 우선 */
     var ch = (C.run && C.run.parryChain) || 0;
     if (ch < 2) { D.chainBadge.classList.remove('on', 'bump'); return; }
     D.chainBadge.textContent = '쳐내기 연쇄 ×' + ch;
@@ -3298,7 +3408,7 @@
       if (rushHit) C.rushParried = (C.rushParried || 0) + 1;
       C.run.stats.parries = (C.run.stats.parries || 0) + 1;
       C.run.stats.bestChain = Math.max(C.run.stats.bestChain || 0, res.chain || 0);
-      BK.addFirepower(C.run, 'none', 0, { chain: res.chain || 0 });   /* v12.5 화력 리포트 — 이번 판 최고 연쇄 */
+      BK.addFirepower(C.run, 'none', 0, { chain: res.chain || 0, parries: 1 });   /* v12.5 화력 리포트 — 이번 판 최고 연쇄 · v14.0 쳐내기 수 */
       C.pendingCounter = false;
       doHitstop();
       Sfx.clang(res.chain >= 3 ? 1 : 0, C.enemy.id, 'parry', currentWeaponId()); vibrate(35);
@@ -3960,6 +4070,9 @@
     /* v12.6.3: 첫 처형 일섬 찬스는 창이 길어진 만큼 표시 문구의 초도 맞춘다 */
     var execSpan = D.execInd.querySelector('span');
     if (execSpan) execSpan.textContent = '화면 스와이프 또는 버튼 탭 · ' + (execWin / 1000).toFixed(1) + '초';
+    /* v14.0: 패널이 열리는 순간 — 겹치는 중앙 팝업을 아래 슬롯으로 내리고, 좁은 화면에서 걸리는 연쇄 배지를 숨긴다 */
+    reslotPopsForExec();
+    hideChainBadgeForExec();
     Sfx.drum(); vibrate(45);
     addShake(6, 180);
     updateComboBadge(false);
@@ -3972,6 +4085,8 @@
     /* v12.6.3: 첫 체험 튜토리얼 — 공격 기회(처형 일섬) 종료 */
     if (C.callbacks && C.callbacks.onOpeningEnd) C.callbacks.onOpeningEnd({ kind: 'execution' });
     D.execInd.classList.remove('on');
+    restoreChainBadgeAfterExec();   /* v14.0: 처형 창 종료 — 연쇄 배지 복귀 */
+    C.execSlots = [];
     D.enemyBody.classList.remove('staggered');
     D.enemyBody.style.transitionDuration = '260ms';
     D.enemyBody.style.transform = '';
@@ -4034,7 +4149,9 @@
     inkSlashFromHero('L', true, 1.7);
     fbPopup('처형 일섬! -' + r.dmg, 'gold big', { side: 'enemy', busy: 760 });
     if (r.execMult && r.execMult > 1) fbPopup('처형(處刑) +' + Math.round((r.execMult - 1) * 100) + '%', 'gold', { side: 'enemy', dy: 6 });
+    if (r.qiRefund) fbPopup('일도 처형 — 기 +' + r.qiRefund, 'gold', { side: 'hero' });   /* v14.0 쌍수도 비급 */
     updateHud();
+    restoreChainBadgeAfterExec();   /* v14.0: 처형 연출 뒤 연쇄 배지 복귀(보스 생존 시) */
     /* v12.7: 수련전 — 처형 일섬 성공 안내(스포트라이트 해제·통과 1줄) 뒤 납도 컷 → 완료 */
     if (C.pr && C.pr.on) { C.pr.passed = true; C.pr.awaiting = ''; C.pr.slashOk = false; prEmit({ ev: 'ok', step: 8, key: 'exec', dmg: r.dmg }); }
     if (r.killed) { victory(); return; }
@@ -4052,7 +4169,7 @@
     var cap = (C.mods && C.mods.counterHits) || 0;
     var capOn = !(C.pr && C.pr.on);
     if (capOn && cap > 0 && C.staggerSlashN >= cap) return;
-    if (C.gt - C.lastSlashAt < BK.slashCdFor(C.mods, C.phase)) return;   // v5: 쌍단도는 255ms · v11.4 질풍: 반격 창에서 −20~42%
+    if (C.gt - C.lastSlashAt < BK.slashCdFor(C.mods, C.phase, C.run ? C.run.combo : 0)) return;   // v5: 쌍단도는 255ms · v11.4 질풍: 반격 창에서 −20~42% · v14.0 쌍검 쾌도: 연격 ×2+ 가속
     C.lastSlashAt = C.gt;
     var crit = (C.phase === 'counter' || lateCounter) && C.counterCrit;
     var r = BK.slashEnemy(C.enemy, C.run, C.mods, { crit: crit });
@@ -4061,7 +4178,7 @@
     /* v12.5 화력 리포트 — 베기 피해 배분(비기 보정 몫 · 역투 대경직 틈 여부) */
     BK.addFirepower(C.run, 'slash', r.dmg, { synExtra: r.synExtra || 0, clash: C.clashStaggerUntil > C.gt, combo: r.combo });
     C.lastSlash = { dmg: r.dmg, baseDmg: r.baseDmg, bonusDmg: r.bonusDmg, qiGain: r.qiGain, crit: !!r.crit, critMult: r.critMult, combo: r.combo, milestone: r.milestone || 0, weapon: r.weapon, weaponUnique: r.weaponUnique || null, weaponQi: r.weaponQi || 0, badot: !!r.badot, syn: r.syn || null, lateCounter: !!lateCounter, at: Math.round(C.gt),
-      echo: !!r.echo, echoLeft: r.echoLeft || 0, quadDmg: r.quadDmg || 0, milestoneHeal: r.milestoneHeal || 0, geomgi: !!r.geomgi, lowHp: !!r.lowHp, postureGain: r.postureGain || 0 };
+      echo: !!r.echo, echoLeft: r.echoLeft || 0, quadDmg: r.quadDmg || 0, pagapDmg: r.pagapDmg || 0, sgStackDmg: r.sgStackDmg || 0, sgStack: r.sgStack || 0, winMult: r.winMult || 1, winQi: r.winQi || 0, milestoneHeal: r.milestoneHeal || 0, geomgi: !!r.geomgi, lowHp: !!r.lowHp, postureGain: r.postureGain || 0 };
     if (crit) { C.counterCrit = false; C.counterGraceUntil = 0; D.counterInd.classList.remove('on'); }
     /* v12.6.3: 첫 체험 튜토리얼 — 베기 성공(공격 성공 1줄 · 공격 체험 완료) */
     if (C.callbacks && C.callbacks.onAttack) C.callbacks.onAttack({ kind: 'slash', crit: !!crit });
@@ -4093,6 +4210,7 @@
     if (r.geomgi) fbPopup('검기(劍氣) +' + Math.round((C.mods.geomgiMult - 1) * 100) + '%', 'gold', { dy: 5 });
     if (r.quadDmg) fbPopup('쌍격(雙擊)! +' + r.quadDmg, 'gold');
     if (r.pagapDmg) fbPopup('파갑(破甲)! +' + r.pagapDmg, 'gold', { dy: 5 });
+    if (r.sgStackDmg) fbPopup('백렬(百裂) ×' + r.sgStack + ' +' + r.sgStackDmg, 'gold', { dy: 5 });   /* v14.0 쌍검 비급 */
     if (r.milestoneHeal) fbPopup('혈인(血刃)! 체력 +' + r.milestoneHeal, 'gold');
     if (lateCounter) fbPopup('방어 무시!', 'syn');
     /* v5 비기 · 명검 고유 초식 팝업 */
@@ -4545,7 +4663,7 @@
     setTimeout(function () {
       if (!C.active || token !== C.token) return;
       C.active = false; cancelAnimationFrame(C.raf);
-      if (C.callbacks.onDefeat) C.callbacks.onDefeat({ stage: C.stage, enemy: C.enemy.name, enemyId: C.enemy.id, chapter: C.chapter });
+      if (C.callbacks.onDefeat) C.callbacks.onDefeat({ stage: C.stage, enemy: C.enemy.name, enemyId: C.enemy.id, chapter: C.chapter, timeMs: Math.round(C.gt - C.stageStartGt) });   /* v14.0: 이번 스테이지 경과 시간 동봉 */
     }, 980);
   }
   function endIntro() {
@@ -5008,6 +5126,7 @@
     D.postureBar.classList.remove('hot');
     D.dmgLayer.innerHTML = '';
     C.popLog = []; C.lastPop = null;
+    C.execUiHide = false; C.execSlots = [];
     D.pauseOverlay.classList.remove('on');
     D.arena.classList.remove('hitstop', 'paused');
     D.arena.style.transform = '';
@@ -5663,6 +5782,19 @@
           counter: { weapon: currentWeaponId(), hits: C.mods ? (C.mods.counterHits || 0) : 0, mult: C.mods ? (C.mods.counterMult || 1) : 1, used: C.staggerSlashN || 0, slashCd: C.mods ? BK.slashCdFor(C.mods, C.phase) : BK.SLASH_CD },
           execWindow: { windowMs: BK.POSTURE.WINDOW_MS, bonus: C.mods ? (C.mods.execWindowBonus || 0) : 0, dur: C.phase === 'execution' ? C.execDur : 0 },
           removed: { legacyEl: document.getElementById('mark' + 'Stack') === null, legacyApi: !(BK.MARK_MAX || BK.addMark || BK.marksFull || BK.loseMarkOnHit), legacyField: !!(C.enemy && C.enemy.marks != null) }
+        },
+        /* v14.0: 무장 전용 비급 스냅샷 · 처형 창 수직 슬롯 분리 상태 */
+        v14: {
+          version: BK.V14 || '',
+          perkCount: BK.PERKS.length, weaponPerkIds: BK.weaponPerksOf(currentWeaponId()),
+          weaponPerks: { hwBaldoMult: C.mods ? C.mods.hwBaldoMult : 1, hwJeongtaMult: C.mods ? C.mods.hwJeongtaMult : 1, hwBaldoQi: C.mods ? C.mods.hwBaldoQi : 0, hwJeongtaQi: C.mods ? C.mods.hwJeongtaQi : 0,
+            ssIlsalQi: C.mods ? C.mods.ssIlsalQi : 0, ssPagangQi: C.mods ? C.mods.ssPagangQi : 0, ssPagangStaggerMs: C.mods ? C.mods.ssPagangStaggerMs : 0,
+            sgHasteCut: C.mods ? C.mods.sgHasteCut : 0, sgStackPer: C.mods ? C.mods.sgStackPer : 0, sgStackCap: C.mods ? C.mods.sgStackCap : 0,
+            jdChukgiQi: C.mods ? C.mods.jdChukgiQi : 0, jdChukgiRefund: C.mods ? C.mods.jdChukgiRefund : 0, jdIlseomStaggerMs: C.mods ? C.mods.jdIlseomStaggerMs : 0,
+            grSlashMult: C.mods ? C.mods.grSlashMult : 1, grCheolgapBlockQi: C.mods ? C.mods.grCheolgapBlockQi : 0 },
+          execSlots: (C.execSlots || []).length,
+          execPanel: (function () { var q = execPanelSettledRect(); return q ? { l: +q.left.toFixed(1), t: +q.top.toFixed(1), r: +q.right.toFixed(1), b: +q.bottom.toFixed(1) } : null; })(),
+          execPanelOn: execPanelOn()
         },
         trails: C.trails.length, parts: C.parts.length,
         /* v12.6.3: 첫 체험 튜토리얼 — 공격 기회·기(氣) 100% 스냅샷 */

@@ -5310,6 +5310,99 @@ html, body { height: 100dvh; }
   .godframe .gf-sheen { animation: none; background-position: 50% 0; opacity: .7; }
 }
 
+/* =====================================================================
+   v38.0 — 등급별 프리미엄 프레임 변주(전설·초월) · 중간 라운드 부적 3택 · 인증 카드 버튼
+   · 5색 팔레트의 기존 색(rgba · var)만 사용 — 새 hex 0 · 무지개/네온 0
+   · 전설: 은청·비취 이중 테두리 + 얇은 창살 / 초월: 적금·주홍 고금 이중 테두리 + 겹 창살 + 낙관 '초'
+   ===================================================================== */
+/* ---- ① 전설·초월 도감/조합 길잡이 프리미엄 프레임 (v37.1 .godframe 문법을 낮춰 이어받음) ---- */
+.godframe.tf-legend::before {
+  border-color: rgba(168, 216, 204, .92);
+  box-shadow: inset 0 0 0 1.5px rgba(18, 20, 26, .92), inset 0 0 0 2.6px rgba(142, 163, 196, .62), 0 0 0 1px rgba(18, 20, 26, .92), 0 0 12px rgba(168, 216, 204, .36);
+}
+.godframe.tf-legend .gf-corner { width: 9px; height: 9px; opacity: .9; }
+.godframe.tf-legend .gf-corner::before { border-top-width: 1.2px; border-left-width: 1.2px; border-top-color: rgba(168, 216, 204, .88); border-left-color: rgba(168, 216, 204, .88); }
+.godframe.tf-legend .gf-corner::after { left: 2px; top: 2px; width: 4px; height: 4px; border-top-color: rgba(142, 163, 196, .9); border-left-color: rgba(142, 163, 196, .9); }
+.godframe.tf-legend .gf-sheen { animation: none; opacity: 0; }
+.godframe.tf-transcend::before {
+  border-color: rgba(201, 131, 110, .96);
+  box-shadow: inset 0 0 0 1.5px rgba(18, 20, 26, .92), inset 0 0 0 2.6px rgba(200, 164, 92, .62), 0 0 0 1px rgba(18, 20, 26, .92), 0 0 13px rgba(201, 131, 110, .4);
+}
+.godframe.tf-transcend .gf-corner::before { border-top-color: rgba(230, 184, 166, .92); border-left-color: rgba(230, 184, 166, .92); }
+.godframe.tf-transcend .gf-corner::after { border-top-color: rgba(200, 164, 92, .95); border-left-color: rgba(200, 164, 92, .95); }
+.godframe.tf-transcend .gf-sheen { animation: none; opacity: 0; }
+.godframe.tf-transcend .gf-seal { width: 13px; height: 13px; font-size: 9px; right: 4px; top: 4px; border-color: rgba(201, 131, 110, .95); }
+
+/* ---- ② 중간 라운드 부적 3택 — 컴팩트 모달(#pickOverlay.amulet) ---- */
+.pickoverlay.amulet .pick-panel { max-width: 480px; padding: 0 10px 12px; border-color: rgba(200, 164, 92, .85); box-shadow: 0 0 36px rgba(200, 164, 92, .22), 0 16px 44px rgba(0, 0, 0, .6); }
+.pickoverlay.amulet .pick-scroll { padding: 10px 44px 9px 28px; margin-bottom: 8px; }
+.pickoverlay.amulet .pick-title { font-size: clamp(19px, 5.4vw, 23px); }
+.pickoverlay.amulet .pick-sub { font-size: 11px; }
+.pickoverlay.amulet .pick-cards { gap: 7px; }
+.pickoverlay.amulet .pickcard.amucard { padding: 9px 5px 9px; gap: 3px; min-height: 0; }
+.pickoverlay.amulet .pickcard .pk-rart.amuico {
+  width: 46px; height: 46px; border-radius: 13px; font-size: 22px;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 190, 80, .28), rgba(20, 16, 26, .92) 70%);
+  border: 1.5px solid rgba(200, 164, 92, .75);
+}
+.pickcard.amucard .pk-effect { font-size: 10.5px; font-weight: 800; color: rgba(230, 211, 163, .95); line-height: 1.3; word-break: keep-all; }
+.pickcard.amucard .pk-desc { font-size: 10px; }
+.pickcard.amucard.tcard-safe { border-color: rgba(58, 168, 150, .72); }
+.pickcard.amucard.tcard-safe .pk-label { color: rgba(6, 34, 30, .96); background: linear-gradient(180deg, rgba(168, 216, 204, .98), rgba(58, 168, 150, .95)); }
+.pickcard.amucard.tcard-safe .pk-rart.amuico { border-color: rgba(58, 168, 150, .8); background: radial-gradient(circle at 50% 35%, rgba(58, 168, 150, .3), rgba(14, 18, 28, .92) 70%); }
+.pickcard.amucard.tcard-greed { border-color: rgba(168, 58, 50, .8); }
+.pickcard.amucard.tcard-greed .pk-label { color: rgba(240, 230, 207, .98); background: linear-gradient(180deg, rgba(201, 131, 110, .98), rgba(168, 58, 50, .96)); }
+.pickcard.amucard.tcard-greed .pk-rart.amuico { border-color: rgba(168, 58, 50, .85); background: radial-gradient(circle at 50% 35%, rgba(201, 131, 110, .34), rgba(24, 14, 14, .94) 70%); }
+.pickcard.amucard.tcard-exchange { border-color: rgba(200, 164, 92, .82); }
+.pickcard.amucard.tcard-exchange .pk-label { color: rgba(28, 20, 8, .96); background: linear-gradient(180deg, rgba(240, 230, 207, .98), rgba(200, 164, 92, .96)); }
+.amulowned { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; min-height: 22px; }
+.amulowned.hide { display: none; }
+.amulowned .amo-lbl { font-size: 10px; font-weight: 800; color: rgba(230, 211, 163, .8); letter-spacing: .3px; }
+.amulowned .amo-chip {
+  width: 22px; height: 22px; border-radius: 7px; display: inline-grid; place-items: center;
+  font-size: 11px; line-height: 1; background: rgba(20, 16, 12, .92); border: 1px solid rgba(200, 164, 92, .7);
+}
+.amulowned .amo-chip.t-safe { border-color: rgba(58, 168, 150, .85); }
+.amulowned .amo-chip.t-greed { border-color: rgba(168, 58, 50, .9); }
+.amulowned .amo-chip.t-exchange { border-color: rgba(230, 211, 163, .9); }
+
+/* ---- ③ 보유 부적 미니 칩 — 지도 요약(#charmBar) · 지원 탭(#amulChips) ---- */
+.charmbar .cchip.amul { width: 20px; height: 20px; border-radius: 7px; font-size: 11px; }
+.charmbar .cchip.amul.t-safe { border-color: rgba(58, 168, 150, .85); }
+.charmbar .cchip.amul.t-greed { border-color: rgba(168, 58, 50, .9); }
+.charmbar .cchip.amul.t-exchange { border-color: rgba(230, 211, 163, .85); }
+.amulchips { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; }
+.amulchips .rc-empty { font-size: 10.5px; color: var(--dim); }
+.amulchips .cc-chip {
+  display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 7px 0 5px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; color: rgba(240, 230, 207, 1); white-space: nowrap;
+  background: rgba(200, 164, 92, .12); border: 1px solid rgba(200, 164, 92, .55);
+}
+.amulchips .cc-chip i { font-style: normal; font-size: 12px; line-height: 1; }
+.amulchips .cc-chip.amul.t-safe { border-color: rgba(58, 168, 150, .65); background: rgba(58, 168, 150, .12); }
+.amulchips .cc-chip.amul.t-greed { border-color: rgba(168, 58, 50, .7); background: rgba(168, 58, 50, .16); }
+.amulchips .cc-chip.amul.t-exchange { border-color: rgba(200, 164, 92, .6); background: rgba(200, 164, 92, .12); }
+
+/* ---- ④ 결과 화면 — 인증 카드 저장 버튼 + 1줄 안내 ---- */
+.ovbtn.card {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  background: linear-gradient(180deg, rgba(200, 164, 92, .24), rgba(200, 164, 92, .08));
+  border-color: rgba(200, 164, 92, .75); color: rgba(240, 230, 207, 1);
+}
+.ovbtn.card .ovc-ico { font-size: 15px; line-height: 1; color: rgba(230, 211, 163, .95); }
+.ovbtn.card.fail { border-color: rgba(168, 58, 50, .85); }
+.ov-sharemsg { font-size: 11.5px; line-height: 1.4; font-weight: 700; color: rgba(230, 211, 163, .95); padding: 0 4px 2px; word-break: keep-all; }
+.ov-sharemsg.hide { display: none; }
+
+/* ---- ⑤ 결과 버튼 2열 그리드 — 인증 카드 버튼이 늘어도 결과 카드가 한 화면에 남게(승리: 계속+인증 / 다시 도전 / 로비) ---- */
+.ov-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+.ov-btns .ovbtn { min-width: 0; }
+.ov-btns .ovbtn.primary, .ov-btns #btnResultLobby, .ov-btns #shareCardMsg { grid-column: 1 / -1; }
+.ov-card.lose .ovbtn.card { grid-column: 1 / -1; }
+@media (min-width: 680px) and (orientation: landscape) {
+  .ov-btns { gap: 6px; }
+}
+
 </style>
 
 <link rel="manifest" href="manifest.webmanifest">
@@ -5481,6 +5574,9 @@ html, body { height: 100dvh; }
             <div class="ov-best">최고 기록 <b id="ovBest">라운드 20</b> · 클리어 <b id="ovWins">0</b>회</div>
             <div class="ov-btns">
               <button class="ovbtn violet" id="btnEndless">계속 모드 (엔드리스)</button>
+              <!-- v38.0: 클리어 조합 인증 공유 카드 — 결과 화면(클리어·게임 오버)에서 1080×1350 PNG 저장 -->
+              <button class="ovbtn card" id="btnShareCard" type="button"><span class="ovc-ico" aria-hidden="true">▣</span>인증 카드 저장</button>
+              <div id="shareCardMsg" class="ov-sharemsg hide" role="status" aria-live="polite"></div>
               <button class="ovbtn primary" id="btnAgain">다시 도전</button>
               <button class="ovbtn" id="btnResultLobby">로비로</button>
             </div>
@@ -5626,6 +5722,8 @@ html, body { height: 100dvh; }
         </div>
         <!-- v22: 활성 부적(증강) 칩 — 이름까지 표시 -->
         <div id="charmChips" class="charmchips" role="status" aria-label="활성 부적(증강)"></div>
+        <!-- v38.0: 중간 라운드 부적 3택 보유분 칩 -->
+        <div id="amulChips" class="amulchips" role="status" aria-label="보유 부적(중간 라운드)"></div>
         <div class="sec-h mana-h"><span>도움소 — 마나 스킬</span><span class="sec-r mana-r"><span class="mana-bar"><i id="manaFill"></i></span><b id="manaV">0</b> / 100 마나</span></div>
         <div class="skill-grid" id="skillGrid"></div>
         <div class="sec-h">개인 미션 <span class="sec-r">달성 시 자동 보상</span></div>
@@ -5755,7 +5853,7 @@ html, body { height: 100dvh; }
       </div>
     </div>
     <!-- v36.1: 타이틀 버전 표기 — 하단 오른쪽 모서리(터치 안 막음) · 문구는 ui.js GAME_VER 한 곳에서만 관리 -->
-    <span id="lobbyVer" class="lobby-ver" aria-label="게임 버전">v37.1</span>
+    <span id="lobbyVer" class="lobby-ver" aria-label="게임 버전">v38.0</span>
     <!-- v36.4.3: 제작자 표기 — 하단 왼쪽 모서리(버전 라벨 반대쪽 · 터치 안 막음 · 겹침 0) -->
     <span id="lobbyCreator" class="lobby-creator" aria-label="제작 지묘 (@gmyo)">제작 · 지묘 (@gmyo)</span>
     <div id="lobbyToast" class="lobby-toast" role="status" aria-live="polite"></div>
@@ -5861,6 +5959,7 @@ html, body { height: 100dvh; }
         <div class="pick-title" id="pickTitle">보스 처치 선물</div>
         <div class="pick-sub" id="pickSub">3장 중 1장을 고르세요</div>
       </div>
+      <div id="amulOwned" class="amulowned hide" aria-hidden="true"></div>
       <div id="pickCards" class="pick-cards"></div>
     </div>
   </div>
@@ -6020,7 +6119,7 @@ html, body { height: 100dvh; }
             <input id="importFile" class="ds-file" type="file" accept=".json,application/json" aria-hidden="true" tabindex="-1">
           </div>
           <label class="ds-lbl" for="backupCode">백업 코드 — 붙여넣고 [복원]</label>
-          <textarea id="backupCode" class="ds-code" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="SA37.1:… 백업 코드를 붙여넣으세요" aria-label="백업 코드"></textarea>
+          <textarea id="backupCode" class="ds-code" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="SA38.0:… 백업 코드를 붙여넣으세요" aria-label="백업 코드"></textarea>
           <div class="ds-btns">
             <button id="btnBackupApply" type="button" class="dbtn">복원</button>
             <button id="btnReset" type="button" class="dbtn danger">데이터 초기화</button>
@@ -6028,7 +6127,7 @@ html, body { height: 100dvh; }
           <div id="dataMsg" class="ds-msg" role="status" aria-live="polite"></div>
         </section>
       </div>
-      <div class="set-foot"><span>밤의 서울 <b id="setVer">v37.1</b></span><em>저장은 이 기기 브라우저에만 남습니다</em></div>
+      <div class="set-foot"><span>밤의 서울 <b id="setVer">v38.0</b></span><em>저장은 이 기기 브라우저에만 남습니다</em></div>
     </div>
   </div>
 
@@ -6181,7 +6280,11 @@ var SA = (function () {
     /* v23: 오늘 밤의 기운 · 일일 시련 · 무한 야간전 스케일링 */
     weatherGhostBoss: 1.10, weatherGhostGold: 1.20, weatherGoldwindKill: 1.25, weatherJadeMagic: 1.15, weatherFullmoonSoul: 1.15, weatherFrostSpeed: 0.90, weatherEclipseCrit: 0.10, weatherFogSlow: 10,
     dailyHpSoulX2: 1.15, dailyHpAsh: 1.20, dailyBossRage: 1.25, dailyBossGold: 1.40, dailyFrenzySpeed: 1.15, dailyFrenzyTime: 0.90, dailySummonUp: 1.20, dailyGambleAdd: 0.15,
-    endlessHpGrowth: 1.06, endlessAshMul: 1.2
+    endlessHpGrowth: 1.06, endlessAshMul: 1.2,
+    /* v38.0: 중간 라운드 랜덤 부적 3택 — 안전 vs 욕심 트레이드오프 수치 (한 곳에서 조정) */
+    amulDmgMul: 1.13, amulWardUp: 0.15, amulWardDown: 0.08, amulRangeMul: 1.12, amulEyeAtkMul: 0.94,
+    amulSwiftMul: 0.90, amulSwiftGoldMul: 0.88, amulBossMul: 1.20, amulMobMul: 0.91, amulGambleAdd: 0.07, amulSummonUp: 1.10,
+    amulSoulGift: 4, amulGoldToSoulGold: 110, amulGoldToSoulSouls: 4, amulSoulToGoldSouls: 2, amulSoulToGoldGold: 190
   };
 
   /* ---------- 등급 ---------- */
@@ -6674,6 +6777,91 @@ var SA = (function () {
   }
 
   /* =====================================================================
+     v38.0 — 중간 라운드 랜덤 부적 3택 (안전 vs 욕심 트레이드오프)
+     · 10·20·30·40·50·60라 클리어 시(최종 라운드 제외 → 쉬움 2회 · 보통 4회 · 어려움 6회) 부적 3장 중 1장
+     · 9종 풀: 안전 3(결계·영혼석·사거리) · 욕심 4(피해·공속·보스 사냥·노름) · 교환 2(골드↔영혼석)
+     · 한 판에 같은 부적은 한 번만(중복 없음) · 효과 수치는 TUNE.amul* · 선택 전까지 update()가 멈춰 기다린다 */
+  var AMULET_WAVES = [10, 20, 30, 40, 50, 60];
+  var AMULET_TAGS = {
+    safe:     { key: 'safe',     name: '안전', color: '#3aa896' },
+    greed:    { key: 'greed',    name: '욕심', color: '#a83a32' },
+    exchange: { key: 'exchange', name: '교환', color: '#c8a45c' }
+  };
+  var AMULETS = {
+    wardBless:   { id: 'wardBless',   tag: 'safe',     icon: '🛡', name: '수호의 부적',    effect: '결계 최대 체력 +15%',            desc: '결계 최대 체력 +15% — 지금 결계도 함께 늘고 회복된다', avail: null },
+    soulWell:    { id: 'soulWell',    tag: 'safe',     icon: '◆',  name: '영혼의 부적',    effect: '영혼석 +4 즉시',                 desc: '영혼석 +4 즉시 지급 — 상위 조합 재료를 앞당긴다', avail: null },
+    steadyEye:   { id: 'steadyEye',   tag: 'safe',     icon: '🏮', name: '망루의 부적',    effect: '사거리 +12% · 공격력 -6%',       desc: '모든 유닛 사거리 +12%, 대신 공격력 -6% — 안전하게 더 멀리', avail: null },
+    bloodEdge:   { id: 'bloodEdge',   tag: 'greed',    icon: '🔥', name: '피의 부적',      effect: '피해 +13% · 결계 -8%',           desc: '모든 유닛 피해 +13%, 대신 결계 최대 체력 -8%', avail: null },
+    swiftTithe:  { id: 'swiftTithe',  tag: 'greed',    icon: '⏩', name: '질풍의 부적',    effect: '공속 +10% · 골드 -12%',          desc: '모든 유닛 공격 간격 -10%, 대신 몬스터·라운드 골드 -12%', avail: null },
+    huntKing:    { id: 'huntKing',    tag: 'greed',    icon: '👹', name: '대왕 사냥 부적', effect: '보스 피해 +20% · 일반 -9%',      desc: '보스에게 주는 피해 +20%, 일반 몬스터에게 주는 피해 -9%', avail: null },
+    gamblerPact: { id: 'gamblerPact', tag: 'greed',    icon: '🎲', name: '노름꾼의 부적',  effect: '도박 +7%p · 소환비 +10%',         desc: '도박 성공 확률 +7%p, 대신 골드 소환 비용 +10%', avail: null },
+    goldToSoul:  { id: 'goldToSoul',  tag: 'exchange', icon: '⇄',  name: '화금 교환 부적', effect: '골드 110G → 영혼석 +4',           desc: '골드 110G를 내고 영혼석 +4 즉시 교환', avail: function (st) { return (st.gold || 0) >= TUNE.amulGoldToSoulGold; } },
+    soulToGold:  { id: 'soulToGold',  tag: 'exchange', icon: '🪙', name: '연금 교환 부적', effect: '영혼석 2 → 골드 +190',           desc: '영혼석 2개를 내고 골드 +190G 즉시 교환', avail: function (st) { return (st.souls || 0) >= TUNE.amulSoulToGoldSouls; } }
+  };
+  var AMULET_IDS = ['wardBless', 'soulWell', 'steadyEye', 'bloodEdge', 'swiftTithe', 'huntKing', 'gamblerPact', 'goldToSoul', 'soulToGold'];
+  function hasAmulet(st, id) { return !!(st && st.amulets && st.amulets.indexOf(id) >= 0); }
+  function amuletById(id) { return AMULETS[id] || null; }
+  function amuletWavesFor(st) {
+    /* 최종 라운드(클리어 즉시 승리) 제외 — 쉬움(30): 10·20 · 보통(50): 10·20·30·40 · 어려움(70): 10·20·30·40·50·60 */
+    var max = (st && st.endless) ? 9999 : wavesFor(st ? st.difficulty : 'normal');
+    var out = [];
+    for (var i = 0; i < AMULET_WAVES.length; i++) if (AMULET_WAVES[i] < max) out.push(AMULET_WAVES[i]);
+    return out;
+  }
+  function rollAmuletCards(st) {
+    var owned = (st && st.amulets) || [], avail = [], i;
+    for (i = 0; i < AMULET_IDS.length; i++) {
+      var id = AMULET_IDS[i], d = AMULETS[id];
+      if (owned.indexOf(id) >= 0) continue;
+      if (d.avail && !d.avail(st)) continue;
+      avail.push(id);
+    }
+    for (i = avail.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd(st) * (i + 1)) % (i + 1);
+      var tmp = avail[i]; avail[i] = avail[j]; avail[j] = tmp;
+    }
+    return { wave: st.wave, cards: avail.slice(0, 3) };
+  }
+  function amulWardMul(st) { return 1 + (hasAmulet(st, 'wardBless') ? TUNE.amulWardUp : 0) - (hasAmulet(st, 'bloodEdge') ? TUNE.amulWardDown : 0); }
+  function amulWardApply(st, mul) {
+    /* 결계 최대·현재 체력에 같은 배율 — 현재 체력 비율은 유지하고 최대 체력을 넘지 않게 */
+    if (!st || !st.story || st.story.done || !(st.story.maxHp > 0)) return;
+    var ratio = Math.max(0, Math.min(1, st.story.hp / st.story.maxHp));
+    st.story.maxHp = Math.max(1, Math.round(st.story.maxHp * mul));
+    st.story.hp = Math.max(1, Math.min(st.story.maxHp, Math.round(st.story.maxHp * ratio)));
+  }
+  function chooseAmulet(st, id) {
+    if (!st || !st.pendingAmulet) return { ok: false, msg: '선택할 부적이 없습니다.' };
+    if ((st.pendingAmulet.cards || []).indexOf(id) < 0) return { ok: false, msg: '이번 선택지에 없는 부적입니다.' };
+    var a = AMULETS[id];
+    if (!a) return { ok: false, msg: '없는 부적입니다.' };
+    st.amulets = st.amulets || [];
+    if (st.amulets.indexOf(id) >= 0) return { ok: false, msg: '이미 보유한 부적입니다.' };
+    st.amulets.push(id);
+    st.pendingAmulet = null;
+    var gain = {};
+    if (id === 'wardBless') { amulWardApply(st, 1 + TUNE.amulWardUp); }
+    else if (id === 'soulWell') { gain.souls = gainSouls(st, TUNE.amulSoulGift); }
+    else if (id === 'bloodEdge') { amulWardApply(st, 1 - TUNE.amulWardDown); }
+    else if (id === 'goldToSoul') { var gc = Math.min(st.gold, TUNE.amulGoldToSoulGold); st.gold -= gc; gain.gold = -gc; gain.souls = gainSouls(st, TUNE.amulGoldToSoulSouls); }
+    else if (id === 'soulToGold') { var sc = Math.min(st.souls, TUNE.amulSoulToGoldSouls); st.souls -= sc; st.gold += TUNE.amulSoulToGoldGold; st.goldEarned += TUNE.amulSoulToGoldGold; gain.gold = TUNE.amulSoulToGoldGold; gain.souls = -sc; }
+    pushVfx(st, { k: 'amuletPick', id: id, tag: a.tag });
+    pushVfx(st, { k: 'sound', s: 'talisman' });
+    return { ok: true, id: id, name: a.name, icon: a.icon, tag: a.tag, desc: a.desc, gain: gain };
+  }
+  function amulDamageMul(st) { return hasAmulet(st, 'bloodEdge') ? TUNE.amulDmgMul : 1; }
+  function amulAtkMul(st) { return hasAmulet(st, 'steadyEye') ? TUNE.amulEyeAtkMul : 1; }
+  function amulRangeMul(st) { return hasAmulet(st, 'steadyEye') ? TUNE.amulRangeMul : 1; }
+  function amulSpeedMul(st) { return hasAmulet(st, 'swiftTithe') ? TUNE.amulSwiftMul : 1; }
+  function amulGoldMul(st) { return hasAmulet(st, 'swiftTithe') ? TUNE.amulSwiftGoldMul : 1; }
+  function amulGambleAdd(st) { return hasAmulet(st, 'gamblerPact') ? TUNE.amulGambleAdd : 0; }
+  function amulSummonMul(st) { return hasAmulet(st, 'gamblerPact') ? TUNE.amulSummonUp : 1; }
+  function amulEffects(st) {
+    return { wardMul: amulWardMul(st), dmgMul: amulDamageMul(st), atkMul: amulAtkMul(st), rangeMul: amulRangeMul(st),
+      speedMul: amulSpeedMul(st), goldMul: amulGoldMul(st), gambleAdd: amulGambleAdd(st), summonMul: amulSummonMul(st) };
+  }
+
+  /* =====================================================================
      v23 — 영구 신단(유물 6종) · 오늘 밤의 기운(날씨 7종) · 무한 야간전 · 일일 시련(7종 로테이션)
      ===================================================================== */
   /* ---------- 영구 신단 유물 6종 (Lv.0~5) — 영혼의 재로 강화, 모든 판에 실제 수치 반영 ---------- */
@@ -6783,7 +6971,7 @@ var SA = (function () {
   }
 
   /* ---------- 보스 처치 '확정 vs 도박' 3택 (10·20·30·40·50·60라… 보스 라운드) ---------- */
-  function bossPickChance(st) { return TUNE.bossPickGambleChance + (hasCharm(st, 'gambleUp') ? TUNE.charmGambleAdd : 0) + permGambleAdd(st) + (dailyIs(st, 'gambler') ? TUNE.dailyGambleAdd : 0); }
+  function bossPickChance(st) { return TUNE.bossPickGambleChance + (hasCharm(st, 'gambleUp') ? TUNE.charmGambleAdd : 0) + permGambleAdd(st) + (dailyIs(st, 'gambler') ? TUNE.dailyGambleAdd : 0) + amulGambleAdd(st); }
   function rollBossPick(st, waveOverride) {
     var w = (waveOverride != null) ? waveOverride : st.wave;   /* v22: 보스 라운드 클리어 시점의 wave(예: 10)를 그대로 쓴다 */
     var pd = pinDemand(st), defId = null, pinTarget = null, pi, i;
@@ -7225,6 +7413,8 @@ var SA = (function () {
       relics: [], pendingRelic: null, pendingGift: null, challengeCd: 0, discovered: {},
       /* v22: 부적(증강) 3택 · 보스 확정/도박 3택 · 위기 극복 역전 미션 */
       charms: [], pendingCharm: null, pendingBossPick: null,
+      /* v38.0: 중간 라운드 랜덤 부적 3택 — 보유 부적 · 대기 중인 3택 */
+      amulets: [], pendingAmulet: null,
       /* v23: 모드(normal·endless·daily) · 오늘 밤의 기운 · 일일 시련 · 영구 신단 레벨 · 영혼석 소수점 누적 */
       mode: 'normal', weatherId: null, dailyId: null, dailyDate: null,
       permLv: { gold: 0, souls: 0, ward: 0, atk: 0, gamble: 0, summon: 0 }, soulFrac: 0,
@@ -7379,7 +7569,7 @@ var SA = (function () {
       st.dailyId = dm.id;
     } else { st.dailyDate = null; st.dailyId = null; }
     st.started = true;
-    st.story.hp = Math.round(storyHpFor(STORY[0], st.difficulty) * permWardMul(st) * (st.difficulty === 'easy' ? EASY_ONBOARD.wardMul : 1)); st.story.maxHp = st.story.hp;   /* v37.1: 쉬움 결계 체력 완화 */
+    st.story.hp = Math.round(storyHpFor(STORY[0], st.difficulty) * permWardMul(st) * (st.difficulty === 'easy' ? EASY_ONBOARD.wardMul : 1) * amulWardMul(st)); st.story.maxHp = st.story.hp;   /* v37.1: 쉬움 결계 체력 완화 */
     /* 무한 야간전: 결계 스토리(마감 라운드) 없이 밤이 끝없이 이어진다 — 라인·보스가 전부 */
     if (st.endless) { st.story.done = true; st.story.hp = 0; st.story.maxHp = 0; st.focus = false; }
     var eoStart = st.difficulty === 'easy' ? EASY_ONBOARD : null;   /* v37.1: 쉬움 온보딩 — 시작 자원 */
@@ -7469,6 +7659,7 @@ var SA = (function () {
     var gold = TUNE.roundGoldBase + TUNE.roundGoldPer * w + (bossRound ? 15 + w : 0);
     if (hasRelic(st, 'gilded')) gold = Math.round(gold * TUNE.gildedMul);
     if (hasCharm(st, 'goldGain')) gold = Math.round(gold * TUNE.charmGoldMul);   /* v22: 부적 '골드 획득 +15%' */
+    if (hasAmulet(st, 'swiftTithe')) gold = Math.round(gold * amulGoldMul(st));   /* v38.0: 질풍의 부적 — 라운드 골드 -12% */
     /* v23: 귀기가 짙은 밤(보스 보상 +20%) · 일일 '귀왕의 밤'(보스 보상 +40%) */
     if (bossRound) {
       if (weatherIs(st, 'ghost')) gold = Math.round(gold * TUNE.weatherGhostGold);
@@ -7512,6 +7703,11 @@ var SA = (function () {
     /* v22: 5·15·25·35·45·55·65라 클리어 → 한지 부적(증강) 3택 · v23: 무한 야간전 70라 이후 5·15·25…(10의 배수+5) 라 */
     if (CHARM_WAVES.indexOf(w) >= 0) st.pendingCharm = rollCharmCards(st);
     else if (w > 70 && w % 10 === 5) { var ccE = rollCharmCards(st); if (ccE.cards.length) st.pendingCharm = ccE; }
+    /* v38.0: 중간 라운드 랜덤 부적 3택 — 10·20·30…라 클리어 시(최종 라운드 제외 · 쉬움 2 / 보통 4 / 어려움 6회) */
+    if (AMULET_WAVES.indexOf(w) >= 0 || (w > 70 && w % 10 === 0)) {
+      var ac = rollAmuletCards(st);
+      if (ac.cards.length) st.pendingAmulet = ac;
+    }
   };
 
   function callNextRound(st) {
@@ -7559,7 +7755,7 @@ var SA = (function () {
   function challengeReady(st) {
     return !!(st && st.started && !st.over && !st.won && st.phase === 'round' && !st.finalWave &&
       st.wave >= TUNE.challengeStartWave && !isBossRound(st.wave) && !challengeAlive(st) &&
-      (st.challengeCd || 0) <= 0 && !st.pendingGift && !st.pendingRelic && !st.pendingCharm && !st.pendingBossPick);
+      (st.challengeCd || 0) <= 0 && !st.pendingGift && !st.pendingRelic && !st.pendingCharm && !st.pendingBossPick && !st.pendingAmulet);
   }
   function challengeInfo(st) {
     var m = challengeAlive(st);
@@ -7745,6 +7941,7 @@ var SA = (function () {
   function summonCost(st) {
     var c = Math.min(TUNE.summonCap, TUNE.summonBase + TUNE.summonStep * st.summons);
     if (hasCharm(st, 'summonDiscount')) c = Math.max(1, Math.round(c * TUNE.charmSummonMul));   /* v22: 부적 '소환 할인' */
+    if (hasAmulet(st, 'gamblerPact')) c = Math.max(1, Math.round(c * amulSummonMul(st)));   /* v38.0: 노름꾼의 부적 — 소환비 +10% */
     c = Math.max(1, Math.round(c * permSummonMul(st)));   /* v23: 신단 '현명한 거래' -4%/Lv */
     if (dailyIs(st, 'summonUp')) c = Math.max(1, Math.round(c * TUNE.dailySummonUp));   /* v23: 일일 '소환비 +20%' */
     if (st.difficulty === 'easy') c = Math.max(1, Math.round(c * EASY_ONBOARD.summonMul));   /* v37.1: 쉬움 온보딩 — 골드 소환 할인 */
@@ -7817,7 +8014,7 @@ var SA = (function () {
     if (!st.started || st.over || st.won) return { ok: false, msg: '게임이 끝났습니다.' };
     if (st.gold < g.cost) return { ok: false, msg: '골드가 부족합니다 (' + g.cost + 'G 필요)' };
     st.gold -= g.cost; st.stats.gambleGold++;
-    var gChance = g.chance + (hasRelic(st, 'gambleLuck') ? TUNE.gambleLuckAdd : 0) + (hasCharm(st, 'gambleUp') ? TUNE.charmGambleAdd : 0) + permGambleAdd(st) + (dailyIs(st, 'gambler') ? TUNE.dailyGambleAdd : 0);
+    var gChance = g.chance + (hasRelic(st, 'gambleLuck') ? TUNE.gambleLuckAdd : 0) + (hasCharm(st, 'gambleUp') ? TUNE.charmGambleAdd : 0) + permGambleAdd(st) + (dailyIs(st, 'gambler') ? TUNE.dailyGambleAdd : 0) + amulGambleAdd(st);
     if (rnd(st) < gChance) {
       st.gold += g.payout; st.goldEarned += g.payout;
       noteGambleWin(st);
@@ -7843,7 +8040,7 @@ var SA = (function () {
       if (!stackables) return { ok: false, msg: '빈 타일이 없어 도박은 불가합니다. 조합하거나 판매하세요.' };
     }
     st.souls -= g.cost; st.stats.gambleUnit++;
-    var gLuck = Math.min(0.9, (hasRelic(st, 'gambleLuck') ? TUNE.gambleUnitLuck : 0) + (hasCharm(st, 'gambleUp') ? TUNE.charmGambleAdd : 0) + permGambleAdd(st) + (dailyIs(st, 'gambler') ? TUNE.dailyGambleAdd : 0));
+    var gLuck = Math.min(0.9, (hasRelic(st, 'gambleLuck') ? TUNE.gambleUnitLuck : 0) + (hasCharm(st, 'gambleUp') ? TUNE.charmGambleAdd : 0) + permGambleAdd(st) + (dailyIs(st, 'gambler') ? TUNE.dailyGambleAdd : 0) + amulGambleAdd(st));
     var r = rnd(st) * (1 - gLuck), acc = 0, tier = 'common';   /* v18: 특성 '도박의 손' — 상위 등급 확률 상승 · v22: 부적 '도박 확률 +10%' */
     for (var i = 0; i < g.odds.length; i++) {
       acc += g.odds[i][1];
@@ -8044,7 +8241,7 @@ var SA = (function () {
       st.story.hp = 0; st.story.maxHp = 0;
       st.focus = false;
     } else {
-      st.story.hp = Math.round(storyHpFor(STORY[st.story.stage], st.difficulty) * permWardMul(st) * (st.difficulty === 'easy' ? EASY_ONBOARD.wardMul : 1));   /* v37.1: 쉬움 결계 체력 완화 */
+      st.story.hp = Math.round(storyHpFor(STORY[st.story.stage], st.difficulty) * permWardMul(st) * (st.difficulty === 'easy' ? EASY_ONBOARD.wardMul : 1) * amulWardMul(st));   /* v37.1: 쉬움 결계 체력 완화 */
       st.story.maxHp = st.story.hp;
     }
     pushVfx(st, { k: 'storyclear', stage: stg.id, ord: stg.ord, name: stg.name,
@@ -8931,15 +9128,15 @@ var SA = (function () {
   }
 
   /* ---------- 전투 계산 ---------- */
-  function inRange(m, u, d) {
-    var r = d.range >= 1500 ? 1e9 : d.range + m.r;
+  function inRange(st, m, u, d) {
+    var r = d.range >= 1500 ? 1e9 : d.range * amulRangeMul(st) + m.r;   /* v38.0: 망루의 부적 — 사거리 +12% */
     return dist2(m.x, m.y, u.cx, u.cy) <= r * r;
   }
   function pickPrimary(st, u, d) {
     var best = null, bestScore = -Infinity;
     for (var i = 0; i < st.mobs.length; i++) {
       var m = st.mobs[i];
-      if (m.hp <= 0 || !inRange(m, u, d)) continue;
+      if (m.hp <= 0 || !inRange(st, m, u, d)) continue;
       var dd = dist2(m.x, m.y, u.cx, u.cy);
       var score = d.mode === 'strong' ? (m.maxHp * 1e7 - dd) : -dd;
       if (score > bestScore) { bestScore = score; best = m; }
@@ -9005,6 +9202,8 @@ var SA = (function () {
     if (m.boss && d.bossMul) dmg *= d.bossMul;
     if (m.boss && hasRelic(st, 'bossSlayer')) dmg *= TUNE.bossSlayerMul;   /* v18: 특성 '보스 사냥꾼' */
     if (m.boss && hasCharm(st, 'bossDmg')) dmg *= TUNE.charmBossMul;       /* v22: 부적 '보스 피해 +18%' */
+    if (m.boss && hasAmulet(st, 'huntKing')) dmg *= TUNE.amulBossMul;      /* v38.0: 부적 3택 '대왕 사냥 부적' — 보스 +20% */
+    if (!m.boss && hasAmulet(st, 'huntKing')) dmg *= TUNE.amulMobMul;      /* v38.0: 대왕 사냥 부적 — 일반 몬스터 -9% */
     /* v8: 피해 유형 보정
        · 물딜(phys)  : 방어력(armor - 방깎)이 양수면 100/(100+방어력), 음수로 넘어가면 1방어당 +2% (최대 +60%)
        · 마딜(magic) : 방어력 무시 · 마법저항(mres)만 비율로 감소
@@ -9062,6 +9261,7 @@ var SA = (function () {
     } else if (kGold > 0 && weatherIs(st, 'goldwind')) kGold = Math.round(kGold * TUNE.weatherGoldwindKill);
     if (hasRelic(st, 'gilded') && kGold > 0) kGold = Math.round(kGold * TUNE.gildedMul);   /* v18: 특성 '황금 손' */
     if (hasCharm(st, 'goldGain') && kGold > 0) kGold = Math.round(kGold * TUNE.charmGoldMul);   /* v22: 부적 '골드 획득 +15%' */
+    if (hasAmulet(st, 'swiftTithe') && kGold > 0) kGold = Math.round(kGold * amulGoldMul(st));   /* v38.0: 질풍의 부적 — 몬스터 골드 -12% */
     st.gold += kGold; st.goldEarned += kGold;
     if (m.souls) gainSouls(st, m.souls);
     if (m.boss) addShake(st, 5);
@@ -9114,11 +9314,14 @@ var SA = (function () {
     var interval = d.int / ((1 + auraSpd) * (st.buffs.raidT > 0 ? (1 + TUNE.raidMul) : 1));
     if (hasRelic(st, 'cooldown')) interval *= TUNE.intervalRelicMul;   /* v18: 특성 '신속한 손놀림' */
     if (hasCharm(st, 'atkSpeed')) interval *= TUNE.charmSpeedMul;      /* v22: 부적 '공속 +12%' */
+    if (hasAmulet(st, 'swiftTithe')) interval *= amulSpeedMul(st);     /* v38.0: 부적 3택 '질풍의 부적' — 공속 +10% */
     interval /= permAtkSpeedMul(st);                                   /* v23: 신단 '집중의 부적' — 공격속도 +3%/Lv */
     /* v20: 일반·희귀·유니크 중첩(×N) — 스택 수만큼 공격력·스킬 판정 피해가 정확히 배가된다 (중첩해서 손해 보는 일 없음) */
     var stackCnt = STACK_TIERS[d.tier] ? Math.max(1, unitCount(u)) : 1;   /* v20: 일반·희귀·유니크 스택 = 공격력 배율(손해 0) */
     var base = d.dmg * upMul * buffMul * raidMul * stackCnt * synB.godMul;   /* v34: 신 강림 시너지 — 신 보유 시 전 유닛 피해 +12%/+18% */
     if (d.tier === 'hero' && hasCharm(st, 'heroDmg')) base *= TUNE.charmHeroMul;   /* v22: 부적 '유니크 피해 +15%' */
+    if (hasAmulet(st, 'bloodEdge')) base *= amulDamageMul(st);         /* v38.0: 부적 3택 '피의 부적' — 모든 유닛 피해 +13% (결계 -8%) */
+    if (hasAmulet(st, 'steadyEye')) base *= amulAtkMul(st);            /* v38.0: 부적 3택 '망루의 부적' — 공격력 -6% (사거리 +12%와 교환) */
     /* v20: 전설·히든·초월 필살 주기 — 평타와 구분되는 필살 이펙트(번쩍임 · 낙뢰/베기 궤적 · 폭발 링)용 플래그 */
     var isApex = d.tier === 'legend' || d.tier === 'hidden' || d.tier === 'transcend' || d.tier === 'vision' || d.tier === 'god';   /* v34: 신 포함 */
     var ult = false;
@@ -9190,7 +9393,7 @@ var SA = (function () {
 
   /* ---------- 업데이트 ---------- */
   function update(st, dtReal) {
-    if (!st.started || st.over || st.won || st.paused || st.pendingGift || st.pendingRelic || st.pendingCharm || st.pendingBossPick) return;
+    if (!st.started || st.over || st.won || st.paused || st.pendingGift || st.pendingRelic || st.pendingCharm || st.pendingBossPick || st.pendingAmulet) return;
     var dt = Math.min(0.06, dtReal > 0 ? dtReal : 0) * st.speed;
     if (dt <= 0) return;
     st.playT += dt;
@@ -9334,6 +9537,7 @@ var SA = (function () {
       pendingCharm: st.pendingCharm ? JSON.parse(JSON.stringify(st.pendingCharm)) : null,
       pendingBossPick: st.pendingBossPick ? JSON.parse(JSON.stringify(st.pendingBossPick)) : null,
       charms: (st.charms || []).slice(),
+      amulets: (st.amulets || []).slice(), pendingAmulet: st.pendingAmulet ? JSON.parse(JSON.stringify(st.pendingAmulet)) : null,
       reverse: st.reverse ? { active: st.reverse.active ? 1 : 0, t: Math.round((st.reverse.t || 0) * 100) / 100, limit: st.reverse.limit || TUNE.reverseTime, kills: st.reverse.kills || 0, need: st.reverse.need || TUNE.reverseKills, wave: st.reverse.wave || 0, usedWave: st.reverse.usedWave || 0, cd: Math.round((st.reverse.cd || 0) * 10) / 10, done: st.reverse.done || 0, failed: st.reverse.failed || 0 } : null,
       challengeCd: Math.round((st.challengeCd || 0) * 10) / 10,
       story: { stage: st.story.stage, hp: Math.round(st.story.hp), maxHp: st.story.maxHp, done: st.story.done ? 1 : 0, cleared: st.story.cleared.slice() },
@@ -9377,6 +9581,9 @@ var SA = (function () {
       st.pendingCharm = snap.pendingCharm || null;
       st.pendingBossPick = snap.pendingBossPick || null;
       st.charms = Array.isArray(snap.charms) ? snap.charms.filter(function (id) { return !!CHARMS[id]; }) : [];
+      st.amulets = Array.isArray(snap.amulets) ? snap.amulets.filter(function (id) { return !!AMULETS[id]; }) : [];
+      st.pendingAmulet = (snap.pendingAmulet && Array.isArray(snap.pendingAmulet.cards)) ? { wave: snap.pendingAmulet.wave || 0, cards: snap.pendingAmulet.cards.filter(function (id) { return !!AMULETS[id]; }) } : null;
+      if (st.pendingAmulet && !st.pendingAmulet.cards.length) st.pendingAmulet = null;
       if (snap.reverse && typeof snap.reverse === 'object') {
         st.reverse = { active: !!snap.reverse.active, t: +snap.reverse.t || 0, limit: +snap.reverse.limit || TUNE.reverseTime, kills: snap.reverse.kills | 0, need: (snap.reverse.need | 0) || TUNE.reverseKills, wave: snap.reverse.wave | 0, usedWave: snap.reverse.usedWave | 0, cd: +snap.reverse.cd || 0, done: snap.reverse.done | 0, failed: snap.reverse.failed | 0 };
       }
@@ -9504,6 +9711,8 @@ var SA = (function () {
     /* v22: 소규모 시너지 · 부적(증강) 3택 · 보스 확정/도박 3택 · 위기 극복 역전 미션 */
     SYNERGIES: SYNERGIES, synergyState: synergyState,
     CHARM_WAVES: CHARM_WAVES, CHARMS: CHARMS, CHARM_IDS: CHARM_IDS, hasCharm: hasCharm, charmById: charmById, rollCharmCards: rollCharmCards, chooseCharm: chooseCharm,
+    /* v38.0: 중간 라운드 랜덤 부적 3택 */
+    AMULET_WAVES: AMULET_WAVES, AMULETS: AMULETS, AMULET_IDS: AMULET_IDS, AMULET_TAGS: AMULET_TAGS, hasAmulet: hasAmulet, amuletById: amuletById, amuletWavesFor: amuletWavesFor, rollAmuletCards: rollAmuletCards, chooseAmulet: chooseAmulet, amulEffects: amulEffects,
     bossPickChance: bossPickChance, rollBossPick: rollBossPick, bossPickCardInfo: bossPickCardInfo, chooseBossPick: chooseBossPick,
     reverseThreshold: reverseThreshold, reverseInfo: reverseInfo,
     serializeState: serializeState, restoreState: restoreState
@@ -10529,6 +10738,16 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       '<i class="gf-corner c1" aria-hidden="true"></i><i class="gf-corner c2" aria-hidden="true"></i><i class="gf-corner c3" aria-hidden="true"></i><i class="gf-corner c4" aria-hidden="true"></i>' +
       imgHtml + '<i class="gf-sheen" aria-hidden="true"></i><b class="gf-seal" aria-hidden="true">신</b></span>';
   }
+  /* v38.0: 전설·초월 등급 프리미엄 카드 프레임 래퍼 (도감 카드 · 조합 길잡이 DOM 미리보기)
+     — 신(神) godFrameHtml 그대로 · 전설은 낙관 씰 없이 은청·비취 이중 테두리 + 얇은 창살, 초월은 낙관 씰 '초' + 적금·주홍 고금 테두리 */
+  function tierFrameHtml(imgHtml, cls, name, tier) {
+    if (tier === 'god') return godFrameHtml(imgHtml, cls, name);
+    var isTr = tier === 'transcend';
+    var label = isTr ? '초월 등급 프리미엄 카드' : '전설 등급 프리미엄 카드';
+    return '<span class="godframe tf-' + tier + (cls ? ' ' + cls : '') + '"' + (name ? ' title="' + esc(name + ' · ' + label) + '"' : '') + '>' +
+      '<i class="gf-corner c1" aria-hidden="true"></i><i class="gf-corner c2" aria-hidden="true"></i><i class="gf-corner c3" aria-hidden="true"></i><i class="gf-corner c4" aria-hidden="true"></i>' +
+      imgHtml + '<i class="gf-sheen" aria-hidden="true"></i>' + (isTr ? '<b class="gf-seal" aria-hidden="true">초</b>' : '') + '</span>';
+  }
   /* v37.1: 현재 난이도(쉬움 온보딩)에 맞춘 조합 영혼석 비용 — 안내 문구가 실제 비용과 어긋나지 않게 */
   function recipeSoulsUi(id) {
     var r = SA.RECIPE_BY_ID[id];
@@ -10633,6 +10852,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   var $overlay = $('overlay'), $ovCard = $('ovCard'), $ovKicker = $('ovKicker'), $ovTitle = $('ovTitle'), $ovSub = $('ovSub'), $ovUnlock = $('ovUnlock');
   var $ovWave = $('ovWave'), $ovKills = $('ovKills'), $ovMerges = $('ovMerges'), $ovStory = $('ovStory'), $ovBest = $('ovBest'), $ovWins = $('ovWins');
   var $btnEndless = $('btnEndless'), $btnAgain = $('btnAgain'), $btnResultLobby = $('btnResultLobby');
+  var $btnShareCard = $('btnShareCard'), $shareCardMsg = $('shareCardMsg');   /* v38.0: 클리어 조합 인증 공유 카드 */
   /* v13.1: 우측 상단 3버튼(♪ 소리조절 · 배속 · 일시정지) — 소리조절 팝오버(#setOverlay) */
   /* v15.5: 상단 ♪ 버튼(#btnVol) 제거 → 인게임 소리 조절은 일시정지 메뉴 안 '♪ 소리 조절'(#btnMenuSet)에서 연다 */
   var $btnMenuSet = $('btnMenuSet'), $setOverlay = $('setOverlay'), $setClose = $('setClose');
@@ -10676,6 +10896,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   var $cutin = $('cutin'), $cutinArt = $('cutinArt'), $cutinKicker = $('cutinKicker'), $cutinName = $('cutinName'), $cutinSub = $('cutinSub'), $cutinSeal = $('cutinSeal');
   var $cutinQuote = $('cutinQuote');   /* v32: 컷인 전용 한 줄 대사 */
   var $pickOverlay = $('pickOverlay'), $pickKicker = $('pickKicker'), $pickTitle = $('pickTitle'), $pickSub = $('pickSub'), $pickCards = $('pickCards'), $pickSeal = $('pickSeal');
+  var $amulOwned = $('amulOwned');   /* v38.0: 부적 3택 모달의 보유 부적 미니 칩 줄 */
   var $roulette = $('roulette'), $rouletteTitle = $('rouletteTitle'), $rouletteResult = $('rouletteResult'), $rlConfetti = $('rlConfetti');
   var rlCells = [$('rl0'), $('rl1'), $('rl2')];
   var $dexOverlay = $('dexOverlay'), $dexClose = $('dexClose'), $dexCount = $('dexCount'), $dexFill = $('dexFill'), $dexGrid = $('dexGrid'), $dexSub = $('dexSub'), $dexFilters = $('dexFilters');
@@ -10689,6 +10910,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   var $btnResume = $('btnResume'), $resumeMeta = $('resumeMeta'), $relicChips = $('relicChips');
   /* v22 DOM: 활성 부적 요약 칩(#charmBar · 지원탭 #charmChips) · 소규모 시너지 칩(#synergyBar) · 위기 극복 역전 미션 배너(#reverseBanner) */
   var $charmBar = $('charmBar'), $charmChips = $('charmChips'), $synergyBar = $('synergyBar');
+  var $amulChips = $('amulChips');   /* v38.0: 지원 탭 보유 부적 칩 */
   var $reverseBanner = $('reverseBanner'), $revTitle = $('revTitle'), $revKills = $('revKills'), $revNeed = $('revNeed'), $revT = $('revT'), $revBar = $('revBar'), $revGold = $('revGold');
   /* v23 DOM: 오늘 밤의 기운 배너(#omenBanner) · 신단(神壇) 모달(#altarOverlay) · 로비 모드 버튼·영혼의 재 */
   var $omenBanner = $('omenBanner'), $omenIco = $('omenIco'), $omenText = $('omenText'), $omenDaily = $('omenDaily');
@@ -10928,7 +11150,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       var isNewDex = !!(has && dexNew[id]);   /* v33: 이번 세션 새 발견 */
       html += '<div class="dexcard ' + (has ? 'got' : 'miss') + ' tcard-' + d.tier + (has ? ' tap' : '') + (isNewDex ? ' newfound' : '') + '" data-dex="' + id + '" data-t="' + d.tier + '"' + (has ? ' role="button" tabindex="0" title="' + esc(d.name) + ' — 조합 길잡이 열기"' : '') + '>' +
         (isNewDex ? '<span class="dex-new" role="status">새 발견!</span>' : '') +
-        (has ? (d.tier === 'god' ? godFrameHtml(artThumbHtml(id, 'dex-art', 56, 70), 'gf-dex', d.name) : artThumbHtml(id, 'dex-art', 56, 70)) : '<div class="dex-art dex-sil" aria-hidden="true">?</div>') +   /* v37.1: 신(神) 프리미엄 카드 프레임 */
+        (has ? (d.tier === 'god' ? godFrameHtml(artThumbHtml(id, 'dex-art', 56, 70), 'gf-dex', d.name) : ((d.tier === 'legend' || d.tier === 'transcend') ? tierFrameHtml(artThumbHtml(id, 'dex-art', 56, 70), 'gf-dex', d.name, d.tier) : artThumbHtml(id, 'dex-art', 56, 70))) : '<div class="dex-art dex-sil" aria-hidden="true">?</div>') +   /* v37.1: 신(神) · v38.0: 전설·초월 프리미엄 카드 프레임 */
         '<b class="dex-name">' + (has ? esc(d.name) : '???') + '</b>' +
         '<span class="tier t-' + d.tier + '">' + tier.name + '</span>' + vbadge +
         '<span class="dex-hint">' + (has ? esc(d.role) : dexTierHint(id)) + '</span>' +
@@ -11070,7 +11292,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     var confirmId = guideConfirm;
     var html = '';
     html += '<div class="gd-hero">' +
-      (d.tier === 'god' ? godFrameHtml(artThumbHtml(guideId, 'gd-art', 64, 80, d.name), 'gf-guide', d.name) : artThumbHtml(guideId, 'gd-art', 64, 80, d.name)) +   /* v37.1: 신(神) 프리미엄 카드 미리보기 */
+      (d.tier === 'god' ? godFrameHtml(artThumbHtml(guideId, 'gd-art', 64, 80, d.name), 'gf-guide', d.name) : ((d.tier === 'legend' || d.tier === 'transcend') ? tierFrameHtml(artThumbHtml(guideId, 'gd-art', 64, 80, d.name), 'gf-guide', d.name, d.tier) : artThumbHtml(guideId, 'gd-art', 64, 80, d.name))) +   /* v37.1: 신(神) · v38.0: 전설·초월 프리미엄 카드 미리보기 */
       '<div class="gd-hero-main">' +
         '<div class="gd-hero-l1"><b class="gd-name">' + esc(d.name) + '</b><span class="tier t-' + d.tier + '">' + TIER_NAME[d.tier] + '</span>' + (d.tier === 'vision' ? '<span class="vseal">비전</span>' : '') + (d.tier === 'god' ? '<span class="gseal">신</span>' : '') + '</div>' +
         '<div class="gd-hero-l2">' + roleIconsHtml(d) + '<span class="gd-dps">' + dpsText(guideId) + '</span><span class="gd-own' + (g.owned ? ' on' : '') + '">' + (g.owned ? ('보유 ×' + g.owned) : '미보유') + '</span></div>' +
@@ -11416,10 +11638,14 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       for (var bi = 0; bi < bc.length; bi++) ba.push(bc[bi].type + ':' + (bc[bi].def || ''));
       return 'bosspick|' + (game.pendingBossPick.wave || '') + '|' + ba.join(',');
     }
+    /* v38.0: 중간 라운드 랜덤 부적 3택 */
+    if (game.pendingAmulet) return 'amulet|' + (game.pendingAmulet.wave || '') + '|' + (game.pendingAmulet.cards || []).join(',');
     return '';
   }
   function renderPick() {
     if (!$pickOverlay) return;
+    $pickOverlay.classList.remove('amulet');   /* v38.0: 부적 3택 컴팩트 변형 클래스 초기화 */
+    if ($amulOwned) $amulOwned.classList.add('hide');
     if (game.pendingGift) {
       var cards = game.pendingGift.cards || [], html = '';
       $pickOverlay.classList.remove('relic', 'charm', 'bosspick'); $pickOverlay.classList.add('gift');
@@ -11497,10 +11723,46 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       }
       $pickCards.innerHTML = h4;
       $pickOverlay.classList.remove('hide');
+    } else if (game.pendingAmulet) {
+      /* v38.0: 중간 라운드 랜덤 부적 3택 — 컴팩트 모달(안전 vs 욕심 트레이드오프 · 9종 풀 랜덤 3장) */
+      var amc = game.pendingAmulet.cards || [], h5 = '';
+      $pickOverlay.classList.add('amulet');
+      $pickKicker.textContent = 'AMULET · 부적 3택';
+      if ($pickSeal) $pickSeal.textContent = '부적';
+      $pickTitle.textContent = '부적 3택';
+      $pickSub.textContent = '안전하게 갈까, 욕심을 낼까? — 3장 중 1장을 고르면 바로 이어집니다.';
+      for (var k5 = 0; k5 < amc.length; k5++) {
+        var ad5 = SA.amuletById(amc[k5]);
+        if (!ad5) continue;
+        var tg5 = (SA.AMULET_TAGS && SA.AMULET_TAGS[ad5.tag]) || { name: '' };
+        h5 += '<button type="button" class="pickcard amucard tcard-' + ad5.tag + '" data-amulet="' + ad5.id + '">' +
+          '<div class="pk-rart amuico" aria-hidden="true">' + ad5.icon + '</div>' +
+          '<span class="pk-label">' + esc(tg5.name) + '</span>' +
+          '<span class="pk-name">' + esc(ad5.name) + '</span>' +
+          '<span class="pk-effect">' + esc(ad5.effect) + '</span>' +
+          '<span class="pk-desc">' + esc(ad5.desc) + '</span></button>';
+      }
+      $pickCards.innerHTML = h5;
+      renderAmulOwned();
+      $pickOverlay.classList.remove('hide');
     } else {
       $pickOverlay.classList.add('hide');
       $pickCards.innerHTML = '';
     }
+  }
+  /* v38.0: 부적 3택 모달 머리의 보유 부적 미니 칩 (아이콘만 최소 크기) */
+  function renderAmulOwned() {
+    if (!$amulOwned) return;
+    var list = (game && game.amulets) || [];
+    if (!list.length) { $amulOwned.classList.add('hide'); $amulOwned.innerHTML = ''; return; }
+    var h = '<span class="amo-lbl">보유 부적</span>';
+    for (var i = 0; i < list.length; i++) {
+      var a = SA.amuletById(list[i]);
+      if (!a) continue;
+      h += '<span class="amo-chip t-' + a.tag + '" title="' + esc(a.name + ' — ' + a.desc) + '">' + a.icon + '</span>';
+    }
+    $amulOwned.innerHTML = h;
+    $amulOwned.classList.remove('hide');
   }
   function syncPickModal() {
     var sig = pickSignature();
@@ -11564,6 +11826,17 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
         toast('꽝… 도박 실패! 위로 +' + bpr.gold + 'G · 영혼석 +' + bpr.souls, '');
       }
       afterAction();
+      return;
+    }
+    /* v38.0: 중간 라운드 부적 3택 선택 */
+    var amb = e.target.closest ? e.target.closest('[data-amulet]') : null;
+    if (amb) {
+      var aid = amb.getAttribute('data-amulet');
+      var ar = SA.chooseAmulet(game, aid);
+      if (!ar.ok) { fail(ar); return; }
+      Snd.play('talisman');
+      toast('부적 획득 — ' + ar.icon + ' ' + ar.name + ' · ' + ar.effect, ar.tag === 'greed' ? 'legend' : 'good');
+      afterAction();
     }
   });
 
@@ -11589,9 +11862,10 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   function renderCharmBar() {
     if (!$charmBar) return;
     var list = (game && game.charms) || [];
-    var show = !!(game && game.started && !game.over && !game.won && list.length);
+    var ams = (game && game.amulets) || [];   /* v38.0: 중간 라운드 부적 3택 보유분 */
+    var show = !!(game && game.started && !game.over && !game.won && (list.length || ams.length));
     $charmBar.classList.toggle('hide', !show);
-    var sig = list.join(',') + (show ? '1' : '0');
+    var sig = list.join(',') + '|' + ams.join(',') + (show ? '1' : '0');
     if (hudCache.charmSig === sig) return;
     hudCache.charmSig = sig;
     var h = '', names = [];
@@ -11600,6 +11874,12 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       if (!cd) continue;
       names.push(cd.name);
       h += '<span class="cchip" title="' + esc(charmChipTitle(cd)) + '" aria-label="' + esc(cd.name) + '"><i aria-hidden="true">' + cd.icon + '</i></span>';
+    }
+    for (var j = 0; j < ams.length; j++) {
+      var ad = SA.amuletById(ams[j]);
+      if (!ad) continue;
+      names.push(ad.name);
+      h += '<span class="cchip amul t-' + ad.tag + '" title="' + esc(ad.name + ' — ' + ad.desc) + '" aria-label="' + esc(ad.name) + '"><i aria-hidden="true">' + ad.icon + '</i></span>';
     }
     $charmBar.innerHTML = h;
     $charmBar.setAttribute('aria-label', '활성 부적 ' + names.length + '개: ' + names.join(', '));
@@ -11615,6 +11895,19 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       h += '<span class="cc-chip" title="' + esc(charmChipTitle(cd)) + '"><i aria-hidden="true">' + cd.icon + '</i>' + esc(cd.name) + '</span>';
     }
     $charmChips.innerHTML = h;
+  }
+  /* v38.0: 지원 탭 보유 부적(3택) 칩 — 이름까지 한 줄씩 */
+  function renderAmulChips() {
+    if (!$amulChips) return;
+    var list = (game && game.amulets) || [];
+    if (!list.length) { $amulChips.innerHTML = '<span class="rc-empty">아직 부적 없음 — 10·20·30…라 클리어 후 부적 3택!</span>'; return; }
+    var h = '';
+    for (var i = 0; i < list.length; i++) {
+      var a = SA.amuletById(list[i]);
+      if (!a) continue;
+      h += '<span class="cc-chip amul t-' + a.tag + '" title="' + esc(a.name + ' — ' + a.desc) + '"><i aria-hidden="true">' + a.icon + '</i>' + esc(a.name) + '</span>';
+    }
+    $amulChips.innerHTML = h;
   }
   function renderSynergyBar() {
     if (!$synergyBar) return;
@@ -13661,12 +13954,17 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     var cardCy = u.cy + TK_CY;
     rrPath(ctx, u.cx - cw / 2, cardCy - ch / 2, cw, ch, 18);
     ctx.strokeStyle = d.tier === 'god' ? '#c8a45c' : tier.color; ctx.lineWidth = 3;   /* v37.1: 신(神)은 금빛 선택 링 */
+    if (d.tier === 'legend') ctx.strokeStyle = '#a8d8cc'; else if (d.tier === 'transcend') ctx.strokeStyle = '#c9836e';   /* v38.0: 전설 은청·비취 / 초월 적금 선택 링 */
     ctx.shadowColor = tier.glow; ctx.shadowBlur = 14;
     ctx.stroke();
     if (d.tier === 'god') {
       ctx.shadowBlur = 0;
       rrPath(ctx, u.cx - cw / 2 + 2.4, cardCy - ch / 2 + 2.4, cw - 4.8, ch - 4.8, 15.6);
       ctx.strokeStyle = 'rgba(240,230,207,0.92)'; ctx.lineWidth = 1.2; ctx.stroke();
+    } else if ((d.tier === 'legend' || d.tier === 'transcend') && tierPremOn(d.tier)) {   /* v38.0: 전설·초월 선택 링 안쪽 한지 필렛 */
+      ctx.shadowBlur = 0;
+      rrPath(ctx, u.cx - cw / 2 + 2.4, cardCy - ch / 2 + 2.4, cw - 4.8, ch - 4.8, 15.6);
+      ctx.strokeStyle = d.tier === 'legend' ? 'rgba(232,244,240,0.9)' : 'rgba(240,230,207,0.9)'; ctx.lineWidth = 1.1; ctx.stroke();
     }
     ctx.restore();
   }
@@ -14391,6 +14689,112 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   }
 
   /* =====================================================================
+     v38.0 — 등급별 프리미엄 카드 프레임 변주 (전설 · 초월) — v37.1 신(神) 프레임 문법을 낮춰 이어받는다
+     · 전설(傳說): 은청·비취빛 이중 테두리(#8ea3c4 · #a8d8cc · #8fd3c4) + 얇은 창살 모서리 + 은은한 후광(호흡)
+     · 초월(超越): 적금·주홍 고금(#c9836e · #e6b8a6 · #c8a45c) 이중 테두리 + 겹 창살 모서리 + 작은 낙관 씰 '초' + 고금 후광
+     · 신(神): v37.1 GOD_PREM(이중 금박 · 낙관 '신' · 시머) 그대로 최상위 위계 — 무지개·네온·자개빛 0
+     · 카드 72×90 클립 안에서만(이웃·윗줄 가림 0px²) · reduced-motion 정지 · TIER_PREM.on 으로 실측 대조 */
+  var TIER_PREM = {
+    on: true,
+    legend:    { on: true, frameDark: 3.6, frameOuter: 2.0, frameGroove: 1.5, frameInner: 0.95, haloA: 0.14, haloB: 0.07, fret: 1 },
+    transcend: { on: true, frameDark: 4.0, frameOuter: 2.2, frameGroove: 1.7, frameInner: 1.0, haloA: 0.18, haloB: 0.08, seal: 10.4, sealCx: 14.0, sealCy: 12.6, fret: 2 }
+  };
+  var tierHaloCache = {};
+  function tierPremOn(t) {
+    if (!TIER_PREM.on) return false;
+    if (t === 'god') return GOD_PREM.on;
+    return !!(TIER_PREM[t] && TIER_PREM[t].on);
+  }
+  /* 카드 안쪽 은은한 후광 — 전설은 비취·은청, 초월은 적금·고금 (1회 베이크 → drawImage 1회) */
+  function tierHaloSprite(t, w, h) {
+    if (!tierPremOn(t)) return null;
+    var key = 'thalo_' + t;
+    if (tierHaloCache[key]) return tierHaloCache[key];
+    tierHaloCache[key] = spriteOf(key, Math.round(w * 2), Math.round(h * 2), function (g) {
+      g.scale(2, 2);
+      var rg = g.createRadialGradient(w * 0.5, h * 0.28, 2, w * 0.5, h * 0.28, h * 0.68);
+      if (t === 'legend') {
+        rg.addColorStop(0, 'rgba(168,216,204,0.52)');
+        rg.addColorStop(0.46, 'rgba(142,163,196,0.24)');
+        rg.addColorStop(1, 'rgba(142,163,196,0)');
+      } else {
+        rg.addColorStop(0, 'rgba(230,184,166,0.56)');
+        rg.addColorStop(0.46, 'rgba(201,131,110,0.26)');
+        rg.addColorStop(1, 'rgba(201,131,110,0)');
+      }
+      g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    });
+    return tierHaloCache[key];
+  }
+  /* 전설·초월 이중 테두리 — 바깥 먹빛 베이스 → 바깥 선 → 먹빛 홈 → 안쪽 필렛 */
+  function drawTierPremiumFrame(c, x, y, w, h, cut, sel, t) {
+    var cfg = TIER_PREM[t];
+    if (!cfg || !tierPremOn(t)) return;
+    c.save();
+    c.lineJoin = 'round';
+    chamferPath(c, x, y, w, h, cut);
+    c.strokeStyle = 'rgba(18,20,26,0.96)'; c.lineWidth = cfg.frameDark; c.stroke();
+    var gg = c.createLinearGradient(x, y, x + w, y + h);
+    if (t === 'legend') {
+      gg.addColorStop(0, '#a8d8cc'); gg.addColorStop(0.34, '#8ea3c4'); gg.addColorStop(0.66, '#8fd3c4'); gg.addColorStop(1, '#8ea3c4');
+    } else {
+      gg.addColorStop(0, '#e6b8a6'); gg.addColorStop(0.34, '#c9836e'); gg.addColorStop(0.66, '#c8a45c'); gg.addColorStop(1, '#c9836e');
+    }
+    if (sel) { c.shadowColor = (t === 'legend') ? '#a8d8cc' : '#c9836e'; c.shadowBlur = 13; }
+    chamferPath(c, x, y, w, h, cut);
+    c.strokeStyle = gg; c.lineWidth = sel ? cfg.frameOuter + 0.4 : cfg.frameOuter; c.stroke();
+    c.shadowBlur = 0;
+    chamferPath(c, x + 2.0, y + 2.0, w - 4.0, h - 4.0, Math.max(2, cut - 1.25));
+    c.strokeStyle = 'rgba(18,20,26,0.92)'; c.lineWidth = cfg.frameGroove; c.stroke();
+    chamferPath(c, x + 3.3, y + 3.3, w - 6.6, h - 6.6, Math.max(2, cut - 2.0));
+    c.strokeStyle = sel ? '#f0e6cf' : (t === 'legend' ? 'rgba(232,244,240,0.86)' : 'rgba(230,211,163,0.90)');
+    c.lineWidth = cfg.frameInner; c.stroke();
+    c.restore();
+  }
+  /* 전설 얇은 창살(한 겹 ㄱ자 + 작은 점) · 초월 겹 창살(두 겹 ㄱ자 + 고금 마름모) */
+  function drawTierCornerFret(c, x, y, w, h, t) {
+    var cfg = TIER_PREM[t];
+    if (!cfg || !tierPremOn(t)) return;
+    var m = [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]];
+    c.save();
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    for (var i = 0; i < 4; i++) {
+      c.save();
+      c.translate(m[i][0], m[i][1]); c.scale(m[i][2], m[i][3]);
+      if (t === 'legend') {
+        c.strokeStyle = 'rgba(168,216,204,0.78)'; c.lineWidth = 0.9;
+        c.beginPath(); c.moveTo(5.0, 17.4); c.lineTo(5.0, 9.4); c.lineTo(9.4, 9.4); c.stroke();
+        c.fillStyle = 'rgba(142,163,196,0.95)';
+        c.beginPath(); c.arc(10.9, 10.9, 0.9, 0, Math.PI * 2); c.fill();
+      } else {
+        c.strokeStyle = 'rgba(230,184,166,0.82)'; c.lineWidth = 1.05;
+        c.beginPath(); c.moveTo(5.1, 21.4); c.lineTo(5.1, 10.2); c.lineTo(10.2, 10.2); c.stroke();
+        c.strokeStyle = 'rgba(200,164,92,0.90)'; c.lineWidth = 0.9;
+        c.beginPath(); c.moveTo(7.7, 18.6); c.lineTo(7.7, 12.6); c.lineTo(12.6, 12.6); c.stroke();
+        c.fillStyle = 'rgba(240,230,207,0.94)';
+        poly(c, [[9.0, 7.5], [10.4, 9.0], [9.0, 10.5], [7.6, 9.0]]);
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+  /* 초월 작은 낙관 씰 — 낙관 주홍 바탕 + 한지 '초' + 적금 테두리 */
+  function drawTierSeal(c, cx, cy, s, ch) {
+    var h = s / 2;
+    c.save();
+    rrPath(c, cx - h, cy - h, s, s, 2.4);
+    var sg = c.createLinearGradient(cx - h, cy - h, cx + h, cy + h);
+    sg.addColorStop(0, 'rgba(168,58,50,0.98)');
+    sg.addColorStop(1, 'rgba(126,40,34,0.98)');
+    c.fillStyle = sg; c.fill();
+    c.strokeStyle = '#c9836e'; c.lineWidth = 0.95; c.stroke();
+    c.font = '900 7.3px Pretendard, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(18,20,26,0.72)'; c.lineWidth = 1.6; c.strokeText(ch || '초', cx, cy + 0.6);
+    c.fillStyle = '#f0e6cf'; c.fillText(ch || '초', cx, cy + 0.6);
+    c.restore();
+  }
+
+  /* =====================================================================
      v37.1 — 신(神) 전용 프리미엄 카드 프레임 (기존 72×90 초상 카드 규격 위에서)
      · v37.0 전신 스탠딩 2.5D 누끼를 걷어내고, 보드 47종 화풍 통일을 지키며 최상위 신 등급만의 위엄을 카드 프레임으로 표현
      · 5색 한국 퇴마 팔레트(먹빛 #12141a · 한지 #f0e6cf · 고금 #c8a45c · 비취 #3aa896 · 낙관 주홍 #a83a32) 파생만 사용 — 무지개·네온 0
@@ -14577,6 +14981,12 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
         ctx.fillStyle = gShim; ctx.fillRect(-9, -h, 18, h * 2);
         ctx.restore();
       }
+    } else if ((def.tier === 'legend' || def.tier === 'transcend') && tierPremOn(def.tier)) {
+      /* v38.0: 전설·초월 은은한 후광 — 은청·비취 / 적금·고금 호흡 (reduced-motion 정지 · 시머 없음 = 신과 위계 차) */
+      var tpCfg = TIER_PREM[def.tier];
+      var tBreathe = reduceMotion ? 0.7 : (opt.breathe != null ? opt.breathe : 0.7);
+      var tHalo = tierHaloSprite(def.tier, w, h);
+      if (tHalo) { ctx.globalAlpha = tpCfg.haloA + tpCfg.haloB * tBreathe; ctx.drawImage(tHalo, x, y, w, h); ctx.globalAlpha = 1; }
     }
     ctx.restore();
 
@@ -14587,6 +14997,11 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       /* v37.1: 신(神) 전용 프리미엄 프레임 — 이중 금박·먹빛 깎임 테두리 + 네 귀퉁이 미세 문양 */
       drawGodPremiumFrame(ctx, x, y, w, h, cut, sel);
       drawGodCornerFret(ctx, x, y, w, h);
+    } else if ((def.tier === 'legend' || def.tier === 'transcend') && tierPremOn(def.tier)) {
+      /* v38.0: 전설·초월 프리미엄 카드 프레임 변주 — 은청·비취 이중 테두리 + 얇은 창살 / 적금·주홍 고금 이중 테두리 + 겹 창살 + 낙관 '초' */
+      drawTierPremiumFrame(ctx, x, y, w, h, cut, sel, def.tier);
+      drawTierCornerFret(ctx, x, y, w, h, def.tier);
+      if (def.tier === 'transcend') drawTierSeal(ctx, x + w - TIER_PREM.transcend.sealCx, y + TIER_PREM.transcend.sealCy, TIER_PREM.transcend.seal, '초');
     } else {
       if (sel) { ctx.shadowColor = tier.glow; ctx.shadowBlur = 16; }
       chamferPath(ctx, x, y, w, h, cut);
@@ -14650,19 +15065,23 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       star(ctx, cx, y + 0.5, 5.4, '#12141a');
       star(ctx, cx, y + 0.5, 4.2, '#c8a45c');
       star(ctx, cx, y + 0.5, 2.1, '#f0e6cf');
-      ctx.fillStyle = '#c8a45c';
-      poly(ctx, [[x + 3, y + cut + 4], [x + 7, y + cut + 8.5], [x + 3, y + cut + 13], [x - 1, y + cut + 8.5]]);
-      poly(ctx, [[x + w - 3, y + cut + 4], [x + w + 1, y + cut + 8.5], [x + w - 3, y + cut + 13], [x + w - 7, y + cut + 8.5]]);
-      ctx.fillStyle = hexA('#12141a', 0.55);
-      ctx.fillRect(x + cut + 2, y + 1.2, w - (cut + 2) * 2, 1.6);
-      ctx.fillStyle = hexA('#a83a32', 0.95);
-      ctx.fillRect(x + w - cut - 9, y + cut * 0.55, 4.5, 4.5);
+      if (!tierPremOn('transcend')) {   /* v38.0: 초월 프리미엄 프레임이 모서리 창살·낙관 씰을 맡는다 */
+        ctx.fillStyle = '#c8a45c';
+        poly(ctx, [[x + 3, y + cut + 4], [x + 7, y + cut + 8.5], [x + 3, y + cut + 13], [x - 1, y + cut + 8.5]]);
+        poly(ctx, [[x + w - 3, y + cut + 4], [x + w + 1, y + cut + 8.5], [x + w - 3, y + cut + 13], [x + w - 7, y + cut + 8.5]]);
+        ctx.fillStyle = hexA('#12141a', 0.55);
+        ctx.fillRect(x + cut + 2, y + 1.2, w - (cut + 2) * 2, 1.6);
+        ctx.fillStyle = hexA('#a83a32', 0.95);
+        ctx.fillRect(x + w - cut - 9, y + cut * 0.55, 4.5, 4.5);
+      }
     } else if (def.tier === 'legend') {
       star(ctx, cx, y + 0.5, 4.4, '#c8a45c');
       star(ctx, cx, y + 0.5, 2.3, '#f0e6cf');
-      ctx.fillStyle = '#c8a45c';
-      poly(ctx, [[x + 3, y + cut + 5], [x + 6.5, y + cut + 8.5], [x + 3, y + cut + 12], [x - 0.5, y + cut + 8.5]]);
-      poly(ctx, [[x + w - 3, y + cut + 5], [x + w + 0.5, y + cut + 8.5], [x + w - 3, y + cut + 12], [x + w - 6.5, y + cut + 8.5]]);
+      if (!tierPremOn('legend')) {   /* v38.0: 전설 프리미엄 프레임이 모서리 창살을 맡는다 */
+        ctx.fillStyle = '#c8a45c';
+        poly(ctx, [[x + 3, y + cut + 5], [x + 6.5, y + cut + 8.5], [x + 3, y + cut + 12], [x - 0.5, y + cut + 8.5]]);
+        poly(ctx, [[x + w - 3, y + cut + 5], [x + w + 0.5, y + cut + 8.5], [x + w - 3, y + cut + 12], [x + w - 6.5, y + cut + 8.5]]);
+      }
     } else if (def.tier === 'hidden') {
       /* 히든: 한지 별 + 낙관 주홍 다이아몬드 포인트 */
       star(ctx, cx, y + 0.5, 3.8, '#f0e6cf');
@@ -14683,6 +15102,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
        달빛이 위에서 비스듬은 듯 위쪽과 양 옆(62% 높이까지)만 감싸고, 아래쪽은 발밑 역할 호가 맡는다.
        밤 맵에서 글자 없이도 1초에 역할이 읽히게. shadowBlur 없이 2겹 stroke로 저부하 유지 */
     if (def.tier === 'god') { ctx.restore(); return; }   /* v37.1: 신(神)은 프리미엄 프레임이 테두리를 맡는다 */
+    if ((def.tier === 'legend' || def.tier === 'transcend') && tierPremOn(def.tier)) { ctx.restore(); return; }   /* v38.0: 전설·초월도 프리미엄 프레임이 테두리를 맡는다 */
     var rr = roleRimOf(def);
     ctx.save();
     ctx.lineJoin = 'round';
@@ -17262,6 +17682,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     renderSoulBadge();
     renderRelicChips();
     renderCharmChips();
+    renderAmulChips();
     renderCharmBar();
     renderSynergyBar();
     updateDexCounts();
@@ -18196,6 +18617,365 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     $ovSummary.classList.remove('hide');
   }
 
+  /* =====================================================================
+     v38.0 — 클리어 조합 인증 공유 카드 (순수 Canvas 2D → 1080×1350 PNG)
+     · 결과 화면(클리어·게임 오버 결산) [인증 카드 저장] → <a download> (data URL · 모바일 공유 시트/PC 다운로드)
+     · 먹빛·한지·고금·비취·낙관 주홍 5색 한국 퇴마 팔레트만 · 제작자 개인명 없음 · "SEOUL AFTER · v38.0"
+     · 난이도 · 도달 라운드 · 칭호 · 신 강림 수 · 핵심 유닛 3기(초상+이름) · 시간 · 날짜 */
+  var CERT_W = 1080, CERT_H = 1350;
+  var certLastMeta = null, certBtnTimer = null;
+  function certDateStr() {
+    var d = new Date();
+    function p2(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate());
+  }
+  function certSummary() {
+    var sum = resultSummary();
+    var modeName = sum.mode === 'endless' ? '무한 야간전' : (sum.mode === 'daily' ? '일일 시련' : '일반 모드');
+    var rk = resultDmgRanks(5).list, units = [], i, k;
+    for (i = 0; i < sum.top3.length; i++) {
+      var id = sum.top3[i], def = SA.UNITS[id];
+      if (!def) continue;
+      var pct = 0;
+      for (k = 0; k < rk.length; k++) if (rk[k].id === id) pct = rk[k].pct;
+      units.push({ id: id, name: def.name, tier: def.tier, tierName: SA.TIERS[def.tier].name, pct: pct, mvp: id === sum.mvp });
+    }
+    var head = ($ovTitle && $ovTitle.textContent) ? $ovTitle.textContent : (sum.win ? '밤을 지켜냈다' : '게임 오버');
+    return { win: sum.win, head: head, diff: sum.diff, diffName: diffNameKo(sum.diff), modeName: modeName,
+      round: game.maxWave || 0, title: sum.title.name, godCount: sum.godCount, badge: sum.badge ? sum.badge.text : '',
+      time: sum.time, timeText: fmtTime(sum.time), date: certDateStr(), units: units, footer: 'SEOUL AFTER · ' + GAME_VER };
+  }
+  function certChamfer(c, x, y, w, h, cut) {
+    c.beginPath();
+    c.moveTo(x + cut, y); c.lineTo(x + w - cut, y); c.lineTo(x + w, y + cut);
+    c.lineTo(x + w, y + h - cut); c.lineTo(x + w - cut, y + h);
+    c.lineTo(x + cut, y + h); c.lineTo(x, y + h - cut); c.lineTo(x, y + cut);
+    c.closePath();
+  }
+  function certStar(c, x, y, r, col) {
+    c.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rr = (i % 2 === 0) ? r : r * 0.45, a = -Math.PI / 2 + i * Math.PI / 5;
+      var px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath(); c.fillStyle = col; c.fill();
+  }
+  function certTierStroke(tier) {
+    if (tier === 'god') return ['#f0e6cf', '#c8a45c', '#e6d3a3'];
+    if (tier === 'transcend') return ['#e6b8a6', '#c9836e', '#c8a45c'];
+    if (tier === 'legend') return ['#a8d8cc', '#8ea3c4', '#8fd3c4'];
+    if (tier === 'vision') return ['#f0e6cf', '#c9836e', '#c8a45c'];
+    if (tier === 'hidden') return ['#e6b8a6', '#a83a32', '#c9836e'];
+    if (tier === 'hero') return ['#e6d3a3', '#c8a45c', '#e6d3a3'];
+    if (tier === 'rare') return ['#8fd3c4', '#3aa896', '#a8d8cc'];
+    return ['#c4b291', '#9a9079', '#d8cfb8'];
+  }
+  function drawCertCardTo(cv2, opt) {
+    opt = opt || {};
+    var W = CERT_W, H = CERT_H;
+    var info = certSummary();
+    cv2.width = W; cv2.height = H;
+    var c = cv2.getContext('2d');
+    if (!c) return null;
+    var INK2 = '#12141a', PAPER = '#f0e6cf', GOLD = '#c8a45c', GOLD2 = '#e6d3a3';
+    var sans = 'Pretendard, "Noto Sans KR", sans-serif';
+    var heavy = '"Black Han Sans", Pretendard, sans-serif';
+    var mono = '"Barlow Condensed", "JetBrains Mono", Pretendard, sans-serif';
+
+    /* 1) 먹빛 밤하늘 + 고금·비취 기운 + 별 점 */
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#171a26'); bg.addColorStop(0.40, INK2); bg.addColorStop(1, '#07090e');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    var halo = c.createRadialGradient(W / 2, 190, 16, W / 2, 190, 660);
+    halo.addColorStop(0, 'rgba(200,164,92,0.26)'); halo.addColorStop(0.52, 'rgba(200,164,92,0.06)'); halo.addColorStop(1, 'rgba(200,164,92,0)');
+    c.fillStyle = halo; c.fillRect(0, 0, W, H);
+    var jg = c.createRadialGradient(W / 2, H - 90, 20, W / 2, H - 90, 560);
+    jg.addColorStop(0, 'rgba(58,168,150,0.13)'); jg.addColorStop(1, 'rgba(58,168,150,0)');
+    c.fillStyle = jg; c.fillRect(0, 0, W, H);
+    var starsPt = [[92, 118, 5], [176, 84, 3.2], [258, 132, 3.2], [820, 96, 3.2], [905, 150, 5], [962, 112, 3.2], [148, 176, 3.2], [344, 88, 3.2], [742, 106, 3.2], [86, 250, 3.2], [990, 308, 3.2], [120, 332, 3.2]];
+    for (var sp = 0; sp < starsPt.length; sp++) certStar(c, starsPt[sp][0], starsPt[sp][1], starsPt[sp][2], 'rgba(240,230,207,' + (0.16 + (sp % 4) * 0.05) + ')');
+    /* 2) 서울 야경 실루엣 — 낮은 대비 먹빛 건물 + 드문 고금 창문, 아래는 먹빛 스크림 */
+    (function () {
+      var base = 1318, hs = [54, 88, 70, 118, 96, 140, 84, 126, 64, 152, 108, 72, 134, 92, 112, 76, 146, 100, 82, 128, 94, 118], cnt = hs.length;
+      var bw = W / cnt;
+      for (var i = 0; i < cnt; i++) {
+        var bx = Math.round(i * bw), bh = hs[i];
+        c.fillStyle = 'rgba(7,9,14,0.84)';
+        c.fillRect(bx, base - bh, Math.ceil(bw) + 1, bh + 60);
+        c.fillStyle = 'rgba(200,164,92,0.22)';
+        for (var wy = base - bh + 12; wy < base - 6; wy += 16) for (var wx = bx + 7; wx < bx + bw - 9; wx += 14) if (((wx * 7 + wy * 13 + i * 5) % 11) < 2) c.fillRect(wx, wy, 4, 5);
+      }
+      var scrim = c.createLinearGradient(0, 1150, 0, H);
+      scrim.addColorStop(0, 'rgba(8,10,15,0)'); scrim.addColorStop(0.55, 'rgba(8,10,15,0.78)'); scrim.addColorStop(1, 'rgba(8,10,15,0.96)');
+      c.fillStyle = scrim; c.fillRect(0, 1150, W, H - 1150);
+    })();
+    /* 3) 이중 금박 프레임 + 네 귀퉁이 창살 */
+    var fx = 40, fy = 40, fw = W - 80, fh = H - 80, fcut = 54;
+    c.lineJoin = 'round';
+    certChamfer(c, fx, fy, fw, fh, fcut); c.strokeStyle = 'rgba(18,20,26,0.96)'; c.lineWidth = 12; c.stroke();
+    var fg = c.createLinearGradient(fx, fy, fx + fw, fy + fh);
+    fg.addColorStop(0, '#f0e6cf'); fg.addColorStop(0.35, '#c8a45c'); fg.addColorStop(0.68, '#e6d3a3'); fg.addColorStop(1, '#c8a45c');
+    certChamfer(c, fx, fy, fw, fh, fcut); c.strokeStyle = fg; c.lineWidth = 4.5; c.stroke();
+    certChamfer(c, fx + 6, fy + 6, fw - 12, fh - 12, fcut - 4); c.strokeStyle = 'rgba(34,30,22,0.95)'; c.lineWidth = 3.4; c.stroke();
+    certChamfer(c, fx + 11, fy + 11, fw - 22, fh - 22, fcut - 8); c.strokeStyle = 'rgba(230,211,163,0.86)'; c.lineWidth = 1.8; c.stroke();
+    (function () {
+      var m = [[fx, fy, 1, 1], [fx + fw, fy, -1, 1], [fx, fy + fh, 1, -1], [fx + fw, fy + fh, -1, -1]];
+      for (var i = 0; i < 4; i++) {
+        c.save(); c.translate(m[i][0], m[i][1]); c.scale(m[i][2], m[i][3]);
+        c.strokeStyle = 'rgba(230,211,163,0.80)'; c.lineWidth = 3.2;
+        c.beginPath(); c.moveTo(40, 152); c.lineTo(40, 40); c.lineTo(152, 40); c.stroke();
+        c.strokeStyle = 'rgba(200,164,92,0.90)'; c.lineWidth = 2.2;
+        c.beginPath(); c.moveTo(58, 126); c.lineTo(58, 58); c.lineTo(126, 58); c.stroke();
+        certStar(c, 58, 58, 7.5, 'rgba(240,230,207,0.92)');
+        c.restore();
+      }
+    })();
+
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    function spText(txt, x, y, font, col, sp) {
+      c.save(); c.font = font; c.fillStyle = col; c.textBaseline = 'middle';
+      var ws = [], tot = 0, i;
+      for (i = 0; i < txt.length; i++) { var w = c.measureText(txt.charAt(i)).width; ws.push(w); tot += w + (i < txt.length - 1 ? sp : 0); }
+      var px = x - tot / 2;
+      c.textAlign = 'left';
+      for (i = 0; i < txt.length; i++) { c.fillText(txt.charAt(i), px, y); px += ws[i] + sp; }
+      c.restore(); c.textAlign = 'center';
+    }
+    function fitFont(txt, px, weight, family, maxW) {
+      c.font = weight + ' ' + px + 'px ' + family;
+      var w = c.measureText(txt).width;
+      if (w > maxW && w > 0) { px = Math.floor(px * maxW / w); c.font = weight + ' ' + px + 'px ' + family; }
+      return px;
+    }
+
+    /* 4) 머리 — SEOUL AFTER · v38.0 / 결과 제목 */
+    spText('SEOUL AFTER · ' + GAME_VER, W / 2, 150, '700 34px ' + mono, GOLD2, 9);
+    c.save();
+    fitFont(info.head, 104, '400', heavy, 760);
+    c.shadowColor = 'rgba(200,164,92,0.55)'; c.shadowBlur = 30;
+    c.fillStyle = info.win ? '#fff6dd' : PAPER;
+    c.fillText(info.head, W / 2, 240);
+    c.restore();
+
+    /* 5) 칩 줄 — 난이도 · 모드 · 칭호 */
+    var pills = [
+      { t: info.diffName, b: 'rgba(200,164,92,0.85)', c: GOLD2, bg: 'rgba(200,164,92,0.14)' },
+      { t: info.modeName, b: 'rgba(230,211,163,0.5)', c: PAPER, bg: 'rgba(255,255,255,0.05)' },
+      { t: '칭호 · ' + info.title, b: 'rgba(58,168,150,0.75)', c: '#a8d8cc', bg: 'rgba(58,168,150,0.12)' }
+    ];
+    (function () {
+      c.font = '800 30px ' + sans;
+      var ws = [], tot = 0, i;
+      for (i = 0; i < pills.length; i++) { ws.push(c.measureText(pills[i].t).width + 44); tot += ws[i] + (i < pills.length - 1 ? 18 : 0); }
+      var px = W / 2 - tot / 2;
+      for (i = 0; i < pills.length; i++) {
+        var cx = px + ws[i] / 2;
+        rrPath(c, px, 302, ws[i], 54, 27);
+        c.fillStyle = pills[i].bg; c.fill(); c.strokeStyle = pills[i].b; c.lineWidth = 2; c.stroke();
+        c.fillStyle = pills[i].c; c.font = '800 30px ' + sans; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(pills[i].t, cx, 330);
+        px += ws[i] + 18;
+      }
+    })();
+
+    /* 6) 도달 라운드 — 고금 대형 숫자 */
+    spText('도달 라운드', W / 2, 404, '800 30px ' + sans, 'rgba(230,211,163,0.78)', 10);
+    (function () {
+      var numTxt = String(info.round);
+      c.save();
+      c.textBaseline = 'middle'; c.textAlign = 'left';
+      c.font = '400 86px ' + heavy; var wR = c.measureText('R').width;
+      c.font = '400 172px ' + heavy; var wN = c.measureText(numTxt).width;
+      var sx = W / 2 - (wR + 16 + wN) / 2;
+      c.font = '400 86px ' + heavy;
+      c.shadowColor = 'rgba(200,164,92,0.5)'; c.shadowBlur = 20; c.fillStyle = GOLD;
+      c.fillText('R', sx, 520);
+      c.font = '400 172px ' + heavy;
+      var rg = c.createLinearGradient(0, 436, 0, 604);
+      rg.addColorStop(0, '#fff0bd'); rg.addColorStop(0.48, '#e6d3a3'); rg.addColorStop(1, '#c8a45c');
+      c.shadowColor = 'rgba(200,164,92,0.65)'; c.shadowBlur = 32; c.fillStyle = rg;
+      c.fillText(numTxt, sx + wR + 16, 516);
+      c.restore();
+    })();
+
+    /* 7) 핵심 유닛 3기 — 초상 + 이름 + 등급별 프레임(전설 은청·비취 / 초월 적금 / 신 고금) */
+    spText('핵심 유닛', W / 2, 628, '800 26px ' + sans, 'rgba(230,211,163,0.72)', 8);
+    var cw = 250, chh = 318, gap = 36, cx0 = (W - (cw * 3 + gap * 2)) / 2, cy0 = 652;
+    for (var ui = 0; ui < 3; ui++) {
+      var ux = cx0 + ui * (cw + gap), uy = cy0, un = info.units[ui];
+      if (!un) {
+        certChamfer(c, ux, uy, cw, chh, 26);
+        c.strokeStyle = 'rgba(240,230,207,0.22)'; c.lineWidth = 2.5; c.setLineDash([10, 9]); c.stroke(); c.setLineDash([]);
+        c.fillStyle = 'rgba(240,230,207,0.35)'; c.font = '700 26px ' + sans; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('— 기록 없음 —', ux + cw / 2, uy + chh / 2);
+        continue;
+      }
+      var tc = certTierStroke(un.tier);
+      c.save();
+      certChamfer(c, ux, uy, cw, chh, 26); c.fillStyle = '#0a0d15'; c.fill();
+      certChamfer(c, ux, uy, cw, chh, 26); c.clip();
+      var drew = false;
+      if (!opt.noArt && artReady(un.id)) {
+        try {
+          var img = ART[un.id].img, iw = img.naturalWidth || img.width || 256, ih = img.naturalHeight || img.height || 320;
+          var sc = Math.max(cw / iw, chh / ih), dw = iw * sc, dh = ih * sc;
+          c.drawImage(img, ux + (cw - dw) / 2, uy + (chh - dh) / 2, dw, dh);
+          drew = true;
+        } catch (e) { drew = false; }
+      }
+      if (!drew) {
+        var ug = c.createLinearGradient(ux, uy, ux + cw, uy + chh);
+        ug.addColorStop(0, tc[1]); ug.addColorStop(1, '#111726');
+        c.fillStyle = ug; c.fillRect(ux, uy, cw, chh);
+        c.fillStyle = PAPER; c.font = '400 120px ' + heavy; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(un.name.charAt(0), ux + cw / 2, uy + chh / 2 - 16);
+      }
+      var hcol = un.tier === 'legend' ? 'rgba(168,216,204,0.30)' : (un.tier === 'transcend' ? 'rgba(230,184,166,0.30)' : (un.tier === 'god' ? 'rgba(240,230,207,0.34)' : 'rgba(0,0,0,0)'));
+      if (hcol !== 'rgba(0,0,0,0)') {
+        var hg = c.createRadialGradient(ux + cw / 2, uy + 70, 8, ux + cw / 2, uy + 70, 190);
+        hg.addColorStop(0, hcol); hg.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = hg; c.fillRect(ux, uy, cw, chh);
+      }
+      var vg = c.createLinearGradient(0, uy + chh - 150, 0, uy + chh);
+      vg.addColorStop(0, 'rgba(8,10,16,0)'); vg.addColorStop(0.55, 'rgba(8,10,16,0.84)'); vg.addColorStop(1, 'rgba(8,10,16,0.97)');
+      c.fillStyle = vg; c.fillRect(ux, uy + chh - 150, cw, 150);
+      var hl = c.createLinearGradient(0, uy, 0, uy + 110);
+      hl.addColorStop(0, 'rgba(255,247,230,0.18)'); hl.addColorStop(1, 'rgba(255,247,230,0)');
+      c.fillStyle = hl; c.fillRect(ux, uy, cw, 110);
+      c.restore();
+      c.save(); c.lineJoin = 'round';
+      certChamfer(c, ux, uy, cw, chh, 26); c.strokeStyle = 'rgba(18,20,26,0.96)'; c.lineWidth = 10; c.stroke();
+      var tgr = c.createLinearGradient(ux, uy, ux + cw, uy + chh);
+      tgr.addColorStop(0, tc[0]); tgr.addColorStop(0.5, tc[1]); tgr.addColorStop(1, tc[2]);
+      certChamfer(c, ux, uy, cw, chh, 26); c.strokeStyle = tgr; c.lineWidth = 5; c.stroke();
+      certChamfer(c, ux + 6, uy + 6, cw - 12, chh - 12, 21); c.strokeStyle = 'rgba(18,20,26,0.9)'; c.lineWidth = 3; c.stroke();
+      certChamfer(c, ux + 10, uy + 10, cw - 20, chh - 20, 18); c.strokeStyle = 'rgba(230,211,163,0.72)'; c.lineWidth = 1.8; c.stroke();
+      var cm = [[ux, uy, 1, 1], [ux + cw, uy, -1, 1], [ux, uy + chh, 1, -1], [ux + cw, uy + chh, -1, -1]];
+      for (var ci = 0; ci < 4; ci++) {
+        c.save(); c.translate(cm[ci][0], cm[ci][1]); c.scale(cm[ci][2], cm[ci][3]);
+        c.strokeStyle = tc[0]; c.lineWidth = 2.2; c.beginPath(); c.moveTo(20, 62); c.lineTo(20, 20); c.lineTo(62, 20); c.stroke();
+        if (un.tier === 'god' || un.tier === 'transcend' || un.tier === 'vision' || un.tier === 'hidden' || un.tier === 'hero') {
+          c.strokeStyle = tc[1]; c.lineWidth = 1.8; c.beginPath(); c.moveTo(30, 52); c.lineTo(30, 30); c.lineTo(52, 30); c.stroke();
+        }
+        c.restore();
+      }
+      c.restore();
+      /* 별 핍 알약 (등급 별 수) */
+      var nStar = tierStarCount(SA.TIERS[un.tier]), ssp = 26, sx0 = ux + cw / 2 - (nStar - 1) * ssp / 2;
+      rrPath(c, sx0 - 26, uy + 16, (nStar - 1) * ssp + 52, 36, 18);
+      c.fillStyle = 'rgba(6,7,11,0.80)'; c.fill(); c.strokeStyle = 'rgba(200,164,92,0.72)'; c.lineWidth = 1.6; c.stroke();
+      for (var si = 0; si < nStar; si++) { certStar(c, sx0 + si * ssp, uy + 34, 10.5, '#140d05'); certStar(c, sx0 + si * ssp, uy + 34, 8.4, '#f3d27a'); certStar(c, sx0 + si * ssp, uy + 34, 3.8, '#fff0bd'); }
+      /* 이름 · 등급 · 기여도 */
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      fitFont(un.name, 40, '800', sans, cw - 36);
+      c.fillStyle = PAPER; c.shadowColor = 'rgba(0,0,0,0.85)'; c.shadowBlur = 8;
+      c.fillText(un.name, ux + cw / 2, uy + chh - 76);
+      c.shadowBlur = 0;
+      c.font = '800 24px ' + sans; c.fillStyle = tc[0];
+      c.fillText(un.tierName + ' · 기여 ' + un.pct + '%', ux + cw / 2, uy + chh - 36);
+      if (un.mvp) {
+        c.save(); c.translate(ux + 56, uy + chh - 152); c.rotate(-0.08);
+        rrPath(c, -42, -21, 84, 42, 9); c.fillStyle = '#a83a32'; c.fill(); c.strokeStyle = GOLD2; c.lineWidth = 2.4; c.stroke();
+        c.fillStyle = PAPER; c.font = '900 22px ' + sans; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('MVP', 0, 1);
+        c.restore();
+      }
+    }
+
+    /* 8) 실적 3칸 — 시간 · 신 강림 · 날짜 */
+    var statsBox = [
+      { k: info.win ? '클리어 시간' : '생존 시간', v: info.timeText },
+      { k: '신 강림', v: info.godCount > 0 ? info.godCount + '기' : (info.badge || '—') },
+      { k: '날짜', v: info.date }
+    ];
+    var sbx0 = 66, sbw = 300, sbgap = 24, sby = 1004, sbh = 104;
+    for (var bi = 0; bi < 3; bi++) {
+      var bx = sbx0 + bi * (sbw + sbgap);
+      rrPath(c, bx, sby, sbw, sbh, 18);
+      c.fillStyle = 'rgba(255,255,255,0.035)'; c.fill();
+      c.strokeStyle = 'rgba(200,164,92,0.42)'; c.lineWidth = 2; c.stroke();
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '800 24px ' + sans; c.fillStyle = 'rgba(230,211,163,0.78)';
+      c.fillText(statsBox[bi].k, bx + sbw / 2, sby + 32);
+      fitFont(statsBox[bi].v, 44, '700', sans, sbw - 36);
+      c.fillStyle = PAPER; c.fillText(statsBox[bi].v, bx + sbw / 2, sby + 72);
+    }
+
+    /* 9) 바닥 — SEOUL AFTER · v38.0 */
+    spText(info.footer, W / 2, 1216, '800 40px ' + mono, GOLD2, 6);
+    c.font = '700 24px ' + sans; c.fillStyle = 'rgba(240,230,207,0.55)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('밤의 서울 — 서울의 밤을 지키는 랜덤 디펜스', W / 2, 1268);
+
+    /* 10) 낙관 '인증' 씰 (우상단) */
+    c.save();
+    c.translate(W - 150, 178); c.rotate(-0.075);
+    rrPath(c, -62, -62, 124, 124, 14);
+    var sg = c.createLinearGradient(-62, -62, 62, 62);
+    sg.addColorStop(0, '#a83a32'); sg.addColorStop(1, '#7a2f2a');
+    c.fillStyle = sg; c.fill();
+    c.strokeStyle = GOLD2; c.lineWidth = 4; c.stroke();
+    rrPath(c, -52, -52, 104, 104, 9); c.strokeStyle = 'rgba(240,230,207,0.55)'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = PAPER; c.font = '900 44px ' + sans; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('인', 0, -24); c.fillText('증', 0, 24);
+    c.restore();
+    return info;
+  }
+  function makeCertCard(opt) {
+    if (typeof document === 'undefined' || !document.createElement) return { ok: false, msg: '이 환경에서는 카드를 만들 수 없습니다.' };
+    var cv2 = document.createElement('canvas');
+    var info = drawCertCardTo(cv2, opt);
+    if (!info) return { ok: false, msg: '카드를 그리지 못했습니다.' };
+    return { ok: true, canvas: cv2, info: info };
+  }
+  function certDataUrl(opt) {
+    var r = makeCertCard(opt);
+    if (!r.ok) return r;
+    try {
+      var url = r.canvas.toDataURL('image/png');
+      r.info.width = r.canvas.width; r.info.height = r.canvas.height;
+      r.url = url; r.len = url.length;
+      return r;
+    } catch (e) {
+      return { ok: false, msg: '이미지를 저장하지 못했습니다.', err: e && e.message ? e.message : String(e) };
+    }
+  }
+  function resetShareCardUi() {
+    if (certBtnTimer) { clearTimeout(certBtnTimer); certBtnTimer = null; }
+    if ($btnShareCard) { $btnShareCard.textContent = '인증 카드 저장'; $btnShareCard.classList.remove('fail'); }
+    if ($shareCardMsg) { $shareCardMsg.textContent = ''; $shareCardMsg.classList.add('hide'); }
+  }
+  function setShareCardUi(btnText, msg, fail) {
+    if ($btnShareCard) { $btnShareCard.textContent = btnText; $btnShareCard.classList.toggle('fail', !!fail); }
+    if ($shareCardMsg) { $shareCardMsg.textContent = msg || ''; $shareCardMsg.classList.toggle('hide', !msg); }
+    if (certBtnTimer) clearTimeout(certBtnTimer);
+    certBtnTimer = setTimeout(function () {
+      certBtnTimer = null;
+      if ($btnShareCard) { $btnShareCard.textContent = '인증 카드 저장'; $btnShareCard.classList.remove('fail'); }
+      if ($shareCardMsg) { $shareCardMsg.textContent = ''; $shareCardMsg.classList.add('hide'); }
+    }, 2600);
+  }
+  function downloadCert(url, info) {
+    try {
+      var a = document.createElement('a');
+      var fname = 'seoul-after-' + (info.win ? 'clear' : 'run') + '-' + info.diff + '-R' + info.round + '.png';
+      a.href = url; a.download = fname; a.rel = 'noopener'; a.style.display = 'none';
+      (document.body || document.documentElement).appendChild(a);
+      a.click();
+      setTimeout(function () { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {} }, 80);
+      certLastMeta = { info: info, urlLen: url.length, fileName: fname, at: Date.now() };
+      return { ok: true, fileName: fname };
+    } catch (e) { return { ok: false, err: e && e.message ? e.message : String(e) }; }
+  }
+  if ($btnShareCard) $btnShareCard.addEventListener('click', function () {
+    Snd.play('click');
+    var r = certDataUrl({});
+    if (!r.ok) r = certDataUrl({ noArt: true });   /* 이미지 캔버스가 오염된 환경 → 초상 없이 안전 재시도 */
+    if (!r.ok) { setShareCardUi('저장 실패 — 다시 눌러 주세요', '인증 카드를 만들지 못했습니다.', true); return; }
+    var dl = downloadCert(r.url, r.info);
+    if (dl.ok) setShareCardUi('✓ 인증 카드 저장됨', '인증 카드를 만들었어요 — 열린 공유·저장 시트에서 저장하세요. (' + r.info.width + '×' + r.info.height + ' PNG)', false);
+    else setShareCardUi('저장 시트를 열지 못했습니다', '카드는 만들었지만 저장 시트를 열지 못했어요 — 다시 눌러 주세요.', true);
+  });
+
   function showResult(kind) {
     var win = kind === 'win';
     var mode = game.mode || 'normal';
@@ -18308,6 +19088,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     if ($btnEndless) $btnEndless.textContent = '∞ 무한 야간전 계속';
     if ($btnAgain) $btnAgain.textContent = mode === 'daily' ? '오늘의 시련 다시 도전' : (mode === 'endless' ? '무한 야간전 다시 도전' : '다시 도전');
     renderResultSummary();   /* v26: 결과 요약 카드 — TOP 3 · MVP · 시간 · 난이도/모드 · 칭호 */
+    resetShareCardUi();      /* v38.0: 인증 카드 저장 버튼·안내 초기화 */
     $overlay.classList.remove('hide');
   }
   function recordClear(diff) {
@@ -19113,7 +19894,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
      · 전투 중에 열면 자동 일시정지(길잡이와 같은 규칙) — 열 때 일시정지가 아니었다면 닫을 때 재개
      · 데이터 관리는 seoulAfter.* 19개 키만 다룬다(허용 키 화이트리스트 · 다른 앱 키는 건드리지 않음)
      ===================================================================== */
-  var GAME_VER = 'v37.1';   /* ★ 버전 표기는 이 한 곳만 고치면 타이틀(#lobbyVer)·설정 바닥글(#setVer)이 함께 바뀐다 */
+  var GAME_VER = 'v38.0';   /* ★ 버전 표기는 이 한 곳만 고치면 타이틀(#lobbyVer)·설정 바닥글(#setVer)이 함께 바뀐다 */
   var $btnSettings = $('btnSettings'), $lobbyVer = $('lobbyVer'), $setVer = $('setVer'), $setBody = $('setBody');
   var $dataStore = $('dataStore'), $dataSummary = $('dataSummary'), $backupCode = $('backupCode');
   var $btnBackupCopy = $('btnBackupCopy'), $btnBackupApply = $('btnBackupApply'), $btnExport = $('btnExport'), $btnImport = $('btnImport');
@@ -20302,6 +21083,20 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     window.__sd.drawGodPremiumFrame = drawGodPremiumFrame; window.__sd.drawGodCornerFret = drawGodCornerFret;
     window.__sd.drawGodSeal = drawGodSeal; window.__sd.godHaloSprite = godHaloSprite; window.__sd.GOD_PREM = GOD_PREM;
     window.__sd.godFrameHtml = godFrameHtml; window.__sd.recipeSoulsUi = recipeSoulsUi;
+    window.__sd.tierFrameHtml = tierFrameHtml; window.__sd.TIER_PREM = TIER_PREM; window.__sd.tierPremOn = tierPremOn;
+    window.__sd.v38State = function () {
+      return { ver: GAME_VER,
+        amuletWaveList: SA.amuletWavesFor(game), amulets: (game.amulets || []).slice(),
+        pendingAmulet: game.pendingAmulet ? { wave: game.pendingAmulet.wave, cards: (game.pendingAmulet.cards || []).slice() } : null,
+        amulEffects: SA.amulEffects(game), amuletIds: SA.AMULET_IDS.slice(), amuletCount: SA.AMULET_IDS.length,
+        tierPrem: { on: TIER_PREM.on, legendOn: !!(TIER_PREM.legend && TIER_PREM.legend.on), transcendOn: !!(TIER_PREM.transcend && TIER_PREM.transcend.on) },
+        premOn: { legend: tierPremOn('legend'), transcend: tierPremOn('transcend'), god: tierPremOn('god') },
+        halos: { legend: !!tierHaloCache.thalo_legend, transcend: !!tierHaloCache.thalo_transcend },
+        cert: certLastMeta ? { info: certLastMeta.info, urlLen: certLastMeta.urlLen, fileName: certLastMeta.fileName } : null,
+        pickOpen: $pickOverlay ? !$pickOverlay.classList.contains('hide') : null, pickCls: $pickOverlay ? $pickOverlay.className : null };
+    };
+    window.__sd.v38Cert = function () { var r = certDataUrl({}); return r.ok ? { ok: true, url: r.url, len: r.len, info: r.info } : r; };
+    window.__sd.v38CertNoArt = function () { var r = certDataUrl({ noArt: true }); return r.ok ? { ok: true, url: r.url, len: r.len, info: r.info } : r; };
   }
   Snd.setVolume(sfxVol / 100);
   Snd.setOn(soundOn);

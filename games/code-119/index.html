@@ -2104,6 +2104,152 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
   .ops-tab{font-size:12px;}
 }
 
+/* ═══════════════════════════════════════════════
+   v6.0 교대 성적표 · 공적 훈장 · 상황요원 계급 특진
+   ═══════════════════════════════════════════════ */
+.rank-chip{margin-top:8px; display:inline-flex; align-items:center; gap:5px; padding:4px 12px; border-radius:99px;
+  font-size:12px; font-weight:700; color:#ffe9c4; background:rgba(20,14,4,.62); border:1px solid rgba(255,190,100,.42);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); white-space:nowrap;}
+.rank-chip .rk-em{font-size:13px;}
+.rank-chip .rk-k{color:#c9d6e6;}
+.rank-chip b{color:#ffd166; font-weight:900;}
+.rank-chip .rk-ct{color:#ffcf8a; font-size:11px; font-weight:800; background:rgba(60,40,10,.72); border-radius:99px; padding:1px 7px;}
+.title-row3 .btn{padding:0 8px; font-size:12.5px;}
+
+.crew-medals-btn{width:100%; margin-top:4px;}
+
+/* ── 훈장함 모달 ── */
+.med-bg{position:absolute; inset:0; z-index:34; display:flex; align-items:center; justify-content:center; padding:14px;
+  background:rgba(3,7,12,.78); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);}
+.med-bg[hidden]{display:none;}
+.med-card{width:100%; max-width:460px; max-height:92%; display:flex; flex-direction:column; overflow:hidden;
+  padding:12px 12px calc(12px + env(safe-area-inset-bottom)); border-radius:16px; border:1px solid rgba(255,200,110,.5);
+  background:linear-gradient(180deg,#131d2c,#0a1320); box-shadow:0 12px 44px rgba(0,0,0,.6), 0 0 0 3px rgba(255,190,90,.08);}
+.med-head{display:flex; align-items:center; gap:7px; margin-bottom:8px; flex:none;}
+.med-badge{flex:none; font-size:11.5px; font-weight:900; color:#2a1604; background:#ffc36a; border-radius:5px; padding:2px 6px; white-space:nowrap;}
+.med-head b{flex:1; min-width:0; font-size:14px; font-weight:800; color:#fff; line-height:1.3; word-break:keep-all;}
+.med-head .hud-btn{flex:none;}
+.med-body{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;}
+.msheet{display:flex; flex-direction:column; gap:7px;}
+.mrank{display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:13px; border:1px solid rgba(124,164,204,.34);
+  background:linear-gradient(180deg, rgba(20,38,58,.92), rgba(10,20,34,.92));}
+.mrank-em{flex:none; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px;
+  background:radial-gradient(circle at 35% 28%, #4a6482, #23384f 62%, #12202f); border:1px solid rgba(160,200,240,.45);}
+.mrank-t{flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.25;}
+.mrank-t span{font-size:11px; font-weight:700; color:#9fb6cd;}
+.mrank-t b{font-size:20px; font-weight:900; color:#ffe08a;}
+.mrank-t em{font-style:normal; font-size:11px; font-weight:700; color:#b9cde2;}
+.mrank-ct{flex:none; text-align:right; line-height:1.1;}
+.mrank-ct b{display:block; font-family:var(--mono); font-size:24px; font-weight:700; color:#ffd166;}
+.mrank-ct span{font-size:10.5px; font-weight:700; color:#9fb6cd;}
+.mrank.rk-1{border-color:rgba(110,190,255,.55);}
+.mrank.rk-2{border-color:rgba(90,220,150,.55);}
+.mrank.rk-3{border-color:rgba(255,190,90,.65);}
+.mrank.rk-4{border-color:rgba(255,210,110,.85); box-shadow:0 0 0 2px rgba(255,190,80,.14), 0 0 22px rgba(255,180,70,.22);}
+.mrank-ladder{display:flex; align-items:center; justify-content:center; gap:4px; flex-wrap:wrap; font-size:11px; font-weight:800;}
+.mrank-ladder .mrl{padding:2px 7px; border-radius:99px; color:#7f93a9; background:rgba(16,28,44,.82); border:1px solid rgba(124,164,204,.22);}
+.mrank-ladder .mrl.past{color:#b9cde2; border-color:rgba(140,190,240,.4);}
+.mrank-ladder .mrl.now{color:#2a1604; background:linear-gradient(180deg,#ffe08a,#ffb347); border-color:rgba(255,230,170,.8);}
+.mrank-ladder i{font-style:normal; color:#587089; font-weight:800;}
+.mrank-next{padding:7px 9px; border-radius:10px; background:rgba(14,26,42,.86); border:1px solid rgba(124,164,204,.24); line-height:1.35;}
+.mrank-next b{display:block; font-size:12px; font-weight:900; color:#ffe1a8;}
+.mrank-next span{display:block; font-size:11.5px; font-weight:600; color:#a9c0d6; word-break:keep-all;}
+.mrank-next.max b{color:#8eeab8;}
+.medal-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;}
+.medal-card{position:relative; display:flex; align-items:center; gap:7px; min-width:0; padding:7px 8px; border-radius:12px;
+  background:rgba(12,24,40,.88); border:1px solid rgba(124,164,204,.22);}
+.medal-card.on{border-color:rgba(255,200,110,.46); background:linear-gradient(180deg, rgba(38,30,12,.82), rgba(12,22,36,.9));}
+.medal-card.locked .md-medal{filter:grayscale(.85) brightness(.62);}
+.medal-card.locked .md-t b{color:#9fb6cd;}
+.md-medal{flex:none; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px;
+  background:radial-gradient(circle at 35% 28%, #fff0c0, #ffb347 58%, #8a5410); box-shadow:0 0 0 2px rgba(255,238,190,.55);}
+.md-medal.t-silver{background:radial-gradient(circle at 35% 28%, #f2f8ff, #a9c8e8 58%, #4f6b8c);}
+.md-medal.t-bronze{background:radial-gradient(circle at 35% 28%, #ffd8b4, #d98a52 58%, #6e3a12);}
+.md-medal i{font-style:normal;}
+.md-t{flex:1; min-width:0;}
+.md-t b{display:block; font-size:12px; font-weight:900; color:#fff; line-height:1.25; word-break:keep-all;}
+.md-t span{display:block; font-size:10.5px; font-weight:600; color:#9fb6cd; line-height:1.3; word-break:keep-all;}
+.md-ct{flex:none; font-style:normal; font-size:10.5px; font-weight:900; color:#ffd166; white-space:nowrap;}
+.medal-card.locked .md-ct{color:#6c8098;}
+.medal-note{font-size:11px; font-weight:600; color:#8fa4bb; line-height:1.45; word-break:keep-all; margin:0;}
+
+/* ── 공적 훈장 수여 연출 ── */
+.mrv-bg{position:absolute; inset:0; z-index:46; display:flex; align-items:center; justify-content:center; padding:18px;
+  background:rgba(2,6,12,.82); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);}
+.mrv-bg[hidden]{display:none;}
+.mrv-card{position:relative; width:100%; max-width:400px; max-height:88%; overflow-y:auto; overflow-x:hidden; padding:22px 18px calc(16px + env(safe-area-inset-bottom));
+  border-radius:20px; text-align:center; border:1px solid rgba(255,205,110,.72);
+  background:radial-gradient(ellipse at 50% 0%, rgba(255,180,70,.24), rgba(10,18,30,.98) 62%);
+  box-shadow:0 18px 60px rgba(0,0,0,.72), 0 0 0 3px rgba(255,190,90,.12), 0 0 40px rgba(255,170,60,.22);
+  animation:mrvIn .32s ease-out;}
+@keyframes mrvIn{from{opacity:0; transform:translateY(14px) scale(.96);} to{opacity:1; transform:none;}}
+.mrv-rays{position:absolute; left:50%; top:-150px; width:440px; height:440px; transform:translateX(-50%); pointer-events:none; border-radius:50%; opacity:.55;
+  background:repeating-conic-gradient(from 0deg, rgba(255,205,120,.30) 0deg 10deg, rgba(255,205,120,0) 10deg 24deg);
+  -webkit-mask-image:radial-gradient(circle, #000 0%, rgba(0,0,0,.5) 42%, transparent 68%); mask-image:radial-gradient(circle, #000 0%, rgba(0,0,0,.5) 42%, transparent 68%);}
+.mrv-kicker{position:relative; display:inline-block; font-size:11.5px; font-weight:900; letter-spacing:.08em; color:#2a1604;
+  background:linear-gradient(180deg,#ffe08a,#ffb347); padding:4px 11px; border-radius:99px;}
+.mrv-title{position:relative; display:block; margin:9px 0 12px; font-size:20px; font-weight:900; color:#fff3d6; letter-spacing:-.01em; word-break:keep-all;}
+.mrv-list{position:relative; display:flex; flex-direction:column; gap:7px;}
+.mrv-item{display:flex; align-items:center; gap:9px; text-align:left; padding:8px 9px; border-radius:12px;
+  background:rgba(14,27,44,.9); border:1px solid rgba(255,205,110,.34);}
+.mrv-medal{flex:none; width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px;
+  background:radial-gradient(circle at 35% 28%, #fff0c0, #ffb347 58%, #8a5410); box-shadow:0 0 0 2px rgba(255,238,190,.65), 0 2px 10px rgba(0,0,0,.4);}
+.mrv-item.t-silver .mrv-medal{background:radial-gradient(circle at 35% 28%, #f2f8ff, #a9c8e8 58%, #4f6b8c); box-shadow:0 0 0 2px rgba(235,245,255,.6), 0 2px 10px rgba(0,0,0,.4);}
+.mrv-item.t-bronze .mrv-medal{background:radial-gradient(circle at 35% 28%, #ffd8b4, #d98a52 58%, #6e3a12); box-shadow:0 0 0 2px rgba(255,220,190,.55), 0 2px 10px rgba(0,0,0,.4);}
+.mrv-it{flex:1; min-width:0;}
+.mrv-it b{display:block; font-size:13.5px; font-weight:900; color:#fff;}
+.mrv-it span{display:block; font-size:11.5px; font-weight:600; color:#b9cde2; line-height:1.35; word-break:keep-all;}
+.mrv-new{flex:none; font-style:normal; font-size:10px; font-weight:900; color:#2a1604; background:#ffd166; border-radius:4px; padding:1px 4px;}
+.mrv-promo{position:relative; margin-top:9px; padding:8px 10px; border-radius:11px; background:rgba(60,40,10,.82); border:1px solid rgba(255,200,110,.6);
+  display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;}
+.mrv-promo[hidden]{display:none;}
+.mrv-promo span{font-size:11.5px; font-weight:900; color:#2a1604; background:#ffd166; border-radius:5px; padding:2px 6px;}
+.mrv-promo b{font-size:13.5px; font-weight:900; color:#ffe6b4;}
+.mrv-ok{position:relative; margin-top:12px; width:100%;}
+
+/* ── 교대 결산 — 공적 훈장 · 성적표 저장 ── */
+.settle-medal{margin:0 0 10px; padding:9px 10px; border-radius:12px; border:1px solid rgba(255,200,110,.42);
+  background:linear-gradient(180deg, rgba(44,30,10,.72), rgba(16,22,34,.86));}
+.sm-top{display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:6px;}
+.sm-top b{font-size:13px; font-weight:900; color:#ffe1a8;}
+.sm-top span{font-size:11.5px; font-weight:700; color:#b9cde2;}
+.sm-list{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px;}
+.sm-chip{display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:800; color:#fff5dd; padding:4px 8px 4px 6px; border-radius:99px;
+  background:rgba(52,36,10,.85); border:1px solid rgba(255,200,110,.55);}
+.sm-chip i{font-style:normal; font-size:14px;}
+.sm-chip.t-silver{color:#eef6ff; border-color:rgba(170,205,240,.55); background:rgba(20,38,58,.85);}
+.sm-chip.t-bronze{color:#ffe1c8; border-color:rgba(225,150,100,.55); background:rgba(46,28,14,.85);}
+.sm-none{font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:7px; line-height:1.4; word-break:keep-all;}
+.sm-promo{font-size:12px; font-weight:900; color:#ffe08a; margin-bottom:7px; text-align:center; padding:5px 8px; border-radius:8px;
+  background:rgba(70,46,10,.78); border:1px solid rgba(255,205,110,.5);}
+.sm-actions{display:flex; gap:6px; margin-bottom:5px;}
+.sm-actions .btn{flex:1; min-width:0; padding:0 8px; font-size:13px; min-height:44px;}
+.sm-note{font-size:11px; font-weight:600; color:var(--muted); line-height:1.35; word-break:keep-all;}
+.sm-note.ok{color:#8eeab8;}
+.sm-note.bad{color:#ff9d9d;}
+
+@media (max-width: 520px){
+  .medal-grid{grid-template-columns:1fr;}
+}
+@media (orientation: landscape) and (max-height: 460px){
+  .rank-chip{margin-top:5px; padding:2px 10px; font-size:11px; gap:4px;}
+  .rank-chip .rk-em{font-size:11.5px;}
+  .rank-chip .rk-ct{font-size:10px; padding:0 6px;}
+  .title-row3 .btn{font-size:12px; padding:0 6px;}
+  .med-card{padding:9px 10px; max-height:94%;}
+  .med-head{margin-bottom:6px;}
+  .mrank{padding:6px 8px;}
+  .medal-note{display:none;}
+  .mrv-card{padding:14px 14px 10px; max-width:440px;}
+  .mrv-title{margin:5px 0 8px; font-size:17px;}
+  .mrv-list{flex-direction:row; flex-wrap:wrap; justify-content:center;}
+  .mrv-item{flex:1 1 170px; padding:6px 7px;}
+  .mrv-medal{width:34px; height:34px; font-size:16px;}
+  .mrv-it b{font-size:12px;}
+  .mrv-it span{font-size:10.5px;}
+  .mrv-ok{margin-top:8px;}
+}
+
 </style>
 
 <link rel="manifest" href="manifest.webmanifest">
@@ -2132,17 +2278,19 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
       <h1>코드 119 : 골든타임</h1>
       <p class="title-sub">119종합상황실 · 무전 &amp; 출동 지휘</p>
       <div id="bestChip" class="best-chip"></div>
+      <div id="titleRank" class="rank-chip" aria-label="상황요원 계급"></div>
       <div class="title-btns">
         <button class="btn primary big" id="btnStart" data-act="start">게임 시작</button>
-        <div class="title-row">
+        <div class="title-row title-row3">
           <button class="btn ghost" id="btnTitleCrew" data-act="sheet-crew">대원 명부</button>
+          <button class="btn ghost" id="btnTitleMedals" data-act="medals-open">훈장함</button>
           <button class="btn ghost" id="btnTitleRules" data-act="sheet-rules">규칙 · 용어</button>
         </div>
       </div>
     </div>
     <div class="title-base">
       <p class="title-foot">실제 119 용어·대응단계 고증 · 무전 음성 100% 한글 자막 병기</p>
-      <div class="title-metarow"><span class="title-credit" id="titleCredit">제작 · 지묘 (@gmyo)</span><span class="title-ver" id="titleVer" aria-label="게임 버전">v5.0</span></div>
+      <div class="title-metarow"><span class="title-credit" id="titleCredit">제작 · 지묘 (@gmyo)</span><span class="title-ver" id="titleVer" aria-label="게임 버전">v6.0</span></div>
     </div>
   </section>
 
@@ -2272,6 +2420,27 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
     </div>
   </div>
 
+  <!-- ═══════════ v6.0 훈장함 — 공적 훈장 10종 · 상황요원 계급 특진 ═══════════ -->
+  <div id="medalModal" class="med-bg" hidden>
+    <div class="med-card" role="dialog" aria-modal="true" aria-labelledby="medTitle">
+      <div class="med-head"><span class="med-badge">🏅 훈장함</span><b id="medTitle">공적 훈장 · 상황요원 계급</b>
+        <button class="hud-btn" data-act="medals-close" id="medClose" aria-label="훈장함 닫기">✕</button></div>
+      <div class="med-body" id="medalBody"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ v6.0 공적 훈장 수여 연출 — 교대 종료 1컷 카드 ═══════════ -->
+  <div id="medalReveal" class="mrv-bg" hidden>
+    <div class="mrv-card" role="dialog" aria-modal="true" aria-labelledby="mrvTitle">
+      <div class="mrv-rays" aria-hidden="true"></div>
+      <span class="mrv-kicker">🏅 공적 훈장 수여</span>
+      <b id="mrvTitle" class="mrv-title">공적을 인정합니다</b>
+      <div class="mrv-list" id="mrvList"></div>
+      <div class="mrv-promo" id="mrvPromo" hidden></div>
+      <button class="btn primary mrv-ok" id="mrvOk" type="button" data-act="medal-reveal-close">확인</button>
+    </div>
+  </div>
+
   <!-- ═══════════ v3.2 설정(옵션) — 소리 · 데이터 관리 ═══════════ -->
   <div id="setModal" class="set-bg" hidden>
     <div class="set-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -2315,7 +2484,7 @@ html[data-form="fold-cover"][data-orient="landscape"] #mapLegend{font-size:11px;
           <div id="setData" class="set-data"></div>
         </section>
         <p class="set-credit" id="setCredit">지도 데이터 © OpenStreetMap contributors (ODbL 1.0) · 실측 서울 GIS 스냅샷 2027-01-01<br>제작 · 지묘 (@gmyo)</p>
-        <p class="set-ver" id="setVer">코드 119 : 골든타임 v5.0</p>
+        <p class="set-ver" id="setVer">코드 119 : 골든타임 v6.0</p>
       </div>
     </div>
   </div>
@@ -5080,6 +5249,132 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       summary: '총 ' + total + '건 중 ' + handled + '건 처리 · 구조 ' + (f.saved || 0) + '명 · 피해 ' + (f.casualties || 0) + '명' };
   }
 
+  /* ============================================================
+     v6.0 공적 훈장 & 상황요원 계급 특진
+     · MEDALS — 교대 종료 시 실제 플레이 기록(evaluateMedals)으로 판정하는 공적 훈장 10종
+     · MEDAL_RANKS — 누적 훈장 수 + 최고 등급에 따른 상황요원 계급 5단계(소방사→소방경)
+     ============================================================ */
+  var MEDALS = [
+    { id: 'perfect', name: '무결점 지휘', icon: '🛡️', short: '무결', tier: 'gold',
+      desc: '출동 4건↑ 전부 성공 · 인명 피해 0 · 미처리·오판 0' },
+    { id: 'sharp', name: '칼같은 판별', icon: '🔍', short: '판별', tier: 'silver',
+      desc: '오인·장난 신고 2건↑ 차단' },
+    { id: 'spread', name: '확산 저지선', icon: '🧱', short: '저지', tier: 'gold',
+      desc: '확산 재난을 2단계 격상 전에 진압' },
+    { id: 'prepos', name: '선제 배치의 귀재', icon: '📍', short: '배치', tier: 'silver',
+      desc: '전진배치 출동으로 ETA 8초↑ 단축' },
+    { id: 'cpr', name: '골든타임 수호자', icon: '💓', short: '소생', tier: 'gold',
+      desc: '영상의료지도 가슴압박 S등급 달성' },
+    { id: 'agency', name: '유관 공조', icon: '🤝', short: '공조', tier: 'silver',
+      desc: '112·한전·도시가스 공동대응으로 성공' },
+    { id: 'snow', name: '철벽 설원', icon: '❄️', short: '설원', tier: 'gold',
+      desc: '한파·폭우 교대에서 S등급' },
+    { id: 'elite', name: '정예 총출동', icon: '🚒', short: '총출', tier: 'silver',
+      desc: '정예 10인 중 6인↑ 투입' },
+    { id: 'media', name: '다매체 감식관', icon: '📎', short: '감식', tier: 'bronze',
+      desc: '다매체·CCTV 단서 3건↑ 확인' },
+    { id: 'radio', name: '무전 해결사', icon: '📻', short: '무전', tier: 'bronze',
+      desc: '현장 돌발 무전 대성공 2건↑' }
+  ];
+  var MEDAL_BY_ID = {};
+  MEDALS.forEach(function (m) { MEDAL_BY_ID[m.id] = m; });
+  var MEDAL_RANKS = [
+    { id: 'sasa', name: '소방사', note: '임용 — 신입 상황요원', need: { medals: 0 } },
+    { id: 'gyo', name: '소방교', note: '훈장 2개 이상', need: { medals: 2 } },
+    { id: 'jang', name: '소방장', note: '훈장 5개 이상 · 최고 등급 B 이상', need: { medals: 5, grade: 'B' } },
+    { id: 'wi', name: '소방위', note: '훈장 8개 이상 · 최고 등급 A 이상', need: { medals: 8, grade: 'A' } },
+    { id: 'gyeong', name: '소방경', note: '훈장 12개 이상 · 최고 등급 S', need: { medals: 12, grade: 'S' } }
+  ];
+  var GRADE_ORDER = ['C', 'B', 'A', 'S'];
+  function gradeIdx(g) { var i = GRADE_ORDER.indexOf(g); return i < 0 ? -1 : i; }
+  function medalRankIdx(state) {
+    var total = (state && state.total) || 0, gi = gradeIdx((state && state.bestGrade) || '');
+    var idx = 0;
+    for (var i = 1; i < MEDAL_RANKS.length; i++) {
+      var need = MEDAL_RANKS[i].need;
+      if (total >= need.medals && (!need.grade || gi >= gradeIdx(need.grade))) idx = i;
+    }
+    return idx;
+  }
+  function newMedalState(best) {
+    return { v: 1, medals: {}, total: 0, shifts: 0, scoreSum: 0,
+      bestGrade: (best && best.grade) || '', bestScore: (best && typeof best.score === 'number') ? best.score : 0,
+      rank: 0, lastAt: 0 };
+  }
+  /* 옛 세이브 호환 — 저장된 훈장 상태가 없거나 일부 필드가 빠져도 안전하게 기본값으로 보정한다 */
+  function normalizeMedalState(o, best) {
+    var s = newMedalState(best);
+    if (!o || typeof o !== 'object') return s;
+    if (o.medals && typeof o.medals === 'object') {
+      MEDALS.forEach(function (m) { var c = o.medals[m.id]; if (typeof c === 'number' && c > 0 && isFinite(c)) s.medals[m.id] = Math.floor(c); });
+    }
+    s.total = 0; Object.keys(s.medals).forEach(function (k) { s.total += s.medals[k]; });
+    s.shifts = (typeof o.shifts === 'number' && o.shifts >= 0 && isFinite(o.shifts)) ? Math.floor(o.shifts) : 0;
+    s.scoreSum = (typeof o.scoreSum === 'number' && o.scoreSum >= 0 && isFinite(o.scoreSum)) ? o.scoreSum : 0;
+    if (typeof o.bestGrade === 'string' && gradeIdx(o.bestGrade) >= 0) s.bestGrade = o.bestGrade;
+    if (typeof o.bestScore === 'number' && o.bestScore >= 0 && isFinite(o.bestScore)) s.bestScore = o.bestScore;
+    if (best && gradeIdx(best.grade) > gradeIdx(s.bestGrade)) { s.bestGrade = best.grade; s.bestScore = Math.max(s.bestScore, best.score || 0); }
+    s.rank = medalRankIdx(s);
+    s.lastAt = (typeof o.lastAt === 'number' && isFinite(o.lastAt)) ? o.lastAt : 0;
+    return s;
+  }
+  /* 이번 교대 기록(rec)으로 훈장 판정 — rec.incidents 각 항목: { spreadDef, spread, success, cprGrade, videoDone, agencyArrived, radioGreat, mediaChecked, team[] } */
+  function evaluateMedals(rec) {
+    var out = [];
+    if (!rec) return out;
+    var incs = rec.incidents || [];
+    var dispatched = rec.dispatched || 0, successes = rec.successes || 0;
+    var failures = Math.max(0, dispatched - successes);
+    /* 1. 무결점 지휘 — 출동 4건 이상 전부 성공 · 인명 피해 0 · 미처리 0 · 판별 오판 0 */
+    if (dispatched >= 4 && failures === 0 && (rec.casualties || 0) === 0 && (rec.missed || 0) === 0 && (rec.judgedWrong || 0) === 0) out.push('perfect');
+    /* 2. 칼같은 판별 — 오인·장난 신고 2건 이상 출동 보류로 차단 */
+    var blocked = 0;
+    (rec.judgeEvents || []).forEach(function (e) { if (e && e.verdict && e.verdict !== 'real' && e.choice && e.choice !== 'real') blocked++; });
+    if (blocked >= 2) out.push('sharp');
+    /* 3. 확산 저지선 — 확산 대상 사건을 격상 전에 성공 진압 */
+    if (incs.some(function (i) { return i && i.spreadDef && !i.spread && i.success; })) out.push('spread');
+    /* 4. 선제 배치의 귀재 — 전진배치 출동으로 ETA 누적 8초 이상 단축 */
+    if ((rec.preposUses || 0) >= 1 && (rec.preposEtaSaved || 0) >= 8) out.push('prepos');
+    /* 5. 골든타임 수호자 — 영상의료지도 가슴압박 S등급 */
+    if (incs.some(function (i) { return i && i.cprGrade === 'S' && i.videoDone; })) out.push('cpr');
+    /* 6. 유관 공조 — 유관기관 도착 후 대응 성공 */
+    if (incs.some(function (i) { return i && i.agencyArrived && i.success; })) out.push('agency');
+    /* 7. 철벽 설원 — 한파·폭우 교대 S등급 */
+    if (rec.grade === 'S' && (rec.conditionId === 'cold' || rec.conditionId === 'flood')) out.push('snow');
+    /* 8. 정예 총출동 — 정예 10인 중 6인 이상 투입 */
+    var seen = {};
+    incs.forEach(function (i) { ((i && i.team) || []).forEach(function (id) { seen[id] = 1; }); });
+    if (Object.keys(seen).length >= 6) out.push('elite');
+    /* 9. 다매체 감식관 — 다매체·CCTV 단서 3건 이상 확인 */
+    var media = incs.filter(function (i) { return i && i.mediaChecked; }).length;
+    if (media >= 3) out.push('media');
+    /* 10. 무전 해결사 — 현장 돌발 무전 대성공 2건 이상 */
+    var great = incs.filter(function (i) { return i && i.radioGreat; }).length;
+    if (great >= 2) out.push('radio');
+    return out;
+  }
+  function awardMedals(state, earnedIds, ctx) {
+    var s = normalizeMedalState(state, null);
+    ctx = ctx || {};
+    var before = medalRankIdx(s);
+    var ids = (earnedIds || []).filter(function (id) { return !!MEDAL_BY_ID[id]; });
+    var firstTime = [];
+    ids.forEach(function (id) {
+      if (!s.medals[id]) firstTime.push(id);
+      s.medals[id] = (s.medals[id] || 0) + 1;
+      s.total++;
+    });
+    s.shifts++;
+    s.scoreSum += Math.max(0, Math.round(ctx.score || 0));
+    var g = ctx.grade || '';
+    if (gradeIdx(g) > gradeIdx(s.bestGrade)) { s.bestGrade = g; s.bestScore = Math.max(0, Math.round(ctx.score || 0)); }
+    else if (g && g === s.bestGrade) s.bestScore = Math.max(s.bestScore, Math.round(ctx.score || 0));
+    var after = medalRankIdx(s);
+    s.rank = after;
+    s.lastAt = ctx.at || Date.now();
+    return { state: s, earned: ids, firstTime: firstTime, rankBefore: before, rankAfter: after, promoted: after > before };
+  }
+
   root.C119CORE = {
     STAT_KEYS: STAT_KEYS, STAT_LABEL: STAT_LABEL, ROSTER: ROSTER, ROSTER_BY_ID: ROSTER_BY_ID, SPECS: SPECS, specOf: specOf,
     PASSIVES: PASSIVES, teamPassiveMod: teamPassiveMod, judgePassiveScore: judgePassiveScore,
@@ -5130,6 +5425,9 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     WATER_COST: WATER_COST, COND_COST: COND_COST, FLEET_TEMPLATE: FLEET_TEMPLATE, fleetHasWater: fleetHasWater,
     createFleetState: createFleetState, fleetVehicle: fleetVehicle, fleetPlan: fleetPlan, fleetDispatch: fleetDispatch,
     fleetRelease: fleetRelease, fleetRefill: fleetRefill, fleetSwapSpare: fleetSwapSpare, fleetTick: fleetTick, fleetSummary: fleetSummary,
+    /* v6.0 */
+    MEDALS: MEDALS, MEDAL_BY_ID: MEDAL_BY_ID, MEDAL_RANKS: MEDAL_RANKS, GRADE_ORDER: GRADE_ORDER,
+    evaluateMedals: evaluateMedals, medalRankIdx: medalRankIdx, newMedalState: newMedalState, normalizeMedalState: normalizeMedalState, awardMedals: awardMedals,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -7697,6 +7995,9 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     tipBar: $('tipBar'), tipIc: $('tipIc'), tipText: $('tipText'),
     /* v5.0 차량 운용 · 전진배치 모달 */
     opsModal: $('opsModal'), opsBody: $('opsBody'), opsClose: $('opsClose'), opsTabFleet: $('opsTabFleet'), opsTabPrepos: $('opsTabPrepos'),
+    /* v6.0 훈장함 · 공적 훈장 수여 연출 */
+    titleRank: $('titleRank'), medalModal: $('medalModal'), medalBody: $('medalBody'), medalClose: $('medClose'),
+    medalReveal: $('medalReveal'), mrvList: $('mrvList'), mrvPromo: $('mrvPromo'), mrvTitle: $('mrvTitle'), mrvOk: $('mrvOk'),
   };
 
   /* ─────────── 대원 이미지 · 상태 라벨 ─────────── */
@@ -7710,8 +8011,9 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
   }
   var SAVE_BEST = 'c119_v1_best', SAVE_GROWTH = 'c119_v1_growth', SAVE_AUTOPAUSE = 'c119_v21_autopause';
   /* v3.2 — 버전·백업 스키마 (버전은 이 상수 한 곳만 고치면 타이틀·설정 창·백업 코드에 함께 반영) */
-  var APP_VER = '5.0', APP_ID = 'c119-golden-time', BACKUP_TAG = 'C119GT1';
+  var APP_VER = '6.0', APP_ID = 'c119-golden-time', BACKUP_TAG = 'C119GT1';
   var SAVE_AUDIO = 'c119_v32_audio';                      /* {bgm:0|1, sfx:0|1, vol:0~100} */
+  var SAVE_MEDALS = 'c119_v6_medals';                     /* v6.0 {v, medals:{id:count}, total, shifts, scoreSum, bestGrade, bestScore, rank, lastAt} — 영구 훈장함 */
   /* v3.4~v3.5 — 첫 체험 튜토리얼 완료 플래그 · 상황 1줄 팁 기록 (백업·초기화 키 SAVE_KEYS 와 분리해 기존 저장 구조를 건드리지 않는다)
      v3.6: 완료 키를 새로 열어(c119_v36_tutorial) 이전 단계를 마쳤던 플레이어도 신고자 내용·질문 동시 노출과 가로 2단에 맞춘 5단계를 한 번은 자동으로 본다 */
   var SAVE_TUT = 'c119_v36_tutorial';                     /* '1' = 완료 또는 건너뜀 — v3.6: 동시 노출·가로 2단에 맞춘 튜토리얼을 한 번은 자동으로 본다 */
@@ -7733,8 +8035,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     cpr: { icon: '🎥', text: '심정지 의심 신고 — 영상의료지도로 가슴압박(110 BPM)을 안내할 수 있어요.' },
     handover: { icon: '📋', text: '교대 인수인계 브리핑 — 다음 교대에 넘길 핵심만 정리했습니다.' }
   };
-  var SAVE_KEYS = [SAVE_BEST, SAVE_GROWTH, SAVE_AUTOPAUSE, SAVE_AUDIO];
-  var KEY_LABEL = {}; KEY_LABEL[SAVE_BEST] = '최고 기록'; KEY_LABEL[SAVE_GROWTH] = '대원 성장'; KEY_LABEL[SAVE_AUTOPAUSE] = '자동 일시정지'; KEY_LABEL[SAVE_AUDIO] = '소리 설정';
+  var SAVE_KEYS = [SAVE_BEST, SAVE_GROWTH, SAVE_AUTOPAUSE, SAVE_AUDIO, 'c119_v6_medals'];
+  var KEY_LABEL = {}; KEY_LABEL[SAVE_BEST] = '최고 기록'; KEY_LABEL[SAVE_GROWTH] = '대원 성장'; KEY_LABEL[SAVE_AUTOPAUSE] = '자동 일시정지'; KEY_LABEL[SAVE_AUDIO] = '소리 설정'; KEY_LABEL['c119_v6_medals'] = '훈장·계급';
   var GRADE_RANK = { S: 4, A: 3, B: 2, C: 1 };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -7812,6 +8114,28 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       out[m.id] = { xp: r.xp || 0, lv: r.lv || 1, bonus: Object.assign({}, r.bonus || {}) };
     });
     try { localStorage.setItem(SAVE_GROWTH, JSON.stringify(out)); } catch (e) {}
+  }
+  /* ─────────── v6.0 훈장함 · 상황요원 계급 (localStorage 영구 보관) ─────────── */
+  function loadMedals() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(SAVE_MEDALS) || 'null'); } catch (e) { o = null; }
+    /* 옛 세이브(훈장 키 없음) 호환 — 기존 최고 기록을 최고 등급 초기값으로 물려준다 */
+    return C.normalizeMedalState(o, loadBest());
+  }
+  function saveMedals(state) {
+    try { localStorage.setItem(SAVE_MEDALS, JSON.stringify(state)); } catch (e) {}
+  }
+  function rankOfState(ms) { return C.MEDAL_RANKS[C.medalRankIdx(ms)]; }
+  function rankProgressText(ms, rk) {
+    if (!rk) return '';
+    var parts = [];
+    var have = ms.total || 0, need = rk.need.medals || 0;
+    if (need > 0) parts.push('훈장 ' + Math.min(have, need) + '/' + need);
+    if (rk.need.grade) {
+      var gi = C.GRADE_ORDER.indexOf(ms.bestGrade || ''), ni = C.GRADE_ORDER.indexOf(rk.need.grade);
+      parts.push('최고 등급 ' + (gi >= ni ? '✓' : ((ms.bestGrade || '-') + ' → ' + rk.need.grade + ' 필요')));
+    }
+    return parts.join(' · ');
   }
 
   /* ─────────── 상태 ─────────── */
@@ -8472,6 +8796,12 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
   }
 
   /* ─────────── 타이틀 ─────────── */
+  function renderTitleRank() {
+    if (!els.titleRank) return;
+    var ms = loadMedals(), rk = rankOfState(ms);
+    els.titleRank.innerHTML = '<span class="rk-em" aria-hidden="true">🏅</span> <span class="rk-k">상황요원</span> <b>' + esc(rk.name) + '</b> <span class="rk-ct">훈장 ' + (ms.total || 0) + '</span>';
+    els.titleRank.setAttribute('aria-label', '상황요원 계급 ' + rk.name + ' · 누적 훈장 ' + (ms.total || 0) + '개');
+  }
   function renderTitle() {
     els.titleBg.style.backgroundImage = 'url("' + (ASSETS.img.title || ASSETS.img.room) + '")';
     var b = loadBest();
@@ -8480,7 +8810,365 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     } else {
       els.bestChip.innerHTML = '아직 교대 기록이 없습니다 — 첫 야간 교대를 시작해 보세요';
     }
+    renderTitleRank();
     syncMuteUI();
+  }
+
+  /* ═══════════ v6.0 공적 훈장함 · 수여 연출 · 교대 성적표 공유 카드 ═══════════ */
+  var KFONT = '"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif';
+  var BFONT = '"Black Han Sans","Pretendard","Noto Sans KR",sans-serif';
+  var MFONT = '"Barlow Condensed","Pretendard","Noto Sans KR",sans-serif';
+  var PORTRAITS = {};
+  function warmPortraits() {
+    C.ROSTER.forEach(function (m) {
+      if (PORTRAITS[m.id]) return;
+      try { var im = new Image(); im.src = ASSETS.img[IMG[m.id]]; PORTRAITS[m.id] = im; } catch (e) {}
+    });
+  }
+  function portraitReady(id) { var im = PORTRAITS[id]; return !!(im && im.complete && im.naturalWidth > 4); }
+
+  function renderMedalModal() {
+    if (!els.medalBody) return;
+    var ms = loadMedals(), idx = C.medalRankIdx(ms), rk = C.MEDAL_RANKS[idx], nx = C.MEDAL_RANKS[idx + 1] || null;
+    var h = '<div class="msheet" id="medalSheet">';
+    h += '<div class="mrank rk-' + idx + '"><div class="mrank-em" aria-hidden="true">🏅</div>' +
+      '<div class="mrank-t"><span>상황요원 계급</span><b id="mrankName">' + esc(rk.name) + '</b><em>' + esc(rk.note) + '</em></div>' +
+      '<div class="mrank-ct"><b>' + (ms.total || 0) + '</b><span>누적 훈장</span></div></div>';
+    h += '<div class="mrank-ladder" aria-label="계급 단계">' + C.MEDAL_RANKS.map(function (r, i) {
+      return '<span class="mrl' + (i === idx ? ' now' : (i < idx ? ' past' : '')) + '">' + esc(r.name) + '</span>';
+    }).join('<i aria-hidden="true">›</i>') + '</div>';
+    if (nx) {
+      h += '<div class="mrank-next" id="mrankNext"><b>다음 특진 · ' + esc(nx.name) + '</b><span>' + esc(nx.note) + ' — ' + esc(rankProgressText(ms, nx)) + '</span></div>';
+    } else {
+      h += '<div class="mrank-next max" id="mrankNext"><b>최고 계급 달성 — 상황요원 소방경</b><span>모든 공적을 인정받았습니다</span></div>';
+    }
+    h += '<div class="medal-grid" id="medalGrid">';
+    C.MEDALS.forEach(function (m) {
+      var c = ms.medals[m.id] || 0;
+      h += '<div class="medal-card ' + (c ? 'on' : 'locked') + '" data-medal="' + m.id + '">' +
+        '<span class="md-medal t-' + m.tier + '"><i>' + m.icon + '</i></span>' +
+        '<div class="md-t"><b>' + esc(m.name) + '</b><span>' + esc(m.desc) + '</span></div>' +
+        '<em class="md-ct">' + (c ? '×' + c : '미획득') + '</em></div>';
+    });
+    h += '</div>';
+    h += '<p class="medal-note">훈장은 교대 종료 시 실제 플레이 기록으로 판정되어 10종 모두 영구 보관됩니다. 누적 훈장 수와 최고 등급이 오르면 상황요원 계급이 특진됩니다.</p>';
+    h += '</div>';
+    els.medalBody.innerHTML = h;
+    els.medalBody.scrollTop = 0;
+  }
+  function openMedals() {
+    renderMedalModal();
+    if (els.medalModal) els.medalModal.hidden = false;
+    G.medalsOpen = true;
+  }
+  function closeMedals() {
+    if (els.medalModal) els.medalModal.hidden = true;
+    G.medalsOpen = false;
+  }
+
+  function openMedalReveal(md) {
+    if (!els.medalReveal || !md) return;
+    var ids = md.ids || [];
+    els.mrvList.innerHTML = ids.map(function (id) {
+      var m = C.MEDAL_BY_ID[id]; if (!m) return '';
+      return '<div class="mrv-item t-' + m.tier + '"><span class="mrv-medal"><i>' + m.icon + '</i></span>' +
+        '<div class="mrv-it"><b>' + esc(m.name) + '</b><span>' + esc(m.desc) + '</span></div>' +
+        (md.firstTime && md.firstTime.indexOf(id) >= 0 ? '<em class="mrv-new">NEW</em>' : '') + '</div>';
+    }).join('');
+    if (md.promoted) {
+      els.mrvPromo.hidden = false;
+      els.mrvPromo.innerHTML = '<span>⬆ 특진</span><b>상황요원 ' + esc(md.rankBeforeName) + ' → ' + esc(md.rankAfterName) + '</b>';
+    } else {
+      els.mrvPromo.hidden = true; els.mrvPromo.innerHTML = '';
+    }
+    els.mrvTitle.textContent = ids.length > 1 ? '공적 ' + ids.length + '종을 인정합니다' : '공적을 인정합니다';
+    els.medalReveal.hidden = false;
+    G.medalRevealOpen = true;
+  }
+  function closeMedalReveal() {
+    if (els.medalReveal) els.medalReveal.hidden = true;
+    G.medalRevealOpen = false;
+  }
+
+  function settleMedalHtml(md) {
+    if (!md) return '';
+    var h = '<div class="settle-medal" id="settleMedal">';
+    h += '<div class="sm-top"><b>🏅 공적 훈장</b><span>상황요원 ' + esc(md.rankName) + ' · 누적 ' + (md.total || 0) + '개</span></div>';
+    if (md.ids && md.ids.length) {
+      h += '<div class="sm-list" id="smList">' + md.ids.map(function (id) {
+        var m = C.MEDAL_BY_ID[id]; if (!m) return '';
+        return '<span class="sm-chip t-' + m.tier + '"><i>' + m.icon + '</i>' + esc(m.name) + '</span>';
+      }).join('') + '</div>';
+    } else {
+      h += '<div class="sm-none" id="smNone">이번 교대에 수여된 훈장은 없습니다 — 다음 교대 공적에 도전하세요</div>';
+    }
+    if (md.promoted) h += '<div class="sm-promo" id="smPromo">⬆ 특진 — 상황요원 ' + esc(md.rankBeforeName) + ' → ' + esc(md.rankAfterName) + '</div>';
+    h += '<div class="sm-actions">' +
+      '<button class="btn primary" id="btnScorecard" data-act="save-scorecard" type="button">성적표 저장</button>' +
+      '<button class="btn ghost" id="btnSettleMedals" data-act="medals-open" type="button">훈장함</button></div>';
+    var saved = G.lastScorecard && G.lastScorecard.ok;
+    var note = saved ? ('✅ 저장됨 — ' + G.lastScorecard.filename + ' (' + G.lastScorecard.w + '×' + G.lastScorecard.h + ')') : '야간 관제 성적표 PNG(1080×1350) — 저장·공유 시트로 열립니다';
+    h += '<div class="sm-note' + (saved ? ' ok' : '') + '" id="scorecardNote" role="status" aria-live="polite">' + esc(note) + '</div>';
+    h += '</div>';
+    return h;
+  }
+
+  /* 이번 교대 기록 → 훈장 판정 입력(evaluateMedals) */
+  function medalRecFromShift(stats) {
+    var incs = G.incidents.map(function (inc) {
+      var agArr = false;
+      if (inc.agencies) for (var k in inc.agencies) if (inc.agencies[k] && inc.agencies[k].state === 'arrived') { agArr = true; break; }
+      return {
+        spreadDef: !!inc.def.spread, spread: !!inc.spread, success: !!(inc.outcome && inc.outcome.success),
+        cprGrade: (inc.cpr && inc.cpr.grade) || null, videoDone: !!inc.videoGuideDone,
+        agencyArrived: agArr, radioGreat: !!(inc.radioResult && inc.radioResult.great),
+        mediaChecked: !!inc.mediaChecked, team: (inc.team || []).slice()
+      };
+    });
+    return {
+      grade: stats.grade, score: stats.score, casualties: G.casualties, dispatched: G.dispatched, successes: G.successes,
+      missed: G.missed, judgedWrong: G.judgedWrong, judgeEvents: (G.judgeEvents || []).slice(),
+      preposUses: G.preposUses || 0, preposEtaSaved: G.preposEtaSaved || 0, conditionId: G.shift.conditionId, incidents: incs
+    };
+  }
+  /* 최고 활약 대원 — 출동 성공· 돌발 무전 대성공·대응단계 가중 점수 */
+  function computeShiftMVP() {
+    var best = null;
+    C.ROSTER.forEach(function (m) {
+      var count = 0, wins = 0, score = 0;
+      G.incidents.forEach(function (inc) {
+        if ((inc.team || []).indexOf(m.id) >= 0) {
+          count++;
+          if (inc.outcome) { if (inc.outcome.success) { wins++; score += (inc.outcome.score || 0) + 30 * inc.level; } else score += 10; }
+          if (inc.radioResult && inc.radioResult.great) score += 20;
+        }
+      });
+      if (count && (!best || score > best.score || (score === best.score && wins > best.wins))) {
+        best = { id: m.id, name: m.name, rank: m.rank, role: m.role, count: count, wins: wins, score: score };
+      }
+    });
+    return best;
+  }
+
+  function rrPath(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function fitFont(ctx, text, weight, family, size, maxW, minSize) {
+    var s = Math.round(size), ms = minSize || 12;
+    while (s > ms) {
+      ctx.font = weight + ' ' + s + 'px ' + family;
+      if (ctx.measureText(text).width <= maxW) break;
+      s -= 1;
+    }
+    ctx.font = weight + ' ' + s + 'px ' + family;
+    return s;
+  }
+  var MEDAL_TIER = {
+    gold: { a: '#ffe9a8', b: '#ffb347', c: '#9a5c12', ink: '#2a1604' },
+    silver: { a: '#eef6ff', b: '#a9c8e8', c: '#4f6b8c', ink: '#101c2c' },
+    bronze: { a: '#ffd0a6', b: '#d98a52', c: '#7a4318', ink: '#2a1404' }
+  };
+  function drawMedalBadge(ctx, cx, cy, r, tier, label) {
+    var t = MEDAL_TIER[tier] || MEDAL_TIER.gold;
+    /* 리본 */
+    ctx.save();
+    ctx.fillStyle = t.c;
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.42, cy - r * 1.52); ctx.lineTo(cx - r * 0.10, cy - r * 1.52); ctx.lineTo(cx + r * 0.16, cy - r * 0.82); ctx.lineTo(cx - r * 0.12, cy - r * 0.82); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = t.b;
+    ctx.beginPath(); ctx.moveTo(cx + r * 0.42, cy - r * 1.52); ctx.lineTo(cx + r * 0.10, cy - r * 1.52); ctx.lineTo(cx - r * 0.16, cy - r * 0.82); ctx.lineTo(cx + r * 0.12, cy - r * 0.82); ctx.closePath(); ctx.fill();
+    /* 메달 원판 */
+    var g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    g.addColorStop(0, t.a); g.addColorStop(0.55, t.b); g.addColorStop(1, t.c);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = Math.max(2, r * 0.07); ctx.strokeStyle = 'rgba(255,246,214,.85)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.82, 0, Math.PI * 2); ctx.lineWidth = Math.max(1.5, r * 0.035); ctx.strokeStyle = 'rgba(40,24,6,.34)'; ctx.stroke();
+    /* 2글자 약어 */
+    ctx.fillStyle = t.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    fitFont(ctx, label, '900', KFONT, Math.round(r * 0.58), r * 1.46, 10);
+    ctx.fillText(label, cx, cy + r * 0.04);
+    ctx.restore();
+  }
+
+  /* 1080×1350 서울소방재난본부 119종합상황실 야간 관제 콘솔 톤 성적표 (순수 Canvas 2D) */
+  function drawScorecard(card) {
+    var W = 1080, H = 1350;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    /* 배경 — 야간 콘솔 그라데이션 + 경광등 글로우 + 격자 */
+    ctx.fillStyle = '#050a12'; ctx.fillRect(0, 0, W, H);
+    var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#081627'); bg.addColorStop(0.5, '#0a1a2c'); bg.addColorStop(1, '#050a12');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var red = ctx.createRadialGradient(60, 90, 10, 60, 90, 640); red.addColorStop(0, 'rgba(255,90,60,.30)'); red.addColorStop(1, 'rgba(255,90,60,0)');
+    ctx.fillStyle = red; ctx.fillRect(0, 0, W, H);
+    var blue = ctx.createRadialGradient(1020, 1240, 10, 1020, 1240, 700); blue.addColorStop(0, 'rgba(70,150,255,.26)'); blue.addColorStop(1, 'rgba(70,150,255,0)');
+    ctx.fillStyle = blue; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(120,170,230,.055)'; ctx.lineWidth = 1;
+    for (var gx = 0; gx <= W; gx += 60) { ctx.beginPath(); ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, H); ctx.stroke(); }
+    for (var gy = 0; gy <= H; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy + 0.5); ctx.lineTo(W, gy + 0.5); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(0,0,0,.09)'; for (var sy = 0; sy < H; sy += 6) ctx.fillRect(0, sy, W, 2);
+    rrPath(ctx, 26, 26, W - 52, H - 52, 30); ctx.strokeStyle = 'rgba(124,190,255,.34)'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    /* 헤더 */
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffd9a1'; ctx.font = '800 27px ' + KFONT; ctx.fillText('서울소방재난본부 119종합상황실', 64, 96);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#9fb4cb'; ctx.font = '700 23px ' + KFONT; ctx.fillText('야간 교대 22:00 – 04:00', 1016, 96);
+    var tg = ctx.createLinearGradient(0, 124, 0, 194); tg.addColorStop(0, '#ffffff'); tg.addColorStop(1, '#ffc36a');
+    ctx.textAlign = 'left'; ctx.font = '400 68px ' + BFONT; ctx.fillStyle = tg; ctx.fillText('야간 교대 성적표', 62, 188);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#9fd4ff'; ctx.font = '700 30px ' + KFONT; ctx.fillText(card.dateText, 1016, 184);
+    ctx.strokeStyle = 'rgba(124,164,204,.30)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(64, 214); ctx.lineTo(1016, 214); ctx.stroke();
+
+    /* 교대 환경 스트립 */
+    rrPath(ctx, 64, 234, 952, 56, 14); ctx.fillStyle = 'rgba(14,28,46,.88)'; ctx.fill(); ctx.strokeStyle = 'rgba(124,170,220,.28)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#8fa8c2'; ctx.font = '700 22px ' + KFONT; ctx.fillText('교대 환경', 88, 270);
+    ctx.fillStyle = '#e7f1ff'; fitFont(ctx, card.envText, '800', KFONT, 26, 760, 16); ctx.fillText(card.envText, 218, 271);
+
+    /* 종합 등급 블록 */
+    var gcol = { S: ['#ffe08a', '#ffb347', 'rgba(255,196,80,.30)'], A: ['#a8f0c8', '#4fcf8e', 'rgba(80,210,140,.26)'],
+      B: ['#9fd4ff', '#4f9cf0', 'rgba(80,160,255,.24)'], C: ['#d3deea', '#8aa0b8', 'rgba(150,170,195,.20)'] }[card.grade] || ['#d3deea', '#8aa0b8', 'rgba(150,170,195,.20)'];
+    rrPath(ctx, 64, 314, 320, 362, 26);
+    var gg = ctx.createLinearGradient(64, 314, 64, 676); gg.addColorStop(0, gcol[2]); gg.addColorStop(1, 'rgba(8,16,28,.94)'); ctx.fillStyle = gg; ctx.fill();
+    ctx.strokeStyle = gcol[1]; ctx.lineWidth = 3; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#b9cde2'; ctx.font = '800 24px ' + KFONT; ctx.fillText('종합 등급', 224, 366);
+    ctx.save(); ctx.textBaseline = 'middle'; ctx.shadowColor = gcol[1]; ctx.shadowBlur = 44; ctx.fillStyle = gcol[0]; ctx.font = '400 226px ' + BFONT; ctx.fillText(card.grade, 224, 504); ctx.restore();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#8fa8c2'; ctx.font = '700 21px ' + KFONT; ctx.fillText('야간 관제 종합 판정', 224, 632);
+
+    /* KPI 2×3 그리드 */
+    var kx = 408, ky = 314, kw = 296, kh = 110, kgap = 16;
+    function cell(x, y, label, val, color) {
+      rrPath(ctx, x, y, kw, kh, 16); ctx.fillStyle = 'rgba(12,26,44,.88)'; ctx.fill(); ctx.strokeStyle = 'rgba(124,164,204,.24)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.textAlign = 'left'; ctx.fillStyle = '#8fa8c2'; ctx.font = '700 20px ' + KFONT; ctx.fillText(label, x + 20, y + 34);
+      ctx.fillStyle = color || '#f1f7ff'; fitFont(ctx, String(val), '900', KFONT, 44, kw - 36, 20); ctx.fillText(String(val), x + 20, y + 88);
+    }
+    cell(kx, ky, '총점', card.score + '점', '#ffd166');
+    cell(kx + kw + kgap, ky, '처리 건수', card.handled + ' / ' + card.total + '건', '#eaf3ff');
+    cell(kx, ky + kh + kgap, '출동 성공률', card.dispatched ? (card.successPct + '% (' + card.successes + '/' + card.dispatched + ')') : '— (출동 0건)', card.dispatched && card.successPct >= 70 ? '#8eeab8' : '#eaf3ff');
+    cell(kx + kw + kgap, ky + kh + kgap, '평균 출동 시간', card.responseText, '#eaf3ff');
+    cell(kx, ky + (kh + kgap) * 2, '골든타임 준수율', card.goldenRate + '%', '#9fd4ff');
+    cell(kx + kw + kgap, ky + (kh + kgap) * 2, '오인·판별 정확도', card.judgedTotal ? (card.judgePct + '% (' + card.judgeExact + '/' + card.judgedTotal + ')') : '— (판별 0건)', card.judgePct != null && card.judgePct >= 80 ? '#8eeab8' : '#eaf3ff');
+
+    /* 구조·피해 요약 스트립 */
+    rrPath(ctx, 64, 694, 952, 56, 14); ctx.fillStyle = 'rgba(10,22,38,.90)'; ctx.fill(); ctx.strokeStyle = 'rgba(124,164,204,.24)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.textAlign = 'left'; ctx.font = '800 24px ' + KFONT;
+    ctx.fillStyle = '#8eeab8'; ctx.fillText('구조 ' + card.saved + '명', 88, 730);
+    ctx.fillStyle = card.casualties > 0 ? '#ff9d9d' : '#c6d6e8'; ctx.fillText('인명 피해 ' + card.casualties + '명', 250, 730);
+    ctx.fillStyle = card.missed > 0 ? '#ffb38a' : '#c6d6e8'; ctx.fillText('미처리 ' + card.missed + '건', 496, 730);
+    ctx.fillStyle = '#c6d6e8'; ctx.fillText('훈장 ' + card.earned.length + '종', 690, 730);
+    ctx.textAlign = 'right'; ctx.fillStyle = card.isBest ? '#ffe08a' : '#9fb4cb'; ctx.font = '800 23px ' + KFONT;
+    ctx.fillText(card.isBest ? '🏆 최고 기록 갱신' : '최고 기록 ' + card.bestGrade + ' · ' + card.bestScore + '점', 1016, 730);
+
+    /* 이번 교대 획득 훈장 */
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffd28a'; ctx.font = '800 30px ' + KFONT; ctx.fillText('이번 교대 공적 훈장', 64, 816);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#9fb4cb'; ctx.font = '700 23px ' + KFONT; ctx.fillText('누적 훈장 ' + card.totalMedals + '개 · 상황요원 ' + card.rankName, 1016, 816);
+    var earned = card.earned || [];
+    if (!earned.length) {
+      rrPath(ctx, 64, 846, 952, 210, 20); ctx.fillStyle = 'rgba(12,24,40,.72)'; ctx.fill(); ctx.strokeStyle = 'rgba(124,164,204,.24)'; ctx.setLineDash([10, 8]); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#8fa8c2'; ctx.font = '700 28px ' + KFONT; ctx.fillText('이번 교대에 수여된 훈장이 없습니다', 540, 940);
+      ctx.fillStyle = '#6f8aa6'; ctx.font = '600 22px ' + KFONT; ctx.fillText('다음 교대에서 공적 훈장에 도전하세요', 540, 986);
+    } else {
+      var n = earned.length, slot = 952 / n; if (slot > 230) slot = 230;
+      var totalW = slot * n, sx0 = 540 - totalW / 2;
+      var rad = Math.min(58, slot / 2 - 10); if (rad < 26) rad = 26;
+      var cy = 846 + rad * 1.5 + 8;
+      earned.forEach(function (id, i) {
+        var m = C.MEDAL_BY_ID[id]; if (!m) return;
+        var cx = sx0 + slot * (i + 0.5);
+        drawMedalBadge(ctx, cx, cy, rad, m.tier, m.short);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#eef6ff';
+        fitFont(ctx, m.name, '800', KFONT, Math.min(25, Math.round(slot / 5.4 + 9)), slot - 6, 12);
+        ctx.fillText(m.name, cx, cy + rad + 42);
+      });
+    }
+
+    /* 상황요원 계급 · 최고 활약 대원 */
+    var by = 1100, bh = 132;
+    rrPath(ctx, 64, by, 452, bh, 18); ctx.fillStyle = 'rgba(12,26,44,.90)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,190,110,.42)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#8fa8c2'; ctx.font = '700 20px ' + KFONT; ctx.fillText('상황요원 계급', 88, by + 36);
+    ctx.fillStyle = '#ffd166'; ctx.font = '900 40px ' + KFONT; ctx.fillText(card.rankName, 88, by + 86);
+    ctx.fillStyle = '#a9c0d6'; ctx.font = '600 20px ' + KFONT; ctx.fillText('누적 훈장 ' + card.totalMedals + '개 · 교대 ' + card.shifts + '회', 88, by + 118);
+    for (var ci = 0; ci <= card.rankIdx; ci++) {
+      var yy = by + 100 - ci * 13;
+      ctx.beginPath(); ctx.moveTo(448, yy + 8); ctx.lineTo(466, yy); ctx.lineTo(484, yy + 8); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+    }
+    rrPath(ctx, 532, by, 484, bh, 18); ctx.fillStyle = 'rgba(12,26,44,.90)'; ctx.fill(); ctx.strokeStyle = 'rgba(124,164,204,.28)'; ctx.lineWidth = 1.5; ctx.stroke();
+    var mvp = card.mvp;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#8fa8c2'; ctx.font = '700 20px ' + KFONT; ctx.fillText('최고 활약 대원', 656, by + 36);
+    if (mvp) {
+      ctx.save(); ctx.beginPath(); ctx.arc(592, by + 68, 44, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+      if (portraitReady(mvp.id)) { var im = PORTRAITS[mvp.id]; ctx.drawImage(im, 592 - 44, by + 68 - 58.5, 88, 117); }
+      else { ctx.fillStyle = '#1c3450'; ctx.fillRect(548, by + 24, 88, 88); ctx.fillStyle = '#7fa3cc'; ctx.beginPath(); ctx.arc(592, by + 54, 16, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(592, by + 104, 30, 24, 0, Math.PI, 0); ctx.fill(); }
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(592, by + 68, 44, 0, Math.PI * 2); ctx.strokeStyle = '#6fb8ff'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.textAlign = 'left'; ctx.fillStyle = '#f1f7ff'; fitFont(ctx, mvp.name + ' ' + mvp.rank, '800', KFONT, 32, 320, 20); ctx.fillText(mvp.name + ' ' + mvp.rank, 656, by + 82);
+      ctx.fillStyle = '#a9c0d6'; ctx.font = '600 21px ' + KFONT; ctx.fillText('출동 ' + mvp.count + '회 · 성공 ' + mvp.wins + '회', 656, by + 116);
+    } else {
+      ctx.fillStyle = '#c6d6e8'; ctx.font = '700 28px ' + KFONT; ctx.fillText('출동 기록 없음', 656, by + 86);
+    }
+
+    /* 푸터 */
+    ctx.strokeStyle = 'rgba(124,164,204,.24)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(64, 1252); ctx.lineTo(1016, 1252); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#9fb4cb'; fitFont(ctx, 'CODE 119 : GOLDEN TIME · v' + card.ver, '700', MFONT, 26, 620, 16); ctx.fillText('CODE 119 : GOLDEN TIME · v' + card.ver, 64, 1296);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#6f8aa6'; ctx.font = '600 20px ' + KFONT; ctx.fillText('119종합상황실 야간 관제 콘솔', 1016, 1296);
+    return cv;
+  }
+
+  function buildScorecardData() {
+    if (!G.settle) return null;
+    var s = G.settle, st = s.stats, ho = s.handover || {};
+    var d = new Date();
+    var ms = loadMedals(), rk = rankOfState(ms);
+    var md = s.medal || { ids: [] };
+    return {
+      dateText: d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()),
+      envText: ((G.shift.condition && G.shift.condition.label) || '') + ' · ' + ((G.shift.season && G.shift.season.name) || '') + ' · ' + ((G.shift.theme && G.shift.theme.label) || ''),
+      grade: st.grade, score: st.score,
+      handled: ho.handled != null ? ho.handled : st.dispatched, total: ho.total != null ? ho.total : G.shift.incidents.length,
+      successes: st.successes, dispatched: st.dispatched, successPct: Math.round(st.successRate * 100),
+      responseText: st.responseAvg ? fmtDuration(st.responseAvg) : '-',
+      goldenRate: ho.goldenRate != null ? ho.goldenRate : 0,
+      judgePct: st.judgedTotal ? Math.round(st.judgeRate * 100) : null, judgeExact: st.judgeExact, judgedTotal: st.judgedTotal,
+      saved: st.saved, casualties: st.casualties, missed: st.missed,
+      isBest: !!s.isBest, bestGrade: (s.best && s.best.grade) || st.grade, bestScore: (s.best && s.best.score) || st.score,
+      earned: (md.ids || []).slice(), totalMedals: ms.total || 0, shifts: ms.shifts || 0, rankName: rk.name, rankIdx: C.medalRankIdx(ms),
+      mvp: computeShiftMVP(), ver: APP_VER
+    };
+  }
+  function dataUrlToBlob(dataUrl) {
+    var parts = dataUrl.split(','), mime = (parts[0].match(/:(.*?);/) || [null, 'image/png'])[1];
+    var bin = atob(parts[1]), n = bin.length, u8 = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+  function saveScorecard() {
+    var note = $('scorecardNote');
+    try {
+      if (!G.settle) return { ok: false, err: 'no-settle' };
+      var card = buildScorecardData();
+      var cv = drawScorecard(card);
+      var dataUrl = cv.toDataURL('image/png');
+      var blob = dataUrlToBlob(dataUrl);
+      var d = new Date();
+      var filename = 'code119-scorecard-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.png';
+      var url = URL.createObjectURL(blob);
+      var a = $('scorecardDl');
+      if (!a) { a = document.createElement('a'); a.id = 'scorecardDl'; a.hidden = true; a.setAttribute('aria-hidden', 'true'); document.body.appendChild(a); }
+      a.href = url; a.download = filename;
+      a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 8000);
+      G.lastScorecard = { ok: true, w: cv.width, h: cv.height, bytes: blob.size, pngLen: dataUrl.length, filename: filename, at: Date.now(), grade: card.grade, earned: card.earned.slice(), mvp: card.mvp ? card.mvp.name : null, dataUrl: dataUrl };
+      if (note) { note.className = 'sm-note ok'; note.textContent = '✅ 저장됨 — ' + filename + ' (' + cv.width + '×' + cv.height + ')'; }
+      toast('💾 성적표 저장 — ' + filename);
+      return { ok: true, w: cv.width, h: cv.height, bytes: blob.size, filename: filename };
+    } catch (e) {
+      if (note) { note.className = 'sm-note bad'; note.textContent = '저장을 지원하지 않는 환경입니다 — 화면 캡처를 이용해 주세요'; }
+      G.lastScorecard = { ok: false, err: String((e && e.message) || e) };
+      return G.lastScorecard;
+    }
   }
 
   /* ─────────── 상태 스트립 ─────────── */
@@ -9372,6 +10060,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     G.judgedCorrect = 0; G.judgedWrong = 0; G.prankHeld = 0; G.prankTotal = 0; G.missed = 0;
     G.judgeExact = 0; G.judgeWrong = 0; G.agencyPool = C.AGENCY_POOL; G.judgeEvents = [];
     G.logs = []; G.logOpen = null; G.lastResult = null; G.settle = null; G.nextOutcomeOverride = null;
+    G.lastScorecard = null; G.medalsOpen = false; closeMedalReveal(); closeMedals();
     G.tiltUntil = 0; G.tiltActive = false; G.viewKey = '';
     /* v5.0 계절·기상 조건·테마 · 차량 운용 · 전진배치 · 확산 기록 */
     G.fleet = C.createFleetState(); G.prepos = []; G.preposSeq = 0; G.opsOpen = false; G.opsTab = 'fleet';
@@ -10436,8 +11125,22 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     });
     G.settle.handover.radioWrong = radioWrong; G.settle.handover.radioGreat = radioGreat;
     G.settle.handover.videoDone = videoDone; G.settle.handover.mediaDone = mediaDone;
+    /* v6.0 공적 훈장 판정 · 누적 저장 · 상황요원 계급 특진 */
+    var medalRec = medalRecFromShift(stats);
+    var earnedIds = C.evaluateMedals(medalRec);
+    var prevMedals = loadMedals();
+    var awarded = C.awardMedals(prevMedals, earnedIds, { score: stats.score, grade: stats.grade, at: Date.now() });
+    saveMedals(awarded.state);
+    var awardedMd = {
+      ids: awarded.earned.slice(), firstTime: awarded.firstTime.slice(), promoted: awarded.promoted,
+      rankBeforeName: C.MEDAL_RANKS[awarded.rankBefore].name, rankAfterName: C.MEDAL_RANKS[awarded.rankAfter].name,
+      rankName: C.MEDAL_RANKS[awarded.rankAfter].name, total: awarded.state.total
+    };
+    G.settle.medal = awardedMd;
+    G.lastScorecard = null;
     playSfx('done');
     openSettleSheet();
+    if (awardedMd.ids.length || awardedMd.promoted) openMedalReveal(awardedMd);
     tipShow('handover');   /* v3.4 — 인수인계 브리핑이 처음 뜰 때 1줄 팁 */
   }
 
@@ -10457,6 +11160,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       cell('오인·장난 판별 정확도', judgePct, '% · 정확 ' + st.judgeExact + '/' + st.judgedTotal, judgePct >= 80 ? 'ok' : (judgePct < 60 ? 'bad' : '')) +
       '</div>';
     h += '<div class="best-line' + (s.isBest ? ' new' : '') + '">' + (s.isBest ? '🏆 최고 기록 갱신! — ' + st.grade + '등급 · ' + st.score + '점' : '최고 기록: ' + (s.best ? esc(s.best.grade) + '등급 · ' + s.best.score + '점 · 구조 ' + s.best.saved + '명' : '-')) + '</div>';
+    if (s.medal) h += settleMedalHtml(s.medal);
     if (s.handover) h += handoverHtml(s.handover);
 
     h += '<div class="growth-sec"><div class="sec-title">대원 경험치 &amp; 능력치 강화 <span class="hint">1회 · 영구 저장</span></div>';
@@ -10498,6 +11202,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
 
   function toTitle() {
     closeSheet();
+    closeMedals(); closeMedalReveal();
     vgReset();
     updateRadioAlert();
     tutReset();   /* v3.4 — 타이틀로 돌아가면 튜토리얼 레이어 정리 */
@@ -10545,6 +11250,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       if (ps) h += '<div class="crew-pass">⭐ 특전 — <b>' + esc(ps.name) + '</b> · ' + esc(ps.desc) + '</div>';
       h += '</div></div>';
     });
+    h += '<button class="btn ghost crew-medals-btn" id="crewMedalsBtn" data-act="medals-open" type="button">🏅 훈장함 · 상황요원 계급 보기</button>';
     openSheet('대원 명부 — 정예 10인', h, false);
   }
 
@@ -10562,6 +11268,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
     h += '<div class="rules-sec"><h3>🚨 대응단계 (선택 판단)</h3><table><tr><th>1차 출동</th><td>관할·인접 119안전센터 · 일상·소규모 (차량 1~5대)</td></tr><tr><th>대응 1단계</th><td>관할 소방서 전 소방력 (+인근 4개서 이하)</td></tr><tr><th>대응 2단계</th><td>인근 5~9개 소방서 · 긴급구조통제단 전면 가동 (예비출동대 1 소모)</td></tr></table><p>사건 규모보다 높게 발령하면 <b>과잉 대응</b>(점수 패널티), 낮게 발령하면 <b>대응 부족·지연</b>(성공률·인명 피해 악화)입니다. 큰 사건은 <b>선제 하향식 대응 2단계</b>가 정답입니다.</p></div>';
     h += '<div class="rules-sec"><h3>📞 한국 119 용어</h3><ul><li><b>119종합상황실</b> · <b>서울소방재난본부</b> — 신고 접수와 출동 지휘를 총괄</li><li><b>상황담당관 · 상황요원 · 구급상황요원</b> — 접수·지령·전화 CPR 지도</li><li><b>선착대장</b> — 가장 먼저 현장에 도착한 대장</li><li><b>긴급구조통제단</b> — 대응 2단계 이상 시 가동되는 현장 통제 조직</li><li><b>예비출동대</b> — 대형 재난 대비 공백 방지 대기 소방력</li></ul></div>';
     h += '<div class="rules-sec"><h3>🚒 출동 차량</h3><p><b>펌프차 · 물탱크차 · 고가사다리차 · 구조공작차 · 화학차 · 구급차 · 지휘차 · 112 순찰차(공동대응)</b></p></div>';
+    h += '<div class="rules-sec"><h3>🏅 공적 훈장 &amp; 상황요원 계급</h3><p>교대 종료 시 플레이 기록으로 <b>공적 훈장 10종</b>을 판정합니다 — 무결점 지휘 · 칼같은 판별 · 확산 저지선 · 선제 배치의 귀재 · 골든타임 수호자 · 유관 공조 · 철벽 설원 · 정예 총출동 · 다매체 감식관 · 무전 해결사. 훈장은 <b>훈장함</b>에 영구 보관되고, 누적 훈장 수와 최고 등급이 오르면 상황요원 계급이 <b>소방사 → 소방교 → 소방장 → 소방위 → 소방경</b>으로 특진합니다. 교대 결산에서는 <b>성적표 저장</b>으로 야간 관제 성적표 PNG(1080×1350)를 저장할 수 있습니다.</p></div>';
     openSheet('규칙 · 용어', h, false);
   }
 
@@ -10716,6 +11423,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       return true;
     }
     if (k === SAVE_AUDIO) return o.vol === undefined || (typeof o.vol === 'number' && o.vol >= 0 && o.vol <= 100);
+    if (k === SAVE_MEDALS) return o.medals && typeof o.medals === 'object' && typeof o.total === 'number' && isFinite(o.total) && o.total >= 0;
     return false;
   }
   function validatePayload(obj) {
@@ -11902,6 +12610,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       if (ev.target === els.sheet) closeSheet();
       if (ev.target === els.setModal) closeSettings();
       if (ev.target === els.opsModal) closeOps();
+      if (ev.target === els.medalModal) closeMedals();
+      if (ev.target === els.medalReveal) closeMedalReveal();
       return;
     }
     var act = t.getAttribute('data-act');
@@ -11981,6 +12691,11 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       case 'agency': requestAgency(t.getAttribute('data-id')); break;   /* v4.1 유관기관 공동대응 */
       /* v5.0 차량 운용 · 전진배치 */
       case 'ops-open': openOps(t.getAttribute('data-tab') || null); break;
+      /* v6.0 훈장함 · 성적표 저장 */
+      case 'medals-open': openMedals(); break;
+      case 'medals-close': closeMedals(); break;
+      case 'medal-reveal-close': closeMedalReveal(); break;
+      case 'save-scorecard': saveScorecard(); break;
       case 'ops-close': closeOps(); break;
       case 'ops-tab': G.opsTab = t.getAttribute('data-tab') === 'prepos' ? 'prepos' : 'fleet'; renderOpsModal(); break;
       case 'prepos-go': startPrepos(t.getAttribute('data-site'), t.getAttribute('data-kind')); break;
@@ -12013,6 +12728,8 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') {
+      if (els.medalReveal && !els.medalReveal.hidden) { closeMedalReveal(); return; }
+      if (els.medalModal && !els.medalModal.hidden) { closeMedals(); return; }
       if (els.opsModal && !els.opsModal.hidden) { closeOps(); return; }
       if (els.setModal && !els.setModal.hidden) { closeSettings(); return; }
       if (!els.sheet.hidden && !els.sheet.classList.contains('settle-mode')) closeSheet();
@@ -12171,6 +12888,7 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
   /* ─────────── 초기화 ─────────── */
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { if (G.screen === 'game') { map.resize(); atmo.resize(); } }); }
   loadAudio(); applyVolume(); applyVersion();
+  warmPortraits();
   renderTitle();
   syncMuteUI();
   renderSettingsData();
@@ -12603,6 +13321,46 @@ window.SEOUL_GIS = {"meta":{"name":"seoul_gis_compact","version":"v4.0-osm-20270
       },
       forceSpread: function (id) { var i = id ? getInc(id) : activeInc(); if (i) activateSpread(i); return i ? !!i.spread : false; },
       mapPrepos: function () { return { prepos: (map.prepos || []).slice(), convoys: map.convoys.filter(function (c) { return String(c.id).indexOf('prepos-') === 0; }).map(function (c) { return { id: c.id, kinds: c.kinds.slice(), elapsed: c.elapsed, duration: c.duration, arrived: c.arrived, stay: c.stay }; }) }; },
+      /* v6.0 — 공적 훈장 · 상황요원 계급 특진 · 교대 성적표 검증 훅 */
+      medalDefs: function () { return { medals: JSON.parse(JSON.stringify(C.MEDALS)), ranks: JSON.parse(JSON.stringify(C.MEDAL_RANKS)), gradeOrder: C.GRADE_ORDER.slice() }; },
+      medalState: function () {
+        var ms = loadMedals(), idx = C.medalRankIdx(ms), nx = C.MEDAL_RANKS[idx + 1] || null;
+        return { state: JSON.parse(JSON.stringify(ms)), rankIdx: idx, rankName: C.MEDAL_RANKS[idx].name,
+          next: nx ? { name: nx.name, note: nx.note, progress: rankProgressText(ms, nx) } : null, raw: localStorage.getItem(SAVE_MEDALS) };
+      },
+      medalEval: function (rec) { return C.evaluateMedals(rec); },
+      medalAward: function (ids, ctx) { return C.awardMedals(loadMedals(), ids, ctx || {}); },
+      medalModal: function () {
+        return { open: !!(els.medalModal && !els.medalModal.hidden), cards: els.medalBody ? els.medalBody.querySelectorAll('.medal-card').length : 0,
+          rankName: $('mrankName') ? $('mrankName').textContent : '', next: $('mrankNext') ? $('mrankNext').innerText.replace(/\s+/g, ' ').trim() : '',
+          text: els.medalBody ? els.medalBody.innerText.replace(/\s+/g, ' ').trim().slice(0, 320) : '' };
+      },
+      openMedals: function () { openMedals(); return true; },
+      closeMedals: function () { closeMedals(); return true; },
+      medalRevealInfo: function () {
+        return { open: !!(els.medalReveal && !els.medalReveal.hidden), title: els.mrvTitle ? els.mrvTitle.textContent : '',
+          items: els.mrvList ? els.mrvList.querySelectorAll('.mrv-item').length : 0,
+          promo: els.mrvPromo && !els.mrvPromo.hidden ? els.mrvPromo.innerText.replace(/\s+/g, ' ').trim() : '',
+          text: els.mrvList ? els.mrvList.innerText.replace(/\s+/g, ' ').trim() : '' };
+      },
+      closeMedalReveal: function () { closeMedalReveal(); return true; },
+      settleMedalInfo: function () {
+        var md = G.settle ? G.settle.medal : null;
+        return { medal: md ? JSON.parse(JSON.stringify(md)) : null, settle: G.settle ? { grade: G.settle.stats.grade, score: G.settle.stats.score, isBest: G.settle.isBest } : null };
+      },
+      scorecard: function () {
+        if (!G.lastScorecard) return null;
+        var o = {}; Object.keys(G.lastScorecard).forEach(function (k) { if (k !== 'dataUrl') o[k] = G.lastScorecard[k]; });
+        return o;
+      },
+      scorecardPng: function () { return G.lastScorecard && G.lastScorecard.dataUrl ? G.lastScorecard.dataUrl : null; },
+      saveScorecard: function () { return saveScorecard(); },
+      titleRank: function () {
+        var r = els.titleRank ? els.titleRank.getBoundingClientRect() : null;
+        return { text: els.titleRank ? els.titleRank.innerText.replace(/\s+/g, ' ').trim() : '', aria: els.titleRank ? els.titleRank.getAttribute('aria-label') : '',
+          rect: r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null };
+      },
+      shiftMedalRec: function () { return G.settle ? medalRecFromShift(G.settle.stats) : null; },
     },
   };
 })();

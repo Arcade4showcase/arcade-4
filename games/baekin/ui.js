@@ -1031,7 +1031,7 @@
   function verPct(v) { var n = Number(v); return isFinite(n) ? Math.round(Math.min(1, Math.max(0, n)) * 100) : 100; }
 
   function versionUI() {
-    var v = BK.V132 || BK.V1311 || BK.V131 || BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || BK.V1263 || BK.V1262 || BK.V1261 || BK.V126 || 'v13.2';
+    var v = BK.V14 || BK.V132 || BK.V1311 || BK.V131 || BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || BK.V1263 || BK.V1262 || BK.V1261 || BK.V126 || 'v14.0';
     if (el('titleVerNum')) el('titleVerNum').textContent = v;
     if (el('titleVer')) el('titleVer').setAttribute('aria-label', '게임 버전 ' + v);
     if (el('setVersion')) el('setVersion').textContent = '척준경: 백인 ' + v;
@@ -1774,6 +1774,8 @@
     if (S.save.run && S.save.run.rush) { onRushVictory(stats); return; }
     var rec = records();
     var run = S.save.run;
+    /* v14.0: 장 클리어 시간 누적 — mergeStatsToRecords 가 run.stats 를 비우기 전에 이번 스테이지 경과를 더한다(timeMs 는 merge 뒤에도 보존) */
+    if (run && run.stats) run.stats.timeMs = Math.max(0, Math.round((run.stats.timeMs || 0) + (stats.timeMs || 0)));
     /* v5: 악인 약점 도감 — 노히트 여부는 스테이지 집계를 리셋하기 전에 판단 */
     var noHit = !!(run && run.stats && (run.stats.hitsTaken || 0) === 0);
     BK.recordKill(rec, stats.enemyId);
@@ -1821,11 +1823,11 @@
     if (nw2.length) { newly = newly.concat(nw2); S.lastUnlocks = newly.slice(); }
     var pool = rush.pool.slice();
     var trial = !!rush.trial;
-    var rfp = run.fp, ract = BK.activeSynergies(run);
+    var rfp = run.fp, ract = BK.activeSynergies(run), rwp = run.weapon || 'hwando', rtm = rush.timeMs || 0;
     S.save.run = null;
     persist();
     showUnlockToasts(newly);
-    showRushResult('clear', { res: res, trial: trial, pool: pool, fp: rfp, active: ract });
+    showRushResult('clear', { res: res, trial: trial, pool: pool, fp: rfp, active: ract, weapon: rwp, timeMs: rtm });
   }
   function showRushResult(mode, info) {
     var rec = records();
@@ -1845,6 +1847,8 @@
         statBox('최고 무피해', r.bestNoHit || '—') +
         '<div class="st rush-full"><span>보스 연전 완주 횟수</span><b>' + r.clears + '회</b></div>';
       el('resNote').textContent = '열린 장의 두목만 차례로 출전한다 — 장을 평정할수록 보스 연전의 두목이 늘어난다. 두목 사이 체력 소량 회복 · 약탕(양탕)은 그대로 이어진다.';
+      S.reportMeta = { kind: 'rush-clear', kicker: '두목 사냥 · 보스 연전', title: info.trial ? '두목 사냥 — 체험 완주' : '두목 사냥 완주',
+        sub: info.pool.length + '두목 연전 · ' + (r.noHit ? '무피해 달성' : '피격 ' + r.hits + '회'), weapon: info.weapon || 'hwando', timeMs: info.timeMs || 0 };
       renderFirepower(info.fp, info.active);
     } else {
       el('resKicker').textContent = '두목 사냥 · 보스 연전';
@@ -1856,6 +1860,8 @@
         statBox('경과 시간', BK.bossRushFormat(info.timeMs)) +
         statBox('사망', (rec.deaths || 0) + '회');
       el('resNote').textContent = '재도전하면 첫 두목부터 다시 — 무피해 완주에 도전해 보라.';
+      S.reportMeta = { kind: 'rush-defeat', kicker: '두목 사냥 · 보스 연전', title: '두목 사냥 중도 포기',
+        sub: (info.idx || 0) + ' / ' + info.pool.length + ' 두목 처단 · ' + ((info.enemy || '두목') + '에게 검을 놓았다'), weapon: info.weapon || 'hwando', timeMs: info.timeMs || 0 };
       renderFirepower(info.fp, info.active);
     }
     addBtn('재도전', 'primary', function () { startBossRush(); });
@@ -1873,11 +1879,13 @@
       BK.mergeStatsToRecords(rec, run);
       var rpool = run.rush.pool.slice(), ridx = run.rush.idx || 0, rtime = run.rush.timeMs || 0;
       var dfpR = run.fp, dactR = BK.activeSynergies(run);
+      var rwpD = run.weapon || 'hwando';
+      var rtmD = Math.max(0, Math.round((rtime || 0) + ((info && info.timeMs) || 0)));   /* v14.0: 누적 두목 시간 + 지금 쓰러진 두목 경과 */
       S.save.run = null;
       var rnew = BK.syncWeaponUnlocks(rec);
       persist();
       S.lastUnlocks = rnew.slice();
-      showRushResult('defeat', { idx: ridx, pool: rpool, timeMs: rtime, enemy: info && info.enemy, fp: dfpR, active: dactR });
+      showRushResult('defeat', { idx: ridx, pool: rpool, timeMs: rtmD, enemy: info && info.enemy, fp: dfpR, active: dactR, weapon: rwpD });
       showUnlockToasts(rnew);
       return;
     }
@@ -1885,11 +1893,14 @@
     if (info && info.enemyId) BK.recordCodex(rec, info.enemyId, { killed: false, noHit: false, parries: (run && run.stats && run.stats.parries) || 0 });
     if (S.save.run) BK.mergeStatsToRecords(rec, S.save.run);
     var dfp = S.save.run && S.save.run.fp, dact = S.save.run ? BK.activeSynergies(S.save.run) : [];
+    /* v14.0: 화력 리포트 카드용 — 무장 · 이번 장 경과 시간(누적 + 지금 스테이지) */
+    var dwpD = (S.save.run && S.save.run.weapon) || 'hwando';
+    var dtmD = Math.max(0, Math.round((((S.save.run && S.save.run.stats && S.save.run.stats.timeMs) || 0)) + ((info && info.timeMs) || 0)));
     S.save.run = null;
     var newly = BK.syncWeaponUnlocks(rec);
     persist();
     S.lastUnlocks = newly.slice();
-    showResult('defeat', Object.assign({}, info || {}, { fp: dfp, active: dact }));
+    showResult('defeat', Object.assign({}, info || {}, { fp: dfp, active: dact, weapon: dwpD, timeMs: dtmD }));
     showUnlockToasts(newly);
   }
 
@@ -1952,6 +1963,7 @@
       card.innerHTML =
         '<span class="pc-frame" aria-hidden="true"></span>' +
         '<span class="pc-cat">' + p.cat + '</span>' +
+        (p.weapon ? '<span class="pc-wp" aria-label="무장 전용 비급 — ' + (BK.perkWeaponLabel(p.weapon) || '') + '">무장 전용 · ' + (BK.perkWeaponLabel(p.weapon) || '') + '</span>' : '') +
         '<span class="pc-mark">' + p.mark + '</span>' +
         '<span class="pc-name">' + p.name + '</span>' +
         '<span class="pc-tier" aria-label="수련 단계 초·숙·극">' + pips + '</span>' +
@@ -2045,7 +2057,7 @@
       return true;
     }
     persist();
-    showResult('clear', { heal: fin.heal, chapter: ch.n, fp: run.fp, active: BK.activeSynergies(run) });
+    showResult('clear', { heal: fin.heal, chapter: ch.n, fp: run.fp, active: BK.activeSynergies(run), weapon: run.weapon || 'hwando', timeMs: (run.stats && run.stats.timeMs) || 0 });
     return true;
   }
   function choosePerk(id) {
@@ -2107,9 +2119,226 @@
     if (!box) return null;
     var rep = BK.firepowerReport(fp || BK.newFirepower(), activeIds || []);
     box.innerHTML = firepowerHtml(rep);
-    box.hidden = false;
     S.lastFirepower = rep;
+    /* v14.0: [리포트 저장] — 화력 리포트를 1080×1350 PNG 공유 카드로 저장 */
+    var sb = document.createElement('button');
+    sb.type = 'button'; sb.className = 'rf-save'; sb.id = 'btnReportSave';
+    sb.textContent = '리포트 저장';
+    sb.setAttribute('aria-label', '이번 판 화력 리포트를 이미지 카드로 저장');
+    sb.addEventListener('click', function () { Sfx.tap(); saveReportCard(); });
+    box.appendChild(sb);
+    var sn = document.createElement('div'); sn.className = 'rf-save-note'; sn.id = 'reportSaveNote';
+    sn.textContent = '1080×1350 PNG 카드 — 누르면 저장·공유 시트가 열립니다';
+    box.appendChild(sn);
+    box.hidden = false;
     return rep;
+  }
+
+  /* ==========================================================================
+     v14.0: 화력 리포트 공유 카드 (1080×1350 PNG · Canvas 2D · 외부 네트워크 요청 0)
+     · 결과 화면 #resFirepower 의 [리포트 저장] · 팔도 완결 엔딩의 [리포트 저장] → <a download> (data URL PNG)
+     · 반실사 수묵 한지 · 먹빛 · 주홍 낙관(白刃) 톤 — 제작자 개인명(@gmyo) 없이 '척준경: 백인 · v14.0' 만
+     ========================================================================== */
+  var REPORT_W = 1080, REPORT_H = 1350;
+  var REPORT_SERIF = "'Hahmlet','Nanum Myeongjo','Noto Serif KR',Georgia,serif";
+  var REPORT_SANS = "'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif";
+
+  function reportWeaponInfo(weaponId) {
+    var w = BK.bladeById(weaponId || 'hwando');
+    return { id: w.id, name: w.name, hanja: w.hanja, role: w.role || '', outfit: w.outfitShort || '',
+      unique: (w.unique && w.unique.name && w.unique.hanja) ? (w.unique.name + '(' + w.unique.hanja + ')') : '' };
+  }
+  function reportTimeText(ms) {
+    var t = Math.max(0, Math.round(ms || 0));
+    if (!t) return '—';
+    var s = Math.round(t / 1000), m = Math.floor(s / 60), hh = Math.floor(m / 60), mm = m % 60, ss = s % 60;
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return hh > 0 ? (hh + ':' + p2(mm) + ':' + p2(ss)) : (mm + ':' + p2(ss));
+  }
+  function reportDateText(d) {
+    var x = d || new Date(); var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return x.getFullYear() + '.' + p(x.getMonth() + 1) + '.' + p(x.getDate());
+  }
+  function reportStamp(d) {
+    var x = d || new Date(); var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return '' + x.getFullYear() + p(x.getMonth() + 1) + p(x.getDate()) + '-' + p(x.getHours()) + p(x.getMinutes());
+  }
+  /* 카드 데이터 — S.lastFirepower(화력 리포트) + S.reportMeta(무장·제목·클리어 시간) */
+  function reportData() {
+    var rep = S.lastFirepower || BK.firepowerReport(BK.newFirepower(), []);
+    var meta = S.reportMeta || {};
+    var now = new Date();
+    return {
+      kicker: meta.kicker || '척준경: 백인(白刃)',
+      title: meta.title || '화력 리포트',
+      sub: meta.sub || '',
+      kind: meta.kind || '',
+      weapon: reportWeaponInfo(meta.weapon || 'hwando'),
+      total: rep.total,
+      rows: (rep.rows || []).map(function (r) { return { key: r.key, label: r.label, color: r.color, pct: r.pct, value: r.value }; }),
+      maxChain: rep.maxChain || 0, maxCombo: rep.maxCombo || 0, parries: rep.parries || 0, clashWins: rep.clashWins || 0,
+      synergies: (rep.synergies || []).map(function (s) { return s.name + (s.count > 0 ? ' ×' + s.count : ''); }),
+      timeText: reportTimeText(meta.timeMs),
+      dateText: reportDateText(now), stamp: reportStamp(now),
+      version: (BK.V14 || 'v14.0')
+    };
+  }
+  function reportRR(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y); ctx.lineTo(x + w - rr, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr); ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr); ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+  function reportText(ctx, str, x, y, font, color, align) {
+    ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(String(str), x, y);
+  }
+  function reportFitText(ctx, str, x, y, maxW, px, weight, color, align) {
+    var font = weight + ' ' + px + 'px ' + REPORT_SANS;
+    ctx.font = font;
+    var w = ctx.measureText(String(str)).width;
+    if (w > maxW) {
+      px = Math.max(15, Math.floor(px * maxW / w));
+      font = weight + ' ' + px + 'px ' + REPORT_SANS;
+    }
+    reportText(ctx, str, x, y, font, color, align);
+  }
+  function reportWash(ctx, x, y, r, col) {
+    for (var i = 0; i < 4; i++) {
+      var g = ctx.createRadialGradient(x + (i - 1.5) * r * 0.12, y + (i % 2 ? 1 : -1) * r * 0.08, r * 0.08, x, y, r * (1 - i * 0.16));
+      g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * (1 - i * 0.1), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function reportPaper(ctx) {
+    var W = REPORT_W, H = REPORT_H;
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#f3ead6'); g.addColorStop(0.5, '#ece0c6'); g.addColorStop(1, '#e0d0ae');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    /* 한지 섬유 — 결정적 의사난수(LCG)로 가는 선 340개 (실행할 때마다 같은 결) */
+    var seed = 20270102;
+    var rnd = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (var i = 0; i < 90; i++) {
+      var x = rnd() * W, y = rnd() * H, len = 18 + rnd() * 72, a = (rnd() - 0.5) * 0.9;
+      ctx.strokeStyle = 'rgba(' + (rnd() < 0.5 ? '120,96,60' : '255,250,238') + ',' + (0.03 + rnd() * 0.05).toFixed(3) + ')';
+      ctx.lineWidth = 0.6 + rnd() * 1.3;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); ctx.stroke();
+    }
+    reportWash(ctx, 1000, 110, 330, 'rgba(31,26,18,0.15)');
+    reportWash(ctx, 50, 1320, 380, 'rgba(31,26,18,0.17)');
+    reportWash(ctx, 990, 1160, 300, 'rgba(150,40,28,0.07)');
+    var vg = ctx.createRadialGradient(540, 620, 380, 540, 675, 900);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,28,12,0.28)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  }
+  function reportSeal(ctx, x, y, size, chars) {
+    ctx.save();
+    ctx.translate(x + size / 2, y + size / 2); ctx.rotate(-4 * Math.PI / 180);
+    reportRR(ctx, -size / 2, -size / 2, size, size, size * 0.09); ctx.fillStyle = '#b0281c'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,240,220,0.5)'; ctx.lineWidth = 3;
+    reportRR(ctx, -size / 2 + 8, -size / 2 + 8, size - 16, size - 16, size * 0.06); ctx.stroke();
+    ctx.fillStyle = '#fbeed6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 ' + Math.round(size * 0.42) + 'px ' + REPORT_SERIF;
+    ctx.fillText(chars[0], 0, -size * 0.2);
+    ctx.fillText(chars[1], 0, size * 0.22);
+    ctx.restore();
+  }
+  /* 1080×1350 카드 본체 — 반실사 수묵 한지 · 먹빛 · 주홍 낙관 */
+  function drawReportCard(ctx, R) {
+    var W = REPORT_W, H = REPORT_H;
+    ctx.clearRect(0, 0, W, H);
+    reportPaper(ctx);
+    /* ---- 상단 먹빛 두루마리 띠 (손으로 뜯은 듯한 잔결 가장자리) ---- */
+    ctx.fillStyle = '#15120e';
+    ctx.fillRect(0, 0, W, 244);
+    var eseed = 77123;
+    var ernd = function () { eseed = (eseed * 1664525 + 1013904223) >>> 0; return eseed / 4294967296; };
+    ctx.beginPath(); ctx.moveTo(0, 236); ctx.lineTo(W, 236); ctx.lineTo(W, 246);
+    for (var ex = W; ex >= 0; ex -= 12) ctx.lineTo(ex, 244 + ernd() * 5);
+    ctx.lineTo(0, 244); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(176,40,28,0.92)'; ctx.fillRect(0, 268, W, 4);
+    reportText(ctx, R.kicker, 76, 96, '700 32px ' + REPORT_SERIF, '#d9bb86');
+    /* 제목은 낙관 오른쪽 공간을 비워 두고 폭에 맞게 줄인다 */
+    var tpx = 92;
+    while (tpx > 52) { ctx.font = '800 ' + tpx + 'px ' + REPORT_SERIF; if (ctx.measureText(R.title).width <= 760) break; tpx -= 4; }
+    reportText(ctx, R.title, 72, 196, '800 ' + tpx + 'px ' + REPORT_SERIF, '#f8efe2');
+    if (R.sub) reportFitText(ctx, R.sub, 76, 240, 740, 30, '500', '#d8c7a2');
+    reportSeal(ctx, 868, 82, 136, ['白', '刃']);
+
+    /* ---- 사용 무장 ---- */
+    reportText(ctx, '사용 무장', 76, 356, '700 26px ' + REPORT_SERIF, '#8f6a3c');
+    reportText(ctx, R.weapon.name + ' ' + R.weapon.hanja, 76, 414, '800 52px ' + REPORT_SERIF, '#211c14');
+    var wsub = [];
+    if (R.weapon.role) wsub.push(R.weapon.role);
+    if (R.weapon.unique) wsub.push(R.weapon.unique);
+    reportFitText(ctx, wsub.join(' · '), 78, 456, W - 156, 26, '500', '#5e4f36');
+    ctx.strokeStyle = 'rgba(90,70,41,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(76, 482); ctx.lineTo(W - 76, 480); ctx.stroke();
+
+    /* ---- 화력 리포트 먹빛 패널 ---- */
+    var px = 64, py = 508, pw = W - 128, ph = 462;
+    reportRR(ctx, px, py, pw, ph, 26); ctx.fillStyle = 'rgba(23,20,15,0.94)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(193,155,92,0.55)'; ctx.lineWidth = 2; reportRR(ctx, px + 1, py + 1, pw - 2, ph - 2, 25); ctx.stroke();
+    reportText(ctx, '이번 판 화력 리포트', px + 36, py + 62, '800 40px ' + REPORT_SERIF, '#e9c075');
+    reportText(ctx, '가한 피해', px + pw - 36, py + 38, '500 24px ' + REPORT_SANS, '#b8ae95', 'right');
+    reportText(ctx, String(R.total), px + pw - 36, py + 96, '800 56px ' + REPORT_SERIF, '#f6eedb', 'right');
+    var ry = py + 140, rh = 58, barX = px + 248, barW = 420, barH = 20;
+    R.rows.forEach(function (row) {
+      var cy = ry + rh / 2;
+      reportText(ctx, row.label, px + 36, cy + 9, '700 28px ' + REPORT_SANS, row.value > 0 ? '#e6dcc4' : '#8f8672');
+      reportRR(ctx, barX, cy - barH / 2, barW, barH, 10); ctx.fillStyle = 'rgba(238,229,209,0.14)'; ctx.fill();
+      var bw = Math.max(0, Math.round(barW * Math.max(0, Math.min(100, row.pct)) / 100));
+      if (bw > 0) { reportRR(ctx, barX, cy - barH / 2, Math.max(bw, barH), barH, 10); ctx.fillStyle = row.value > 0 ? row.color : '#4a4437'; ctx.fill(); }
+      reportText(ctx, row.pct + '%', barX + barW + 26, cy + 10, '800 32px ' + REPORT_SERIF, '#f4ebd8');
+      reportText(ctx, String(row.value), px + pw - 36, cy + 8, '500 24px ' + REPORT_SANS, '#b8ae95', 'right');
+      ry += rh;
+    });
+
+    /* ---- 기록 4칸 ---- */
+    var stats = [ ['최고 연쇄', '×' + R.maxChain], ['쳐내기', R.parries + '회'], ['최고 연격', '×' + R.maxCombo], ['클리어 시간', R.timeText] ];
+    var sx0 = 76, sy0 = 1006, sw = (W - 152 - 3 * 18) / 4, sh = 118;
+    stats.forEach(function (s, i) {
+      var sx = sx0 + i * (sw + 18);
+      reportRR(ctx, sx, sy0, sw, sh, 14); ctx.fillStyle = 'rgba(23,20,15,0.07)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(138,106,58,0.5)'; ctx.lineWidth = 2; reportRR(ctx, sx + 1, sy0 + 1, sw - 2, sh - 2, 13); ctx.stroke();
+      reportText(ctx, s[0], sx + sw / 2, sy0 + 40, '700 24px ' + REPORT_SANS, '#7a6a4c', 'center');
+      reportText(ctx, s[1], sx + sw / 2, sy0 + 92, '800 42px ' + REPORT_SERIF, '#211c14', 'center');
+    });
+
+    /* ---- 비기 · 역투 한 줄 ---- */
+    var synTxt = R.synergies.length ? R.synergies.join(' · ') : '없음';
+    if (R.clashWins > 0) synTxt = '역투(力鬪) 승리 ' + R.clashWins + '회 · ' + synTxt;
+    reportFitText(ctx, '비기(秘技) — ' + synTxt, 78, 1172, W - 156, 26, '600', '#4a3d28');
+
+    /* ---- 하단 서명 ---- */
+    ctx.strokeStyle = 'rgba(90,70,41,0.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(76, 1236); ctx.lineTo(W - 76, 1234); ctx.stroke();
+    reportText(ctx, '척준경: 백인 · ' + R.version, 78, 1298, '800 34px ' + REPORT_SERIF, '#211c14');
+    reportText(ctx, R.dateText, W - 78, 1298, '600 30px ' + REPORT_SANS, '#5e4f36', 'right');
+  }
+  function reportCardCanvas() {
+    var cv = document.createElement('canvas'); cv.width = REPORT_W; cv.height = REPORT_H;
+    var ctx = cv.getContext('2d');
+    drawReportCard(ctx, reportData());
+    return cv;
+  }
+  /* 리포트 저장 — data URL PNG 를 <a download> 로 (탭 안에서 동기 실행 · 네트워크 0) */
+  function saveReportCard() {
+    try {
+      var cv = reportCardCanvas();
+      var url = cv.toDataURL('image/png');
+      var R = reportData();
+      var a = document.createElement('a');
+      a.href = url; a.download = 'baekin-' + R.version + '-report-' + R.stamp + '.png'; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 3000);
+      S.lastReportSave = { ok: true, len: url.length, file: a.download, at: Date.now() };
+      return S.lastReportSave;
+    } catch (e) {
+      S.lastReportSave = { ok: false, error: String((e && e.message) || e) };
+      return S.lastReportSave;
+    }
   }
 
   function showResult(mode, info) {
@@ -2142,6 +2371,11 @@
       el('resNote').textContent = noteByCh[cn] || noteByCh[1];
       var fpC = (info && info.fp) || (S.save.run && S.save.run.fp);
       var acC = (info && info.active) || (S.save.run ? BK.activeSynergies(S.save.run) : []);
+      /* v14.0: 화력 리포트 공유 카드 메타 — 장 평정 */
+      S.reportMeta = { kind: 'clear', kicker: '제' + ch.n + '장 · ' + ch.name, title: '제' + ch.n + '장 ' + ch.name + ' 평정',
+        sub: '6 / 6 처단 · 팔도 평정 ' + BK.chapterClearCount(rec) + ' / 8도',
+        weapon: (info && info.weapon) || (S.save.run && S.save.run.weapon) || 'hwando',
+        timeMs: (info && info.timeMs != null) ? info.timeMs : ((S.save.run && S.save.run.stats && S.save.run.stats.timeMs) || 0) };
       renderFirepower(fpC, acC);
     } else {
       var cn2 = (info && info.chapter) || 1;
@@ -2159,6 +2393,10 @@
       addBtn('지역 선택', '', function () { S.selChapter = cn2; show('map'); });
       addBtn('타이틀로', 'quiet', function () { show('title'); });
       el('resNote').textContent = '쓰러지면 무예는 처음부터 — 다만 처단한 악인의 기록은 남는다.';
+      /* v14.0: 화력 리포트 공유 카드 메타 — 패배 */
+      S.reportMeta = { kind: 'defeat', kicker: '제' + ch2.n + '장 · ' + ch2.name, title: '쓰러졌다',
+        sub: ((info && info.stage ? info.stage : 1) + ' / 6 처단' + (info && info.enemy ? ' — ' + info.enemy + '에게 검을 놓았다' : '')),
+        weapon: (info && info.weapon) || 'hwando', timeMs: (info && info.timeMs) || 0 };
       renderFirepower((info && info.fp) || null, (info && info.active) || []);
     }
     show('result');
@@ -2173,6 +2411,11 @@
     var rec = records();
     var E = BK.ENDING;
     var sum = BK.endingSummary(rec);
+    /* v14.0: 팔도 완결 화력 리포트 공유 카드 — 엔딩 화면의 [리포트 저장] 이 쓰는 스냅샷 */
+    var erun = S.save.run;
+    S.lastFirepower = BK.firepowerReport((erun && erun.fp) || BK.newFirepower(), erun ? BK.activeSynergies(erun) : []);
+    S.reportMeta = { kind: 'ending', kicker: '팔도 완결 · 八道平定(팔도평정)', title: '팔도 평정',
+      sub: '팔도 8도 평정 · 악인 48인 처단 · 팔도 완결 엔딩', weapon: (erun && erun.weapon) || 'hwando', timeMs: (erun && erun.stats && erun.stats.timeMs) || 0 };
     el('endKicker').textContent = E.KICKER;
     el('endTitle').textContent = E.TITLE;
     el('endHanja').innerHTML = E.HANJA + '<small>' + E.HANJA_READ + '</small>';
@@ -2203,6 +2446,7 @@
   if (el('btnEndRetry')) el('btnEndRetry').addEventListener('click', function () { Sfx.tap(); startNewRun(BK.CHAPTERS.length); });
   if (el('btnEndRush')) el('btnEndRush').addEventListener('click', function () { Sfx.tap(); startBossRush(); });
   if (el('btnEndTitle')) el('btnEndTitle').addEventListener('click', function () { Sfx.tap(); show('title'); });
+  if (el('btnEndReport')) el('btnEndReport').addEventListener('click', function () { Sfx.tap(); saveReportCard(); });   /* v14.0: 팔도 완결 리포트 저장 */
 
   /* ==========================================================================
      v6.1: 악인 기록 · 약점 도감 공통 — 상단 1줄 요약 진행 바 + 8장 아코디언
@@ -2599,7 +2843,7 @@
     bgm: function () { return Bgm.state(); },
     sfx: function () { return Sfx.state ? Sfx.state() : null; },   /* v5.1: SFX v5 6종 디코드·게인·재생 기록 스냅샷 */
     /* v12.6: 설정 창·데이터 관리 검수 훅 */
-    version: function () { return BK.V132 || BK.V1311 || BK.V131 || BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || ''; },
+    version: function () { return BK.V14 || BK.V132 || BK.V1311 || BK.V131 || BK.V13 || BK.V1272 || BK.V1271 || BK.V127 || ''; },
     /* v12.7: 고정 패턴 8단계 수련전 검수 훅 */
     practice: function () {
       var R = function (n) { if (!n) return null; var r = n.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };
@@ -2731,8 +2975,13 @@
           }) : [];
           return { shown: !!(box && !box.hidden && S.screen === 'result'), title: box && box.querySelector('.rf-head b') ? box.querySelector('.rf-head b').textContent : '',
             totalTxt: box && box.querySelector('.rf-head span b') ? box.querySelector('.rf-head span b').textContent : '', rows: rows,
-            foot: box && box.querySelector('.rf-foot') ? box.querySelector('.rf-foot').innerText.replace(/\s+/g, ' ').trim() : '', report: fs };
+            foot: box && box.querySelector('.rf-foot') ? box.querySelector('.rf-foot').innerText.replace(/\s+/g, ' ').trim() : '', report: fs,
+            saveBtn: box && box.querySelector('#btnReportSave') ? box.querySelector('#btnReportSave').textContent : '',
+            saveNote: box && box.querySelector('#reportSaveNote') ? box.querySelector('#reportSaveNote').textContent : '' };
         })(),
+        /* v14.0: 화력 리포트 공유 카드 — 메타·마지막 저장 결과 */
+        report: { meta: S.reportMeta ? JSON.parse(JSON.stringify(S.reportMeta)) : null, lastSave: S.lastReportSave ? JSON.parse(JSON.stringify(S.lastReportSave)) : null,
+          endBtn: el('btnEndReport') ? el('btnEndReport').textContent : '' },
         /* v12.5: 비기 현황판 스냅샷 (특성 화면) */
         synergyBoard: (function () {
           var g = el('perkSynergy');
@@ -2768,6 +3017,16 @@
       return { total: srcs.length, loaded: srcs.length - missing.length, missing: missing };
     },
     forcePattern: function (id) { Combat.debugForcePattern(id); },
+    /* v14.0: 화력 리포트 공유 카드 검수용 — 데이터·PNG(dataURL)·저장 트리거 */
+    report: {
+      data: function () { return JSON.parse(JSON.stringify(reportData())); },
+      meta: function () { return S.reportMeta ? JSON.parse(JSON.stringify(S.reportMeta)) : null; },
+      setMeta: function (m) { S.reportMeta = m || null; return S.reportMeta; },
+      png: function () { return reportCardCanvas().toDataURL('image/png'); },
+      save: function () { return saveReportCard(); },
+      lastSave: function () { return S.lastReportSave ? JSON.parse(JSON.stringify(S.lastReportSave)) : null; },
+      size: { w: REPORT_W, h: REPORT_H }
+    },
     setQi: function (v) { Combat.debugSetQi(v); },
     counterPause: function (v) { Combat.debugCounterPause(v); },
     nextPerks: function (arr) { S.nextPerks = arr; },
